@@ -8,6 +8,8 @@ const TIT_G=['Compagnon d’armes','Bras droit du chef','Légende de la guilde']
 const PRIX_S=250,SAIS=[['Neige du Nouvel An','#bfe8ff','flocon','Premier flocon'],['Cœurs ardents','#ff6f91','coeur','Cœur vaillant'],['Bourgeons','#b6e86a','fleur','Semeur de printemps'],['Pluie d’avril','#6fc4ff','goutte','Danseur de pluie'],['Fleurs de mai','#ff9ecb','fleur','Jardinier royal'],['Lucioles','#d8ff6a','feu','Ami des lucioles'],['Étoiles d’été','#ffe45a','etoile','Cueilleur d’étoiles'],['Canicule','#ffb03a','feu','Enfant du soleil'],['Tournesols','#f2b632','fleur','Moissonneur'],['Citrouilles','#ff8a2a','citrouille','Roi des citrouilles'],['Brume de novembre','#b9a8e0','brume','Marcheur des brumes'],['Étoiles de fête','#ff7a5a','etoile','Étoile de fête']];
 // Offres : pack de départ (argent réel, une seule fois) et essai du VIP (gratuit, une seule fois, jamais suivi d'un paiement)
 const PACK_D={id:'pack_depart',p:'1,99 €',gem:300,au:1,vip:3},ESSAI_J=3,META_L=15; // META_L : atouts META actifs sans VIP
+// Auras : nom, prix en gemmes (0 = pas à vendre), couleur, motif
+const AURAS=[['Ronde d’automne',200,'#ff9a3a','feuille'],['Braises',200,'#ff6a2a','feu'],['Cristaux de givre',250,'#7fd6ff','cristal'],['Cercle de runes',300,'#b98aff','rune'],['Brume toxique',250,'#8fe03a','brume'],['Tempête',350,'#9fd0ff','foudre'],['Couronne royale',0,'#ffd76a','royal'],['Étendard de guilde',0,'#ff8fb0','guilde'],['Runes du serment',0,'#ff5f6e','rune'],['Cristaux du trésor',0,'#ffc63a','cristal'],...SAIS.map(s=>[s[0],0,s[1],s[2]])],AU_S=10,AU_VIP=6,AU_G=7;
 const titreN=i=>i>=300?SAIS[i-300]?.[3]||'':i>=200?TIT_G[i-200]||'':i>=100?`Vétéran de la saison ${i-100}`:TITRES[i]||'';
 const CADRES=['Cadre de bois','Cadre de pierre','Cadre des moissons','Cadre d’engrenages','Cadre royal'],EFFETS=['Feuilles mortes','Fumée lilas','Éclats de cristal','Citrouilles','Pluie d’engrenages'];
 const CURS=[['Curseur d’automne','#ff9a2e','Automne'],['Curseur arcanique','#b36bff','Arcanique'],['Curseur de vapeur','#e8eef8','Vapeur'],['Curseur de cristal','#4ab8ff','Cristal']];
@@ -33,5 +35,5 @@ function missions(k){let x=k>>>0;const r=n=>(x=(Math.imul(x^x>>>15,2246822519)+1
 // Vendeur : à remplir par le créateur avant d'ouvrir les ventes (statut, médiateur). Tant qu'un champ est vide, aucun achat n'est possible.
 const VENDEUR={nom:'',adresse:'',mail:'',siret:'',mediateur:''},venteOk=()=>Object.values(VENDEUR).every(Boolean);
 const ABO_LIEN='https://play.google.com/store/account/subscriptions?sku=vip_mois&package=fr.minexlerex.undersiege';
-window.TS_VER='1.62';
+window.TS_VER='1.63';
 window.TS_LIENS={...window.TS_LIENS,conf:'https://minexlerex.github.io/under-siege/confidentialite.html'};

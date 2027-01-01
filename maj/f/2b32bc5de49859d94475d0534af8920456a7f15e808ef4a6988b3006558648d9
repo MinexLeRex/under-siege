@@ -11,12 +11,15 @@ let W=0,H=0,dpr=1,sc=.2,cx=0,cy=0,ground=null,last=0,acc=0,slow=0,banT=0,mode=''
 // ---- son ----
 let ac=null,lastS=0;
 let muet=0;function snd(k){if(muet)return;
- if(!opts.snd||demo)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime;
+ if(!opts.snd||demo&&!lanA)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime;
  const n=(f,f2,d,ty,v,w=0)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+w);o.frequency.exponentialRampToValueAtTime(f2,t+w+d);a.gain.setValueAtTime(v,t+w);a.gain.exponentialRampToValueAtTime(.0008,t+w+d);o.connect(a).connect(ac.destination);o.start(t+w);o.stop(t+w+d)};
  if(k==='hit'){if(t-lastS<.12)return;lastS=t;n(130,50,.1,'triangle',.1)}
  if(k==='buy'){n(660,880,.08,'triangle',.12);n(990,1320,.12,'triangle',.1,.07)}
  if(k==='no')n(170,120,.14,'square',.05);
  if(k==='round'){n(392,392,.14,'triangle',.12);n(523,523,.14,'triangle',.12,.12);n(784,784,.3,'triangle',.12,.24)}
+ if(k==='porte'){n(95,38,.5,'triangle',.3);n(60,30,.7,'sine',.3,.04);n(140,90,.8,'sawtooth',.03,.85)}
+ if(k==='eclair'){n(1800,90,.35,'sawtooth',.09);n(70,35,.8,'triangle',.22,.1);[0,.25,.5,.75].forEach(w=>n(1200,1100,.05,'square',.02,.35+w))}
+ if(k==='portail'){n(110,880,1.300,'sine',.12);n(165,1320,1.300,'triangle',.05,.1)}
  if(k==='clear')n(900,60,.7,'sawtooth',.12);
  if(k==='end'){n(300,70,1,'sawtooth',.12)}
  if(k==='win')[523,659,784,1046].forEach((f,i)=>n(f,f,.35,'triangle',.13,i*.15))}catch{}
@@ -201,7 +204,6 @@ function market(){
  dr();$('mbox').onclick=e=>{const t=e.target.closest('[data-k]'),p=e.target.closest('[data-p]');if(t){k=t.dataset.k;dr()}else if(p){const c=L()[+p.dataset.p];snd('buy');$('mbox').onclick=acts;if(S.co){co.L.cmd('m',c.u||c.w);closeM();return}marketBuy(S,c);if(S.market)market();else closeM();tick()}}
 }
 // Application reliée au serveur : code du joueur, règles de confidentialité, et effacement de tout ce qui a été envoyé (deux touches)
-const compte0=()=>window.TSCompte?`<h3>Mon compte</h3><p><small>Ton code joueur, à donner si tu nous écris :<br><b style="user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(TSCompte.id()||'connexion…')}</b></small></p>${window.TS_LIENS?.conf?`<p><a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></p>`:''}${cpt.mail?'<button data-b="Ccompte" style="width:100%">Ouvrir mon compte</button>':'<button data-a="suppr" style="width:100%">Effacer mon compte et ma progression</button>'}${window.TS_VER?`<p class="ct"><small>Version ${TS_VER}</small></p>`:''}`:'';
 function supprCompte(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tout sera perdu. Touche encore pour effacer';return}b.disabled=true;b.textContent='Effacement…';NET.ro=true;TSCompte.effacer().then(()=>{store.gel=1;try{localStorage.clear()}catch{}location.reload()}).catch(()=>{NET.ro=false;b.disabled=false;delete b.dataset.ok;b.textContent='Pas de connexion. Réessaie plus tard'})}
 // ---- compte avec e-mail : la progression est gardée en ligne. Dans l'application seulement (window.TSCompte) ----
 const cpt={mail:'',ok:0,msg:'',etat:''},SVK=['prog','meta','gtok','en','opts','crun','mrun'];
@@ -218,9 +220,9 @@ async function svEnvoi(force){
  try{const q=await TSCompte.sauver(svData(),e.n||0,svA(),!!force);if(q.autre){cpt.choix=q.autre;svChoix();return 0}store.set('sv',{n:q.n,h,t:Date.now()});cpt.etat='';return 1}catch{cpt.etat='attente';if(!svT)svT=setTimeout(()=>{svT=0;svEnvoi()},60000);return 0}finally{svB=0;if(mode==='compte'&&cpt.mail)cptEc()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cpt.mail){clearTimeout(svT);svT=0;svEnvoi()}});
-async function cptInit(){if(!window.TSCompte)return;await cptInit0();if(!store.gel)nomSync()}
+async function cptInit(){if(!window.TSCompte)return;await cptInit0();if(!store.gel){nomSync();bqSync()}}
 async function cptInit0(){
- $('bCompte').hidden=false;cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cpt.g=q.g;cpt.p=q.p;cptB();const r=lsG('ggr');if(r){lsS('ggr',null);setTimeout(ggFin,0,r)}if(!q.mail)return;if(deb()===1){store.set('deb',2);closeM();debut()}
+ cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cpt.g=q.g;cpt.p=q.p;cptB();const r=lsG('ggr');if(r){lsS('ggr',null);setTimeout(ggFin,0,r)}if(!q.mail)return;if(deb()===1){store.set('deb',2);closeM();debut()}
  let d;try{d=await TSCompte.lire()}catch{cpt.etat='attente';store.vu('prog');return}
  const e=svE();if(!d||d.a===svA()||d.n<=(e.n||0)){if(d)store.set('sv',{...e,n:Math.max(d.n,e.n||0)});svEnvoi();return}
  if(e.h===svH()&&demo){svMettre(d);return}cpt.choix=d;svChoix()
@@ -255,7 +257,7 @@ async function pseudoActs(a,b){
  if(psC){if(n===prog.name){psDit('C’est déjà ton pseudo.');return}if(prog.gem<PRIX_N){psDit(`Il te manque ${nb(PRIX_N-prog.gem)} gemmes. Tu en gagnes avec les coffres, le pass et les cadeaux.`,'err');snd('no');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`Confirmer : ${PRIX_N} gemmes`;return}}
  cpt.occ=1;b.disabled=true;psDit('Un instant…');let r;try{r=window.TSCompte?await TSCompte.prendre(n):await nomLibre(n)}catch{r=null}cpt.occ=0;b.disabled=false;psReset();if(mode!=='pseudo')return;
  if(r===false){psPris(n);return}if(r===null&&psC){psDit('Pas de connexion. Aucune gemme n’a été dépensée.','err');return}
- if(psC)prog.gem-=PRIX_N;prog.name=n;cpt.nomQ=0;sauve();envoi();snd(psC?'buy':'win');
+ if(psC){if(bq.on)await bqDir({o:'achat',a:'nom'});else prog.gem-=PRIX_N}prog.name=n;cpt.nomQ=0;sauve();envoi();snd(psC?'buy':'win');
  if(deb()===2){mode='debut';modal(`<h2>Bienvenue !</h2><p class="ct">Salut <b class="gold2">${esc(n)}</b>.</p>${cpt.bv?'<p class="ct">Un message t’a été envoyé pour confirmer ton adresse e-mail.</p>':''}<p class="ct">Maintenant, apprends à jouer dans une courte partie de test.</p><button class="big" data-b="Cdeb">Commencer le tutoriel</button>`);return}
  mode='debut';modal(`<h2>C’est fait !</h2><p class="ct">Ton pseudo est maintenant <b class="gold2">${esc(n)}</b>.</p><button class="big" data-a="close">Continuer</button>`)
 }
@@ -265,7 +267,47 @@ async function nomSync(){
  if(!s||store.gel||s===prog.name)return;prog.name=s;cpt.nomQ=0;sauve();envoi();if(mode==='pseudo'&&!psC){closeM();debut()}
 }
 const nomLig=()=>`<div class="nick"><span>Ton pseudo<br><b class="gold2">${esc(prog.name)}</b></span><button data-b="Cnch">Changer<small> ${PRIX_N} gemmes</small></button></div>`;
-const cptB=()=>{const h=cpt.mail?'Mon compte':'Se connecter';if($('bCompte')._h!==h)$('bCompte').textContent=$('bCompte')._h=h};
+// ---- mon compte : profil, compte, réglages ----
+const avat=(w,c='')=>`<span class="avt ${c}"><canvas data-av width="${w*2}" height="${w*2}"></canvas><em>${passNiv(passe0())}</em></span>`;
+function avDraw(){for(const c of document.querySelectorAll('[data-av]')){const q=c.getContext('2d'),i=mySkin(),w=c.width;if(!w)continue;q.clearRect(0,0,w,w);try{i<15?drawTower(q,i,w/2,w*.97,w*.92):towerAnim(q,i,w/2,w*.95,w*.84,0)}catch{}}}
+const cptB=()=>{const s=window.TSCompte&&!cpt.mail?'Se connecter':'Mon compte',h=`${avat(44)}<span class="tx"><b${prog.name.length>10?' class="long"':''}>${esc(prog.name)}</b><small>${s}</small></span>`;if($('bCompte')._h!==h){$('bCompte').innerHTML=$('bCompte')._h=h;avDraw()}};
+let mTab='pro';const MT=[['pro','Profil'],['cpt','Compte'],['reg','Réglages']];
+const IC_G='<i class="gl"><svg width="24" height="24" viewBox="0 0 48 48"><path fill="#4285F4" d="M46 24.500c0-1.600-.1-3.100-.4-4.500H24v8.600h12.400c-.5 2.900-2.200 5.300-4.600 7v5.800h7.400C43.500 37.300 46 31.500 46 24.500z"/><path fill="#34A853" d="M24 47c6.200 0 11.400-2.100 15.200-5.600l-7.400-5.800c-2.100 1.400-4.700 2.200-7.800 2.200-6 0-11-4-12.800-9.500H3.600v5.900C7.400 41.800 15.100 47 24 47z"/><path fill="#FBBC05" d="M11.200 28.300c-.5-1.400-.7-2.800-.7-4.300s.3-2.900.7-4.300v-5.900H3.600C2 16.900 1.100 20.300 1.100 24s.9 7.100 2.500 10.200z"/><path fill="#EA4335" d="M24 10.200c3.400 0 6.400 1.200 8.800 3.400l6.600-6.600C35.400 3.300 30.200 1 24 1 15.100 1 7.400 6.200 3.600 13.800l7.600 5.900C13 14.200 18 10.200 24 10.200z"/></svg></i>',
+ IC_M='<i class="em"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg></i>',
+ IC_N='<i class="em"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe06a" stroke-width="2"><path d="M7 18a5 5 0 1 1 1-9.900A6 6 0 0 1 19.500 10 4 4 0 0 1 18 18z"/></svg></i>',
+ IC_C='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+function monC(t,msg,bon){
+ if(t)mTab=t;if(mTab==='cpt'&&!window.TSCompte)mTab='pro';mode='compte';bRet=0;if(cV!=='entrer')cV='moi';
+ const ln=(i,b,s,f='')=>`<div class="car ln">${i}<span><b>${b}</b>${s?`<small>${s}</small>`:''}</span>${f}</div>`,voir=a=>`<button data-b="${a}">Voir</button>`,bb=(a,n)=>`<button data-b="${a}">${n}</button>`,id=window.TSCompte&&TSCompte.id();
+ const H={
+  pro:()=>{const q=passe0(),n=passNiv(q),mx=n>=P_NIV,x=mx?P_XP:q.xp%P_XP,g=guF(),l=NET.rows,k=l?l.findIndex(p=>p.me):-1,m=META.data(),C=(v,s)=>`<div class="car"><b>${v||'–'}</b><small>${s}</small></div>`;
+   return`<div class="car idj">${avat(88,'g')}<div><h3><span>${nomC({...moi(),n:prog.name})}</span><button class="cr" data-b="Cnch" aria-label="Changer de pseudo, ${PRIX_N} gemmes">${IC_C}</button></h3><small>${titreN(mo.ut)||'Aucun titre'}</small>${id?`<div class="cod"><span>Code ${esc(id.slice(0,8))}…</span><button data-b="Mcop" aria-label="Copier le code joueur">Copier</button></div>`:''}</div></div>
+   <div class="car"><div class="lni"><b>Pass, niveau ${n}</b><small>${mx?'niveau maximum':`${x} / ${P_XP} XP`}</small></div><i class="pg"><i style="width:${x/P_XP*100}%"></i></i></div>
+   ${ln(badge(prog.rr),rname(prog.rr),`${prog.rr} RR${k>=0?`, ${nth(k+1)} du classement`:''}`,voir('Mlad'))}${g?ln(`<span class="bl">${bla(g.e)}</span>`,esc(g.n),'Ma guilde',voir('Mgu')):ln(`<span class="bl">${mn(0,1,44)}</span>`,'Aucune guilde','Rejoins une équipe',voir('Mgu'))}
+   <h3>Mes chiffres</h3><div class="mst">${C(nJ(),'parties')}${C(prog.wins,'classées gagnées')}${C(prog.solo.bw,'record solo')}${C(m.bw,'record META')}${C(prog.duo.bw,'record coop')}${C(prog.sk.length+mo.to.length,'tours')}</div>
+   <button class="big" data-b="Mper">Personnaliser mon profil</button>`},
+  cpt:()=>{const e=svE(),v=vip(),A=`<h3>Mes achats</h3>${ln(bk('vip',44),'VIP',v?`actif jusqu’au ${new Date(v).toLocaleDateString('fr-FR')}`:'pas encore actif',voir('Mvip'))}`;
+   if(!cpt.mail)return`<div class="car ce"><h3>Garde ta progression</h3><p>Avec un compte, tu retrouves tes tours, tes gemmes et ton rang sur un autre téléphone.</p></div><button class="big" data-b="Vcreer">Créer un compte</button><button class="big alt" data-b="Ventrer">Se connecter</button>${A}<h3>Mes données</h3><button class="rge" data-a="suppr">Effacer mon compte et ma progression</button>`;
+   return`${ln(IC_N,'Progression en ligne',cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`:'Sauvegarde en cours…',bb('Csauve','Sauver'))}
+   <h3>Connexion</h3>${cpt.g?ln(IC_G,'Google','pour te connecter en une touche','<em class="oki">Relié</em>'):ggB('Ajouter Google')}${ln(IC_M,'E-mail',`<span class="ml">${esc(cpt.mail)}</span>`,cpt.ok?'<em class="oki">Confirmé</em>':bb('Cverif','Confirmer'))}${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables), ou touche « Confirmer » pour en recevoir un autre.</small></p>'}${cpt.p?bb('Cmdp','Changer de mot de passe'):''}
+   ${A}<h3>Sortir</h3><div class="lg">${bb('Csortir','Se déconnecter')}<button class="rge" data-b="Vsuppr">Effacer le compte</button></div>`},
+  reg:()=>{const S1=(k,n,s,v)=>`<button class="car ln" role="switch" aria-checked="${!!v}" data-b="Mo${k}"><span><b>${n}</b><small>${s}</small></span><i class="itr${v?'':' n'}"></i></button>`;
+   return`<h3>Jeu</h3>${S1('snd','Son','effets du jeu',opts.snd)}${S1('num','Dégâts affichés','les chiffres sur les monstres',opts.num)}${S1('cer','Cercle sous les monstres','montre leur point faible',opts.cer!==0)}
+   <h3>Aide</h3><div class="lg">${bb('Mtut','Refaire le tutoriel')}${bb('Mvis','Visite du menu')}${bb('Mreg','Règles du jeu')}${bb('Mwik','Wiki')}</div>
+   <h3>Informations</h3><div class="lg">${window.TS_LIENS?.conf?`<a class="btl" href="${TS_LIENS.conf}">Confidentialité</a>`:''}${bb('cgv','Conditions de vente')}${window.TSAds?.privacy?bb('rgpd','Choix des publicités'):''}</div>${window.TS_VER?`<p class="ct"><small>Under Siege, version ${TS_VER}</small></p>`:''}`}};
+ const T=MT.filter(x=>x[0]!=='cpt'||window.TSCompte);
+ ecran('en2','Mon compte','',`<div class="ong n${T.length} on3">${T.map(([k,n])=>`<button data-b="Mt${k}" class="${k===mTab?'a':''}">${n}</button>`).join('')}</div>`,H[mTab](),msg,'mc'+mTab);
+ if(msg)$('gmsg').className='ct '+(bon?'pos':'err');avDraw()
+}
+function monActs(a,b){
+ if(a.startsWith('Mt')&&a!=='Mtut'){monC(a.slice(2));return}
+ if(a.startsWith('Mo')){const k=a.slice(2);opts[k]=(k==='cer'?opts.cer!==0:opts[k])?0:1;store.set('opts',opts);monC('reg');return}
+ if(a==='Mcop'){const t=TSCompte.id()||'',ok=()=>{b.textContent='Copié'},non=()=>{b.previousElementSibling.textContent=t;b.previousElementSibling.className='tou';b.remove()};try{navigator.clipboard.writeText(t).then(ok,non)}catch{non()}return}
+ const F={lad:()=>ladder('rank'),gu:()=>guilde('acc',''),per:()=>skins('tours'),vip:()=>{bRet=0;boutq('vip','')},tut:()=>{closeM();tuto()},vis:()=>{closeM();visite()},reg:help,wik:wiki};F[a.slice(1)]?.()
+}
+// ---- aide : quatre entrées, décor de bibliothèque ----
+function aide(){mode='help';const c=(x,y,a,t,s)=>`<button class="car" data-b="M${a}">${mn(x,y,58)}<span><b>${t}</b><small>${s}</small></span><em>›</em></button>`;
+ modal(`<div class="ech ai"><h2>Aide</h2><button class="fx" data-a="close" aria-label="Fermer">×</button></div><div class="co ai">${c(3,1,'tut','Tutoriel','une courte partie de test, pas à pas')}${c(2,1,'wik','Wiki','armes, améliorations, monstres et reliques')}${c(1,1,'reg','Règles du jeu','comment jouer, mode par mode')}${c(0,0,'vis','Visite du menu','à quoi sert chaque bouton')}</div>`,'plein aide')}
 // Deux progressions différentes : le joueur choisit, en deux touches
 const svRes=j=>{try{const o=JSON.parse(j),p=JSON.parse(o.prog);return`${rname(Number(p.rr)||0)}, ${Number(p.rr)||0} RR<br>Record solo : vague ${Number(p.solo?.bw)||0}<br>${nb(Math.floor(Number(p.gem)||0))} gemmes`}catch{return'illisible'}};
 let svF=null;
@@ -312,19 +354,19 @@ async function cptRejoint(c,mail){
 }
 function cptEc(v,msg,bon){
  if(v)cV=v;mode='compte';const e=svE(),champ=(n)=>`<label>Mot de passe<span class="mdp"><input id="cMdp" type="password" autocomplete="${n?'new-password':'current-password'}" maxlength="64"><button type="button" data-b="Cvoir" aria-label="Voir le mot de passe">Voir</button></span></label>`,mail=`<label>E-mail<input id="cMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" value="${esc(cMail)}"></label>`,m=`<p id="gmsg" class="ct ${bon?'pos':'err'}" role="status">${msg||''}</p>`,conf=window.TS_LIENS?.conf?`<p class="ct"><small>Moins de 15 ans ? Demande l’accord d’un parent. <a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></small></p>`:'';
- if(cpt.mail&&cV!=='suppr'){modal(`<h2>Mon compte</h2>${nomLig()}<p class="ct"><b class="gold2" style="overflow-wrap:anywhere">${esc(cpt.mail)}</b></p><p class="ct">${cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Progression sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'Sauvegarde en cours…'}</p>${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables).</small></p><button class="lien" data-b="Cverif">Renvoyer le message</button>'}${m}<button class="big" data-b="Csauve">Sauvegarder maintenant</button>${cpt.p?'<button class="big alt" data-b="Cmdp">Changer de mot de passe</button>':''}${cpt.g?'<p class="ct"><small>Connecté avec Google.</small></p>':ggB('Ajouter Google')}<div class="two"><button data-b="Csortir">Se déconnecter</button><button data-b="Vsuppr">Effacer le compte</button></div><button class="big alt" data-a="close">Fermer</button>`);return}
+ if(cpt.mail&&cV!=='suppr'){monC(v||msg?'cpt':0,msg,bon);return}
  const H={creer:()=>`<h2>${deb()===1?'Bienvenue':'Créer un compte'}</h2><p class="ct">${deb()===1?'Crée ton compte pour commencer. ':''}Ta progression est gardée en ligne. Tu la retrouves sur un autre téléphone.</p>${ggB('Continuer avec Google')}<div class="cpt">${mail}${champ(1)}<small>8 caractères au moins. Prends un mot de passe que tu n’utilises nulle part ailleurs.</small></div>${m}<button class="big" data-b="Ccreer">Créer mon compte</button><button class="big alt" data-b="Ventrer">J’ai déjà un compte</button>${conf}`,
   entrer:()=>`<h2>Se connecter</h2>${ggB('Continuer avec Google')}<div class="cpt">${mail}${champ(0)}</div>${m}<button class="big" data-b="Centrer">Se connecter</button><button class="lien" data-b="Coubli">Mot de passe oublié ?</button><button class="big alt" data-b="Vcreer">Créer un compte</button>`,
   suppr:()=>`<h2>Effacer le compte</h2><p class="ct">Ton compte, tes scores et toute ta progression seront perdus pour toujours.</p>${cpt.p?`<div class="cpt">${champ(0)}</div>${m}<button class="big" data-b="Csuppr">Effacer pour toujours</button>`:`<p class="ct">Choisis ton compte Google pour confirmer.</p>${m}${ggB('Confirmer et tout effacer','Csgg')}`}`};
  modal(H[cV]()+(deb()===1&&!cpt.mail?'<div id="cSans"></div>':`<button class="big alt" data-a="close">${cpt.mail?'Annuler':'Jouer sans compte'}</button>`));if(cpt.sans||navigator.onLine===false)cSans()
 }
 // Secours : sans connexion, ou si les comptes ne sont pas ouverts, on peut quand même commencer
-function cSans(){cpt.sans=1;const e=$('cSans');if(e&&!e.innerHTML)e.innerHTML='<button class="big alt" data-b="Csans">Continuer sans compte</button><p class="ct"><small>Tu pourras en créer un plus tard, avec « Se connecter » en haut du menu.</small></p>'}
+function cSans(){cpt.sans=1;const e=$('cSans');if(e&&!e.innerHTML)e.innerHTML='<button class="big alt" data-b="Csans">Continuer sans compte</button><p class="ct"><small>Tu pourras en créer un plus tard, avec « Mon compte » en haut du menu.</small></p>'}
 async function cptActs(a,b){
  if(a.startsWith('Cn')){pseudoActs(a,b);return}
  if(a==='Csans'||a==='Cdeb'){if(cpt.occ)return;store.set('deb',2);closeM();debut();return}
  const dit=(t,bon)=>{const m=$('gmsg');if(m&&mode==='compte'){m.textContent=t;m.className='ct '+(bon?'pos':'err')}},mdp=()=>$('cMdp')?.value||'';
- if(a==='Cgg'||a==='Csgg'){if(!cpt.occ)ggVa(a==='Csgg'?'suppr':'in');return}if(a==='Crgg'){ggVa(store.get('gg',{}).but||'in');return}if(a==='Cagg'){store.set('gg',null);cptEc(cpt.mail?'moi':'creer');return}if(a==='Ccompte'){cptEc(cpt.mail?'moi':'creer');return}if(a==='Cvoir'){const i=$('cMdp'),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Cacher':'Voir';return}
+ if(a==='Cgg'||a==='Csgg'){if(!cpt.occ)ggVa(a==='Csgg'?'suppr':'in');return}if(a==='Crgg'){ggVa(store.get('gg',{}).but||'in');return}if(a==='Cagg'){store.set('gg',null);cptEc(cpt.mail?'moi':'creer');return}if(a==='Cvoir'){const i=$('cMdp'),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Cacher':'Voir';return}
  if($('cMail'))cMail=$('cMail').value.trim();
  if(a==='Vcreer'||a==='Ventrer'||a==='Vsuppr'){cptEc(a.slice(1));return}
  if((a==='Cici'||a==='Cligne'||a==='Csortir')&&!b.dataset.ok){document.querySelectorAll('#mbox [data-ok]').forEach(x=>{delete x.dataset.ok;x.textContent='Garder'});b.dataset.ok=1;b.textContent='Confirmer ?';if(a==='Csortir')dit('Ta progression reste en ligne, mais ce téléphone repart de zéro.',1);return}
@@ -356,7 +398,7 @@ function help(){
  <p><b>Seconde chance</b> : une fois par partie, quand ta tour tombe, tu peux revenir. Tous les ennemis sont balayés et ta vie est pleine. Elle n’existe pas en partie classée.</p>
  <p><b>Reliques</b> : en solo, bats les mini boss des vagues 10, 20 et 30 pour choisir un pouvoir. <b>Builds</b> : choisis 10 cartes, elles brillent dans la boutique.</p>
  <p><b>Ton premier achat</b> réduit d’un tiers l’attente avant la première vague.</p>
- <p><b>Givre</b> : à 50 charges, l'ennemi gèle. <b>Feu</b> : les flammes se cumulent et brûlent jusqu’à la mort. <b>Épines</b> : blessent les ennemis qui frappent la tour, sauf si le bouclier de mana est actif.</p><button class="big" data-a="${from==='pause'?'back':'close'}">Compris</button>${compte0()}<p class="ct"><button class="lien" data-b="cgv">Conditions de vente</button>${window.TSAds?.privacy?'<button class="lien" data-b="rgpd">Choix des publicités</button>':''}</p>`)
+ <p><b>Givre</b> : à 50 charges, l'ennemi gèle. <b>Feu</b> : les flammes se cumulent et brûlent jusqu’à la mort. <b>Épines</b> : blessent les ennemis qui frappent la tour, sauf si le bouclier de mana est actif.</p><button class="big" data-a="${from==='pause'?'back':'close'}">Compris</button>`)
 }
 // ---- tutoriel : une courte partie classique guidée, hors classement ----
 // z = zone entourée, t = consigne, hold = le jeu attend, ok = condition pour passer à la suite (sinon bouton Suivant), fin = effet en quittant l'étape
@@ -371,7 +413,6 @@ const TU=[
  {z:'onglets',hold:1,t:()=>'<b>Les onglets</b>« Arsenal » montre les dégâts de tes armes, « Tour » toutes tes statistiques.'},
  {hold:1,t:()=>'<b>La seconde chance</b>Si ta tour tombe, tu peux revenir une fois par partie : tous les ennemis sont balayés et ta vie est pleine. Sauf en partie classée.'},
  {ok:()=>S.wave>2,t:()=>'<b>À toi de jouer</b>Continue d’acheter et tiens jusqu’à la vague 3. Le bouton ×1 en haut accélère le jeu.'}];
-function tutoIntro(){mode='help';modal('<h2>Tutoriel</h2><p>Apprends à jouer dans une courte partie de test en solo, guidée pas à pas jusqu’à la vague 3. Elle ne compte pas dans ton rang et ne touche pas à ta partie en cours.</p><button class="big" data-a="tuto">Commencer la partie de test</button><div class="two" style="margin-top:8px"><button data-a="visite">Visite du menu</button><button data-a="help">Lire les règles</button></div><button class="big alt" data-a="close">Fermer</button>')}
 // ---- premier lancement : 1 connexion, 2 tutoriel, 3 visite du menu, 9 fini ----
 const deb=()=>store.get('deb',9);let debTu=0;
 function debut(){
@@ -382,8 +423,9 @@ function debut(){
  setTimeout(()=>{if(demo&&!mode&&!$('menu').hidden&&!META.on)visite()},300);return true
 }
 // Visite guidée : chaque bouton du menu est entouré et expliqué. Ensuite, tout le menu reste affiché
-const VIS=[['bRank','Classement','Ton rang et tes RR. Touche ici pour voir les meilleurs joueurs du monde.'],
- ['hEn','Énergie',()=>`Une partie solo, classée, rapide ou META coûte ${EN_C} énergies. Elles reviennent toutes seules, même jeu fermé. Entre amis et en coop, c’est gratuit.`],
+const VIS=[['bCompte','Mon compte','Ton profil, ton pseudo, la sauvegarde de ta progression et les réglages.'],
+ ['bRank','Classement','Ton rang et tes RR. Touche ici pour voir les meilleurs joueurs du monde.'],
+ ['hEn','Énergie',()=>`Une partie solo, classée, rapide, META ou coop coûte ${EN_C} énergies. Elles reviennent toutes seules, même jeu fermé. Entre amis, c’est gratuit.`],
  ['bCasual','Partie solo','Tiens 15 minutes, puis bats Bidibula. Idéal pour t’entraîner : ton rang ne bouge pas.'],
  ['bPlay','Partie classée','8 joueurs, chacun sa tour. Les 4 premiers gagnent des RR, les 4 autres en perdent.'],
  ['bRap','Partie rapide','10 vagues puis Bidibula, en 5 minutes environ.'],
@@ -393,11 +435,9 @@ const VIS=[['bRank','Classement','Ton rang et tes RR. Touche ici pour voir les m
  ['bGuild','Guilde','Rejoins une équipe ou crée la tienne, pour discuter et avancer ensemble.'],
  ['bShop','Boutique','Les coffres gagnés en jouant, les gemmes, le VIP et les cadeaux gratuits.'],
  ['bPass','Pass','Joue pour monter de palier et récupérer une récompense à chaque fois.'],
- ['bSkins','Personnalisation','Change l’apparence de ta tour, ton cadre, ton titre et tes effets.'],
+ ['bSkins','Style','Change l’apparence de ta tour, ton cadre, ton titre et tes effets.'],
  ['bBuild','Builds','Choisis 10 cartes à l’avance. En partie, elles brillent dans la boutique.'],
- ['bWiki','Wiki','Toutes les armes, les améliorations et les faiblesses des ennemis.'],
- ['bHelp','Tutoriel','Refais le tutoriel ou cette visite, et lis les règles.'],
- ['bCompte','Compte','Ton compte et la sauvegarde de ta progression.']];
+ ['bHelp','Aide','Le tutoriel, le wiki des armes et des monstres, les règles et cette visite.']];
 let vN=0,vL=[];
 function visite(){store.set('tout',1);etapes();mode='visite';vN=0;vL=VIS.filter(v=>$(v[0]).offsetWidth);let e=$('visite');if(!e){e=document.createElement('div');e.id='visite';e.innerHTML='<i></i><div class="visc" role="dialog" aria-live="polite"></div>';e.onclick=x=>{const b=x.target.closest('button')?.dataset.v;if(b==='p')visFin();else if(b==='r')visVa(-1);else if(b==='n')visVa(1)};document.body.append(e)}visVue()}
 function visVa(k){vN=Math.max(0,vN+k);snd('click');vN>=vL.length?visFin():visVue()}
@@ -451,7 +491,7 @@ function skins(t){pers=1;sTab=t||sTab;bAsk='';boutq('sty','')} // écran Personn
 window.tsPurchased=()=>{const n=gemTake();enLine();if(mode==='boutique')boutq(bTab,n?`<b class="pos">+${nb(n)} gemmes</b>`:'');}; // appelé par l'application après un achat
 function acts(e){
  const da=e.target.closest('[data-d]')?.dataset.d;if(da){duoActs(da);return}if(S.co&&e.target.closest('[data-a=quit]')){coQuit();return}
- const bt=e.target.closest('[data-b]');if(bt){const b=bt.dataset.b;/^[CV]/.test(b)?cptActs(b,bt):/^[RABGU]/.test(b)?({R:relActs,A:adActs,B:buildActs,G:guildeActs,U:auActs})[b[0]](b):/^of/.test(b)?offreActs(b):/^ch/.test(b)?chanceActs(b):boutActs(b);return}
+ const bt=e.target.closest('[data-b]');if(bt){const b=bt.dataset.b;/^[CV]/.test(b)?cptActs(b,bt):b[0]==='M'?monActs(b,bt):/^[RABGU]/.test(b)?({R:relActs,A:adActs,B:buildActs,G:guildeActs,U:auActs})[b[0]](b):/^of/.test(b)?offreActs(b):/^ch/.test(b)?chanceActs(b):boutActs(b);return}
  const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s,o=mayUse(i);if(!o&&i<15){snd('no');return}if(i<15||pers&&o&&opts.skin!==i){opts.skin=i;store.set('opts',opts);pub();boutq('sty')}else preview(i);return}
  const gm=e.target.closest('[data-g]');if(gm){gemActs(gm.dataset.g);return}
  const lt=e.target.closest('[data-l]');if(lt){ladder(lt.dataset.l);return}
@@ -486,12 +526,23 @@ function abandon(meta){const k=meta?'mrun':'crun',c=store.get(k,null);closeM();i
 // Quitter une partie classée : ce que ça coûte, mis à jour pendant que le combat continue
 const rkPerte=()=>{const q=rkPlace(),d=Math.max(0,prog.rr+RRP[q.hi-1])-prog.rr;return`<div><b class="${d<0?'neg':'pos'}">${signe(d)} RR</b>${q.hi}${q.hi===1?'re':'e'} place au pire, si tu pars maintenant</div><div><b class="neg">−${EN_C} énergies</b>déjà payées, non rendues</div><div><b class="neg">Pas de retour</b>impossible de la reprendre</div>`};
 function rkAband(){mode='aband';modal(`<h2>Abandonner la partie classée ?</h2><p class="gold2">Le combat continue derrière ce message.</p><div class="abl" id="abl">${rkPerte()}</div><button class="big" data-a="close">Continuer à jouer</button><button class="big alt dang" data-a="abr">Abandonner</button>`)}
-function play(d){if(!demo)menu();offre(()=>play1(d))}
+// ---- animations de lancement : portes de pierre (solo), éclair et sablier (rapide), portail (META). Une touche les passe.
+let lanA=0;
+function lance(k,f){
+ if(lanA)return;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return f();
+ mode='lance';lanA=1;const e=document.createElement('div'),c=META.on?$('meta'):$('menu'),T=[];let fait=0;e.id='lance';e.className=k;
+ e.innerHTML={solo:'<div class="pte g"><i></i></div><div class="pte d"><i></i></div><div class="lu"></div><div class="fla"></div><b>Défends ta tour !</b>',rap:'<div class="ecl"></div><div class="ecl b"></div><div class="sab"></div><div class="fla"></div><b>5 minutes !</b>',meta:'<div class="ptl"></div><div class="ptl b"></div><div class="fla"></div><b>Mode META</b>'}[k];
+ document.body.append(e);if(k==='meta')c.classList.add('aspire');
+ const go=()=>{if(fait)return;fait=1;c.classList.remove('aspire');mode='';f()},fin=()=>{T.forEach(clearTimeout);go();lanA=0;e.remove()},D={solo:[1250,2050,420],rap:[1500,2000,150],meta:[1500,2050,100]}[k];
+ T.push(setTimeout(()=>snd(k==='solo'?'porte':k==='rap'?'eclair':'portail'),D[2]),setTimeout(()=>{go();e.classList.add('fin')},D[0]),setTimeout(fin,D[1]));e.onclick=fin
+}
+function play(d){if(!demo)menu();offre(()=>lance('solo',()=>play1(d)))}
 function play1(d){depense();const c=store.get('crun',null);if(c){soloGrant(c);passXp(c)}const s=newGame(d);s.cas=1;start(s);save()}
-function rapide(){if(!demo)menu();offre(()=>{depense();const s=newGame(1);s.kind='rap';s.rap=1;s.cas=1;s.gold+=2000;start(s)})}
+function rapide(){if(!demo)menu();offre(()=>lance('rap',()=>{depense();const s=newGame(1);s.kind='rap';s.rap=1;s.cas=1;s.gold+=2000;start(s)}))}
 function rapEnd(){const win=S.over===2,d=prog.rap||(prog.rap={bw:0,t:0,g:0}),w=vg(S),t=Math.max(0,Math.floor(S.time))+(win?1:0),nw=w>d.bw||w===d.bw&&t>d.t;mode='end';snd(win?'win':'end');S.reco=[d.bw,d.t];if(!S.cpt){S.cpt=1;S.nwr=nw;d.g++;if(nw){d.bw=w;d.t=t}sauve()}$('race').hidden=true;
  modal(`<h2>${win?'Victoire !':`Vague ${w}`}</h2><p>${win?'Tu as vaincu Bidibula en partie rapide.':`Tu as tenu ${clock(t)}.`} ${S.nwr?'<b class="gold2">Nouveau record !</b>':`Ton record : vague ${d.bw}.`}</p><button class="big" id="enR" data-a="again">Rejouer</button><button class="big alt" data-a="menu">Menu principal</button>`);enLine()}
-function rankLine(){$('bRank').innerHTML=badge(prog.rr)+`<span><b class="clt">Classement</b><small>${rname(prog.rr)}, ${prog.rr} RR</small>${prog.lp?`<small>Dernière partie classée : ${prog.lp.lo<prog.lp.p?`entre ${nth(prog.lp.lo)} et `:''}${nth(prog.lp.p)}, <b class="${prog.lp.d<0?'neg':'pos'}">${signe(prog.lp.d)} RR</b></small>`:''}</span>`}
+function rankLine(){$('bRank').innerHTML=badge(prog.rr)+`<span class="tx"><b>${rname(prog.rr)}</b><small>${prog.rr} RR</small></span>`;cptB()}
+const derCl=()=>prog.lp?`<p class="ct"><small>Dernière partie classée : ${prog.lp.lo<prog.lp.p?`entre ${nth(prog.lp.lo)} et `:''}${nth(prog.lp.p)}, <b class="${prog.lp.d<0?'neg':'pos'}">${signe(prog.lp.d)} RR</b></small></p>`:'';
 function netRow(v){ // à l'ouverture : on garde la progression la plus avancée, en ligne ou sur l'appareil
  if(v&&(Number(v.g)||0)>prog.g){prog.rr=Math.max(0,Number(v.rr)||0);prog.g=Number(v.g)||0;prog.bw=Number(v.bw)||0;prog.wins=Number(v.w)||0;if(v.n&&!window.TSCompte)prog.name=String(v.n).slice(0,16);store.set('prog',prog);if(demo)rankLine();pub()}
  else if(prog.g&&(!v||v.g!==prog.g||v.rr!==prog.rr||v.n!==prog.name))NET.save(rowOf())
@@ -509,7 +560,7 @@ const LADS=[['rank','Classée'],['solo','Solo'],['meta','META'],['duo','Coop']],
 const jauge=rr=>{const r=rank(rr);return`<div class="rk">${badge(rr,1)}<span>${rname(rr)}<small>${rr} RR${r.next?`, encore ${r.next} pour monter`:''}</small><i class="pg"><i style="width:${r.p*100}%;background:${r.c}"></i></i></span></div>`};
 function ladder(t){
  if(typeof t==='string')ladTab=t;mode='rank';const so=ladTab==='solo'||ladTab==='meta';
- modal(`<h2>Classement mondial</h2><div class="tabs lt">${LADS.map(([k,n])=>`<button data-l="${k}" class="${k===ladTab?'on':''}">${n}</button>`).join('')}</div>${ladTab==='rank'?jauge(prog.rr):ladTab==='duo'?jauge(prog.duo.rr):''}
+ modal(`<h2>Classement mondial</h2><div class="tabs lt">${LADS.map(([k,n])=>`<button data-l="${k}" class="${k===ladTab?'on':''}">${n}</button>`).join('')}</div>${ladTab==='rank'?jauge(prog.rr)+derCl():ladTab==='duo'?jauge(prog.duo.rr):''}
  ${nomLig()}<div id="lad">${ladList()}</div>
  ${so?`<p>La vague la plus haute donne la place. À vague égale, le temps tenu départage.</p>`:ladTab==='duo'?'<p>Ton rang Coop monte avec les vagues tenues à deux. Il est séparé des autres classements.</p>':`<p>Seules les parties classées comptent : 8 joueurs, et ta place décide des RR.</p>${rrTab()}`}<button class="big alt" data-a="close">Fermer</button>`)
 }
@@ -606,16 +657,17 @@ const enPic=()=>pic('Magic Bolt'),enDuree=s=>{const m=Math.ceil(s/60);return m<6
 function metaOk(){return true}
 META.lim=()=>vip()?1e9:META_L;META.onLim=()=>metaVip();const metaK=()=>META.data().k.slice(0,META.lim()); // sans VIP : les 15 premiers atouts agissent, l'arbre entier est gardé
 function cout(){const ok=energie().ok,run=!!store.get('mrun',null),p=mo.gr?'<span class="cout gr">gratuit</span>':`<span class="cout${ok?'':' non'}">${enPic()}−${EN_C}</span>`,v='<span class="cout"><i class="vipt">VIP</i></span>';
- for(const [i,h] of[['bCasual',p],['bPlay',p],['bRap',p],['bMeta',metaOk()?run?'':p:v],['mGo',metaOk()?run?'':p:v]]){const b=$(i),c=b.querySelector('.cout');if(b._k===h&&(!h||c))continue;c?.remove();b._k=h;if(h)b.insertAdjacentHTML('beforeend',h)}}
+ for(const [i,h] of[['bCasual',p],['bPlay',p],['bRap',p],['bCoop',p],['bMeta',metaOk()?run?'':p:v],['mGo',metaOk()?run?'':p:v]]){const b=$(i),c=b.querySelector('.cout');if(b._k===h&&(!h||c))continue;c?.remove();b._k=h;if(h)b.insertAdjacentHTML('beforeend',h)}}
 function metaVip(){snd('deny');mode='mvip';const m=META.data();modal(`<h2>Mode META</h2><div class="ouv sm">${bk('vip',110)}</div><p class="ct">Sans VIP, tu peux activer ${META_L} atouts. Avec le VIP, l’arbre entier s’ouvre : ${MN} atouts.</p><p class="ct"><b class="pos">Ton arbre, tes éclats et ton record sont gardés.</b><br>Tu peux encore monter les paliers de tes atouts.</p><button class="big" data-a="devvip">Voir le VIP</button><button class="big alt" data-a="close">Retour</button>`)}
 function enLine(){
  cout();
  const pt=(i,v)=>$(i).classList.toggle('pt',!!v);if(demo){pt('bShop',libre());pt('bPass',passDu().length+misDu());pt('bGuild',guDot());const n=nDu(),b=$('bTout');b.hidden=!n;if(n)b.innerHTML=`${bk('cadeau',26)}<b>À récupérer</b><em>${n}</em>`}
  const e=energie(),set=(i,h)=>{const x=$(i);if(x&&x._h!==h)x.innerHTML=x._h=h};
- for(const i of['mEn','hEn'])set(i,`${enPic()}<b>${e.n} / ${EN_MAX}</b><i class="pg"><i style="width:${Math.min(1,e.n/EN_MAX)*100}%"></i></i><small>${e.s?'+1 dans '+clock(e.s):'Pleine'}</small><em>+</em>`);
- set('enT',e.ok?`<b class="gold2">${e.n} / ${EN_MAX}</b> ${e.s?`+1 dans ${clock(e.s)}, pleine dans ${enDuree(e.s+(EN_MAX-e.n-1)*enT()/1000)}.`:'Ton énergie est pleine.'}`:`<b class="gold2">${e.n} / ${EN_MAX}</b> De quoi rejouer dans <b>${clock(e.p)}</b>.`);
+ set('hEn',`${enPic()}<b${e.ok?'':' class="non"'}>${nb(e.n)}</b>`);$('hEn').setAttribute('aria-label',`Énergie : ${e.n} sur ${EN_MAX}`);set('bGem',`${bk('gem',22)}<b>${nb(prog.gem)}</b>`);$('bGem').setAttribute('aria-label',`Gemmes : ${nb(prog.gem)}`);if(demo&&!$('menu').hidden){cptB();avDraw()}
+ for(const i of['mEn'])set(i,`${enPic()}<b>${e.n} / ${EN_MAX}</b><i class="pg"><i style="width:${Math.min(1,e.n/EN_MAX)*100}%"></i></i><small>${e.s?'+1 dans '+clock(e.s):'Pleine'}</small><em>+</em>`);
+ set('enT',e.ok?`${e.s?`+1 dans ${clock(e.s)}, pleine dans ${enDuree(e.s+(EN_MAX-e.n-1)*enT()/1000)}.`:'Ton énergie est pleine.'}`:`Il t’en faut ${EN_C} pour jouer. De quoi rejouer dans <b class="gold2">${clock(e.p)}</b>.`);
  if(mode==='end')set('enR',`Rejouer<small>${mo.gr?'partie gratuite':e.ok?`${EN_C} énergies, il t’en reste ${e.n}`:'de quoi rejouer dans '+clock(e.p)}</small>`)}
-function enInfo(){mode='energie';const n=energie().ok;modal(`<h2>${n?'Énergie':'Pas assez d’énergie'}</h2><p class="ct">${enPic()} <span id="enT"></span></p><div class="gsol">${gPic()}<b>${nb(prog.gem)} gemme${prog.gem>1?'s':''}</b><button data-g="shop">Obtenir</button></div><div class="two gr">${RECH.map(k=>`<button class="big" data-g="r${k}">+${k} ${enPic()}<small>${k} gemmes, ${eur(k)}</small></button>`).join('')}</div>${pubCarte('en')}<p id="gmsg" class="err"></p><p>Une partie solo, classée ou META coûte ${EN_C} énergies, prises au lancement. Tu en regagnes 1 toutes les ${enT()/60e3} minutes, même jeu fermé, jusqu’à ${EN_MAX}. Reprendre une partie en cours est gratuit.</p><p>Les parties entre amis, la coop et le tutoriel ne coûtent rien.</p>${NET.dev?'<button class="big alt" data-a="enfull">Remplir l’énergie<small>mode dev, visible par toi seul</small></button>':''}<button class="big alt" data-a="close">Fermer</button>`);enLine()}
+function enInfo(){mode='energie';const e=energie(),n=e.ok;modal(`<h2>${n?'Énergie':'Plus assez d’énergie'}</h2><img class="cri" src="img/cristal.webp" alt="" width="452" height="300"><p class="enn"><b class="${n?'':'non'}">${e.n}</b> / ${EN_MAX}</p><i class="pg jg"><i style="width:${Math.min(1,e.n/EN_MAX)*100}%"></i></i><p class="ct"><span id="enT"></span></p><div class="two gr">${RECH.map(k=>`<button class="big" data-g="r${k}">+${k} ${enPic()}<small>${k} gemmes, ${eur(k)}</small></button>`).join('')}</div><div class="gsol">${gPic()}<b>${nb(prog.gem)} gemme${prog.gem>1?'s':''}</b><button data-g="shop">Obtenir</button></div>${pubCarte('en')}<p id="gmsg" class="err"></p><p class="ct"><small>Une partie solo, classée, rapide, META ou coop coûte ${EN_C} énergies, prises au lancement. Tu en regagnes 1 toutes les ${enT()/60e3} minutes, même jeu fermé, jusqu’à ${EN_MAX}. Reprendre une partie en cours, jouer entre amis et le tutoriel ne coûtent rien.</small></p>${NET.dev?'<button class="big alt" data-a="enfull">Remplir l’énergie<small>mode dev, visible par toi seul</small></button>':''}<button class="big alt" data-a="close">${n?'Fermer':'Plus tard'}</button>`,'enw');enLine()}
 // ---- boutique : VIP, coffres, gemmes, style, gratuit ----
 // mo : tout ce que le joueur possède ou a déjà réclamé
 const GU0=()=>({v:1,ge:0,g:'',nom:'',emb:0,pt:0,d:{},w:0,bd:0,cl:0,k:0,na:0}),MO0=()=>({au:[],uau:-1,bd:0,gu:GU0(),to:[],c:[0],ti:[0],ca:[],ef:[],cu:[],uc:0,ut:0,uca:-1,uef:-1,ucu:-1,vip:0,np:0,gr:0,cb:0,co:0,pit:0,sp:0,day:{},pass:{}}),mo=prog.mo=Object.assign(MO0(),prog.mo);{const q=mo.gu;if(!q.v){q.v=1;q.ge=0;q.rb=Object.values(q.d||{}).reduce((a,x)=>a+x,0)}}
@@ -636,13 +688,42 @@ const bk=(k,s=34)=>{const n=BK[k]??k;return`<i class="bk" style="--s:${s}px;back
 const vt=(i,w=40)=>`<canvas class="gt" width="${w*2}" height="${Math.round(w*2.3)}" style="width:${w}px;height:${Math.round(w*1.15)}px" data-i="${i}"></canvas>`;
 const gIc=([k,v],s=34)=>k==='to'?v===undefined?bk('co',s):vt(15+v,s):k==='en'?`<i class="bk en" style="--s:${s}px">${enPic()}</i>`:bk(k==='ca'?16+v:k==='ef'?21+v:k==='cu'?26+v:k==='gem'&&v>9?'g3':k,s);
 const gTx=([k,v])=>({en:`${v} énergies`,gem:`${nb(v||0)} gemmes`,cb:'Coffre en bois',co:'Coffre d’or',c:v?`Pseudo ${COUL[v]?.[0]}`:'Couleur au hasard',ti:v?`Titre « ${titreN(v)} »`:'Titre au hasard',to:PREMIUM[v]?.n||'Tour premium',vip:`${v} jour${v>1?'s':''} de VIP`,cos:'Couleur ou titre',ca:CADRES[v],ef:EFFETS[v],cu:CURS[v]?.[0]})[k];
+// ======== banque : avec le serveur des gemmes (window.TS_BANQUE), c'est lui qui tient les comptes. Le téléphone garde une copie. ========
+// Dépenser et ouvrir un coffre attendent sa réponse (bqDir). Les gains sont montrés tout de suite puis envoyés (bqF) ; il peut les refuser.
+// Sans serveur (artefact, hors application), tout se passe ici comme avant.
+const bq={on:!!(window.TS_BANQUE&&window.TSCompte),p:Promise.resolve(),vol:0,t:0,ok:0,rep:0},BQL=['au','to','c','ti','ca','ef','cu'],BQN=['cb','co','pit','bd','sp','es','pd'];
+function bqApp(B){ // recopie les comptes du serveur
+ prog.gem=B.gem;mo.vip=B.vip;for(const k of BQL)mo[k]=B[k];for(const k of BQN)mo[k]=B[k];
+ const q=mo.pass,p=B.pass;if(p.s&&p.s>=(q.s||0)){const xp=p.s===q.s?Math.max(q.xp||0,p.xp):p.xp;mo.pass={s:p.s,xp,pr:p.pr,f:p.f,p:p.p,b:p.b}}else if(q.s>p.s){q.pr=0;q.f=[];q.p=[];q.b=0}
+ const d=jour();if(B.day.k===d.k)for(const k of['cb','en','gem','vip'])d[k]=B.day[k]||0;else for(const k of['cb','en','gem','vip'])d[k]=0;
+ const e=mo.enV===undefined?0:B.en-mo.enV;mo.enV=B.en;if(e>0)energie(0,e);if(!mo.ti.includes(mo.ut))mo.ut=0;if(!mayUse(opts.skin)){opts.skin=0;store.set('opts',opts)}sauve()}
+async function bqEnv(ops){
+ const j=await TSCompte.jeton(),id=TSCompte.id(),f=(mo.bqf||[]).slice(0,60),c=new AbortController(),h=setTimeout(()=>c.abort(),12000),x={j,f,ops};bq.vol=f.length;
+ if(mo.bq!==id){x.i={gem:prog.gem,mo:{vip:mo.vip,pass:mo.pass,day:mo.day}};for(const k of[...BQL,...BQN])x.i.mo[k]=mo[k]}
+ try{const r=await fetch(TS_BANQUE,{method:'POST',body:JSON.stringify(x),signal:c.signal});if(!r.ok)throw Error('banque '+r.status);const d=await r.json();if(store.gel)throw Error('gel');
+  mo.bqf=(mo.bqf||[]).slice(f.length);mo.bq=id;if(mo.bqf.length)sauve();else bqApp(d.B);bq.ok=1;return d.r}finally{clearTimeout(h);bq.vol=0}}
+const bqTour=f=>bq.p=bq.p.catch(()=>{}).then(f);
+// Envoie les gains en attente et relit les comptes. Sans connexion, réessaie plus tard
+function bqSync(){if(!bq.on||store.gel||cpt.choix)return;clearTimeout(bq.t);bq.t=0;
+ bqTour(async()=>{do await bqEnv([]);while(mo.bqf.length)}).then(()=>{if(demo)enLine();if(mode==='boutique')boutq(bTab)},()=>{bq.ok=0;if(!bq.t)bq.t=setTimeout(bqSync,60000)})}
+function bqF(o){if(!bq.on)return;const l=mo.bqf=mo.bqf||[],d=l[l.length-1];if(o.o==='pass'&&d?.o==='pass'&&d.s===o.s&&l.length>bq.vol&&d.l.length<200){d.l.push(...o.l);d.xp=Math.max(d.xp,o.xp)}else l.push(o);sauve();clearTimeout(bq.t);bq.t=setTimeout(bqSync,1200)}
+// Une dépense ou un coffre : renvoie le gain, ou null si rien n'a été fait
+let bqE=null;function bqVoile(v){if(v&&!bqE){bqE=document.createElement('div');bqE.id='bqv';bqE.setAttribute('role','status');bqE.innerHTML=`<span>${gPic()} Un instant…</span>`;document.body.append(bqE)}else if(!v&&bqE){bqE.remove();bqE=null}}
+function avis(t){document.getElementById('bqm')?.remove();const e=document.createElement('div');e.id='bqm';e.setAttribute('role','alert');e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),4200)}
+const BQ_NON={gem:'Il te manque des gemmes : ton compte vient d’être mis à jour.',deja:'Tu l’as déjà : ton compte vient d’être mis à jour.',vide:'Tu n’as plus de coffre : ton compte vient d’être mis à jour.'};
+async function bqDir(o){if(bqE)return null;bqVoile(1);try{const r=await bqTour(async()=>{while(mo.bqf?.length)await bqEnv([]);return(await bqEnv([o]))[0]});if(r.e){snd('no');avis(BQ_NON[r.e]||'Ce n’est pas possible pour le moment.');if(mode==='boutique')boutq(bTab);return null}return r.g}
+ catch{snd('no');avis('Pas de connexion. Il faut internet pour utiliser tes gemmes et tes coffres. Rien n’a été dépensé.');clearTimeout(bq.t);bq.t=setTimeout(bqSync,4000);return null}finally{bqVoile(0)}}
+const bqFait=f=>{bq.rep=1;try{return f()}finally{bq.rep=0}}; // pendant f, donner() ne compte rien : le serveur l'a déjà fait
+addEventListener('online',()=>bqSync());
+window.tsBqEff=async()=>{if(!bq.on)return;const r=await fetch(TS_BANQUE,{method:'POST',body:JSON.stringify({j:await TSCompte.jeton(),effacer:true})});if(!r.ok&&r.status!==410)throw Error('banque')};
 // Donne un gain et renvoie ce qui a été reçu ; un objet déjà possédé devient des gemmes
 function donner([k,v]){
+ if(bq.rep)return[k,v];
  const pris=(l,i)=>{l.push(i);return[k,i]},hasard=a=>a[Math.floor(Math.random()*a.length)],LC=[...COUL.keys()].filter(i=>i&&i!==COUL_VIP&&i!==COUL_PASS),LT=[...TITRES.keys()].filter(i=>i),LP=[...Array(PREM_G).keys()],dbl=['gem',k==='to'?200:60];let g=[k,v];
  if(k==='cos'){const a=LC.filter(i=>!mo.c.includes(i)).map(i=>['c',i]).concat(LT.filter(i=>!mo.ti.includes(i)).map(i=>['ti',i]));return donner(a.length?hasard(a):dbl)}
  if('c ti to'.split(' ').includes(k)&&v===undefined){const a=(k==='c'?LC:k==='ti'?LT:LP).filter(i=>!mo[k].includes(i));return donner(a.length?[k,hasard(a)]:dbl)}
  if('c ti to ca ef cu'.split(' ').includes(k))g=mo[k].includes(v)||k==='to'&&mayUse(15+v)?donner(dbl):pris(mo[k],v);
- else if(k==='en')energie(0,v);else if(k==='gem')prog.gem+=v;else if(k==='vip')mo.vip=Math.max(Date.now(),mo.vip)+v*864e5;else mo[k]+=v;
+ else if(k==='en'){energie(0,v);if(bq.on&&mo.enV!==undefined)mo.enV+=v}else if(k==='gem')prog.gem+=v;else if(k==='vip')mo.vip=Math.max(Date.now(),mo.vip)+v*864e5;else mo[k]+=v;
  sauve();return g}
 let bTab='vip',sTab='tours',pTab='rec',bRet=0,bAsk='',pers=0;
 const BT=[['vip','VIP','vip'],['cof','Coffres','cb'],['gem','Gemmes','gem'],['sty','Style','c'],['gratuit','Gratuit','cadeau']];
@@ -702,13 +783,14 @@ function boutq(t,msg){
   gratuit:()=>`${Object.keys(PUBS).map(pubCarte).join('')}${v?`<div class="car rc roy">${bk('vip',66)}<div><h3>+${VIP_GEM} gemmes</h3><small>Cadeau VIP du jour</small></div>${btn('gvip',d.vip?'Demain':'Prendre','','',d.vip)}</div><p class="ct">Tu es VIP : tu reçois tout sans regarder de pub.</p>`:`<p class="ct">Nouvelles récompenses dans ${demain()}. Tu choisis de regarder ou non.</p><div class="car rc roy">${bk('vip',60)}<div><h3>Avec le VIP</h3><small>les mêmes récompenses, sans pub</small></div>${btn('tvip','Voir')}</div>`}${NET.dev?`${suiviVue()}<h3>Essais du créateur</h3><div class="two"><button data-b="tpub">Pubs d’essai en partie : ${mo.tp?'non':'oui'}</button><button data-b="xp">+800 XP de pass</button><button data-b="g500">+500 gemmes</button><button data-b="raz">Tout remettre à zéro</button></div>`:''}`};
  ecran('sh','Boutique',`<div class="sol">${bk('gem',30)}<b>${nb(prog.gem)}</b><button data-b="tgem" aria-label="Obtenir des gemmes">+</button><span></span>${enPic()}<b>${e.n}/${EN_MAX}</b><button data-g="energie" aria-label="Recharger l’énergie">+</button></div>`,ong(BT,t,k=>k==='gratuit'&&v&&(!d.vip||Object.keys(PUBS).some(q=>d[q]<PUBS[q][0]))||k==='cof'&&(mo.cb||mo.co)),H[t](),msg,t+(t==='sty'?sTab:''))
 }
-function payer(n,a,f){ // dépense de gemmes, toujours en deux touches
+function payer(n,a,o,f){ // dépense de gemmes, toujours en deux touches
  if(prog.gem<n){snd('no');bAsk='';boutq('gem',`Il te manque ${nb(n-prog.gem)} gemme${n-prog.gem>1?'s':''}.`);return}
- if(bAsk!==a){bAsk=a;mode==='pass'?passe():boutq(bTab);return}bAsk='';prog.gem-=n;sauve();snd('buy');f()}
+ if(bAsk!==a){bAsk=a;mode==='pass'?passe():boutq(bTab);return}bAsk='';if(bq.on){bqDir(o).then(g=>{if(g){snd('buy');bqFait(f)}});return}prog.gem-=n;sauve();snd('buy');f()}
 function achTour(i){const s=PREMIUM[i];if(!s.g){pTab='rec';passe();return}if(prog.gem<s.g){snd('no');bRet=0;boutq('gem',`Il te manque ${nb(s.g-prog.gem)} gemmes pour cette tour.`);return}
- const a='to'+i,b=document.querySelector('#mbox [data-a=equip]');if(bAsk!==a){bAsk=a;b.textContent='Confirmer l’achat';return}bAsk='';prog.gem-=s.g;donner(['to',i]);opts.skin=15+i;store.set('opts',opts);snd('buy');preview(15+i);pub()}
-function ouvrir(k){if(!mo[k])return;mo[k]--;let g=tirage(COFFRES[k].l).slice(1);if(k==='co'&&++mo.pit>=PITIE)g=['to'];if(g[0]==='to'&&k==='co')mo.pit=0;const q=donner(g);mode='coffre';snd('win');
- modal(`<h2>${COFFRES[k].n}</h2><div class="ouv">${bk(k,150)}<div>${gIc(q,110)}</div></div><p class="ct gain"><b>${gTx(q)}</b></p>${g[0]!==q[0]&&g[0]!=='cos'?'<p class="ct">Tu avais déjà tout : l’objet est changé en gemmes.</p>':''}${mo[k]?`<button class="big" data-b="o${k}">En ouvrir un autre<small>il t’en reste ${mo[k]}</small></button>`:''}<button class="big alt" data-b="tcof">Retour</button>`);skinAnim()}
+ const a='to'+i,b=document.querySelector('#mbox [data-a=equip]');if(bAsk!==a){bAsk=a;b.textContent='Confirmer l’achat';return}bAsk='';const f=()=>{opts.skin=15+i;store.set('opts',opts);snd('buy');preview(15+i);pub()};if(bq.on){bqDir({o:'achat',a:'to',n:i}).then(g=>g&&f());return}prog.gem-=s.g;donner(['to',i]);f()}
+function ouvrir(k){if(!mo[k])return;if(bq.on){bqDir({o:'coffre',k}).then(r=>r&&coffreVu(k,r.b,r.g));return}mo[k]--;let g=tirage(COFFRES[k].l).slice(1);if(k==='co'&&++mo.pit>=PITIE)g=['to'];if(g[0]==='to'&&k==='co')mo.pit=0;coffreVu(k,g[0],donner(g))}
+function coffreVu(k,b,q){mode='coffre';snd('win');
+ modal(`<h2>${COFFRES[k].n}</h2><div class="ouv">${bk(k,150)}<div>${gIc(q,110)}</div></div><p class="ct gain"><b>${gTx(q)}</b></p>${b!==q[0]&&b!=='cos'?'<p class="ct">Tu avais déjà tout : l’objet est changé en gemmes.</p>':''}${mo[k]?`<button class="big" data-b="o${k}">En ouvrir un autre<small>il t’en reste ${mo[k]}</small></button>`:''}<button class="big alt" data-b="tcof">Retour</button>`);skinAnim()}
 function boutActs(a){
  if(a==='majok'){window.TSRelance?TSRelance():location.href='/relancer';return}if(a==='cgv'){cgv();return}if(a==='rgpd'){TSAds.privacy();return}if(a==='tsty')pers=0;
  if(a[0]==='t'&&BT.some(q=>q[0]===a.slice(1))){bAsk='';boutq(a.slice(1),'');return}
@@ -721,19 +803,19 @@ function boutActs(a){
  if(a==='ocb'||a==='oco'){ouvrir(a.slice(1));return}
  if(a==='Kp'){bRet=0;closeM();menu();pTab='rec';passe('');return}
  if(a==='ess'){essai();return}if(a==='pdp'){packD();return}if(a==='sai'){saisAch();return}
- if(a==='gvip'){if(vip()&&!d.vip){d.vip=1;donner(['gem',VIP_GEM]);snd('buy');boutq('gratuit',`<b class="pos">+${VIP_GEM} gemmes</b>`)}return}
+ if(a==='gvip'){if(vip()&&!d.vip){d.vip=1;donner(['gem',VIP_GEM]);bqF({o:'jour',k:d.k,q:'vip',n:1});snd('buy');boutq('gratuit',`<b class="pos">+${VIP_GEM} gemmes</b>`)}return}
  if(a[0]==='p'&&PUBS[a.slice(1)]){annonce(a.slice(1));return}
  if(NET.dev){
   if(a==='tpub'){mo.tp=mo.tp?0:1;sauve();boutq('gratuit');return}if(a==='xp'){passe0().xp+=800;sauve();boutq('gratuit','+800 XP');return}if(a==='g500'){gemAdd(500);boutq('gratuit','+500 gemmes');return}
   if(a==='raz'){const t=mo.tp;for(const k in mo)delete mo[k];Object.assign(mo,MO0(),{tp:t});guEnvoi();Object.assign(bd,{l:[{n:'Mon build',k:[]}],a:0});prog.gem=0;if(opts.skin>14){opts.skin=0;store.set('opts',opts)}sauve();envoi();boutq('gratuit','Essais effacés');return}}
- if(a==='ppr'){if(!passe0().pr)payer(PRIX_PASS,a,()=>{passe0().pr=1;sauve();passe('<b class="pos">Pass premium débloqué</b>')});return}
+ if(a==='ppr'){if(!passe0().pr)payer(PRIX_PASS,a,{o:'achat',a:'pass',n:passe0().s},()=>{passe0().pr=1;sauve();passe('<b class="pos">Pass premium débloqué</b>')});return}
  if(a==='pall'||a.startsWith('pg')){const q=a.slice(2).split('_').map(Number),l=passDu().filter(x=>a==='pall'||x[0]===q[0]&&x[1]===q[1]).map(([n,p])=>passPrend(n,p));if(l.length){snd('win');envoi();passe(`<b class="pos">Reçu :</b> ${resume(l)}`)}return}
  if(a[0]==='m'&&/^m[012]$/.test(a)){const i=+a[1],[t,c]=missions(d.k)[i];if(d.r[i]||d.m[t]<c||i===2&&!vip())return;d.r[i]=1;passe0().xp+=MIS_XP[i];sauve();snd('win');passe(`<b class="pos">+${MIS_XP[i]} XP</b>`);return}
  const u=/^u(ca|ef|cu)(-?\d)$/.exec(a);if(u){const i=+u[2];if(i<0||mo[u[1]].includes(i)){mo['u'+u[1]]=i;sauve();if(u[1]==='ca')envoi();boutq('sty')}return}
  const k=a.slice(0,2);
  if(k==='uc'&&coulOk(n)||k==='ut'&&mo.ti.includes(n)){mo[k]=n;sauve();envoi();boutq('sty');return}
- if(k==='ac'&&COUL[n]&&n!==COUL_VIP&&n!==COUL_PASS&&!mo.c.includes(n))payer(PRIX_C,a,()=>{donner(['c',n]);mo.uc=n;sauve();envoi();boutq('sty')});
- if(k==='at'&&TITRES[n]&&!mo.ti.includes(n))payer(PRIX_T,a,()=>{donner(['ti',n]);mo.ut=n;sauve();envoi();boutq('sty')})
+ if(k==='ac'&&COUL[n]&&n!==COUL_VIP&&n!==COUL_PASS&&!mo.c.includes(n))payer(PRIX_C,a,{o:'achat',a:'c',n},()=>{donner(['c',n]);mo.uc=n;sauve();envoi();boutq('sty')});
+ if(k==='at'&&TITRES[n]&&!mo.ti.includes(n))payer(PRIX_T,a,{o:'achat',a:'ti',n},()=>{donner(['ti',n]);mo.ut=n;sauve();envoi();boutq('sty')})
 }
 // « 3 × 10 énergies » devient « 30 énergies » dans la liste des gains
 const resume=l=>{const s={en:0,gem:0,cb:0,co:0,vip:0},r=[];for(const g of l)g[0]in s?s[g[0]]+=g[1]:r.push(gTx(g));return[...Object.entries(s).filter(q=>q[1]).map(([k,v])=>k==='cb'?`${v} coffre${v>1?'s':''} en bois`:k==='co'?`${v} coffre${v>1?'s':''} d’or`:gTx([k,v])),...r].join(', ')};
@@ -752,7 +834,7 @@ let pubK='',pubF=null;
 function regarder(k,f){if(pubK)return;if(vip())return f(1);pubK=k;pubF=f;if(window.TSAds&&pubOk())TSAds.rewarded(k);else if(pubOk()||NET.dev&&PUBS[k])fausse(r=>tsAd(k,r?1:0));else tsAd(k,2)}
 window.tsAd=(k,r)=>{if(pubK!==k)return;const f=pubF;pubK='';pubF=null;f?.(Number(r)||0)};
 function annonce(k){if(!PUBS[k]||jour()[k]>=PUBS[k][0]||!(vip()||pubOk()||NET.dev))return;
- regarder(k,r=>{const d=jour(),t=mode,[m,g,n]=PUBS[k];if(r!==1||d[k]>=m){if(r===2&&t==='boutique')boutq(bTab,'Aucune publicité disponible pour le moment.');return}d[k]++;donner(g);snd('buy');const x=`<b class="pos">${k==='cb'?'+1 coffre en bois</b>, à ouvrir dans Coffres':n+'</b>'}`;if(t==='energie'){enInfo();$('gmsg').innerHTML=x;$('gmsg').className='ct'}else if(t==='boutique')boutq(bTab,x)})}
+ regarder(k,r=>{const d=jour(),t=mode,[m,g,n]=PUBS[k];if(r!==1||d[k]>=m){if(r===2&&t==='boutique')boutq(bTab,'Aucune publicité disponible pour le moment.');return}d[k]++;donner(g);bqF({o:'jour',k:d.k,q:k,n:d[k]});snd('buy');const x=`<b class="pos">${k==='cb'?'+1 coffre en bois</b>, à ouvrir dans Coffres':n+'</b>'}`;if(t==='energie'){enInfo();$('gmsg').innerHTML=x;$('gmsg').className='ct'}else if(t==='boutique')boutq(bTab,x)})}
 function fausse(fin,imp){let s=5;const e=document.createElement('div');e.id='adv';document.body.append(e);const f=ok=>{clearInterval(iv);e.remove();fin(ok)},h=()=>{e.innerHTML=`${bk('tv',110)}<p>Publicité d’essai<small>visible par toi seul</small></p><b>${s||''}</b><button${s?' class="alt"':''}>${s&&!imp?'Fermer sans récompense':'Fermer'}</button>`;e.lastChild.onclick=()=>f(!s)};h();const iv=setInterval(()=>{if(s>0){s--;h()}},1000)}
 // Parties qui comptent pour le pass, les missions et les pubs
 const compte=s=>!(['tuto','try','sim','gb'].includes(s.kind)||NET.sim||s.co&&co?.train||!(s.time>0));
@@ -786,10 +868,10 @@ function chanceActs(a){
 function chTick(dt){if(mode!=='chance')return;const C=S.co;if(C)chT=C.choix/(C.v||1);else if(!pubK)chT-=dt;const n=Math.max(0,Math.ceil(chT)),e=$('chN');if(e&&e.textContent!==String(n)){e.textContent=n;$('chR').style.setProperty('--p',Math.min(1,n/10))}if(!C&&chT<=0)chFin()}
 // ======== débuts simplifiés : le menu s'ouvre petit à petit, selon les parties finies ========
 function nJ(){return prog.nj??(prog.solo.g+prog.g+prog.duo.g+(META.data()?.g||0))}
-const ETAPES=[[1,['bPass','bShop','bSkins','bRap'],'Partie rapide, pass, boutique et personnalisation'],[2,['bPlay','bRank'],'Partie classée'],[3,['bMeta','bBuild'],'Mode META et builds'],[4,['bMulti','bCoop'],'Parties entre amis et coop'],[5,['bGuild'],'Guildes']];
+const ETAPES=[[1,['bPass','bShop','bSkins','bRap'],'Partie rapide, pass, boutique et style'],[2,['bPlay','bRank'],'Partie classée'],[3,['bMeta','bBuild'],'Mode META et builds'],[4,['bMulti','bCoop'],'Parties entre amis et coop'],[5,['bGuild'],'Guildes']];
 const toutVu=()=>!!store.get('tout',0);
 function etapes(){prog.nj??=nJ();const n=nJ(),t=toutVu(),x=ETAPES.find(e=>e[0]>n);for(const[k,l]of ETAPES)for(const i of l)$(i).classList.toggle('pas',!t&&k>n);
- for(const e of document.querySelectorAll('.home .two,.nav5')){const l=[...e.children],v=l.filter(b=>!b.classList.contains('pas')).length;e.classList.toggle('pas',!v);e.style.gridTemplateColumns=v<l.length&&v?`repeat(${v},${e.classList.contains('nav5')?'auto':'1fr'})`:''}
+ for(const e of document.querySelectorAll('.home .t3,.home .am,.nav5')){const l=[...e.children],v=l.filter(b=>!b.classList.contains('pas')).length;e.classList.toggle('pas',!v);e.style.gridTemplateColumns=v<l.length&&v?`repeat(${v},${e.classList.contains('nav5')?'auto':'1fr'})`:''}
  const s=$('suite');s.hidden=t||!x;if(!s.hidden){const r=x[0]-n;s.innerHTML=`<span>Encore ${r} partie${r>1?'s':''} : <b>${x[2]}</b></span><button>Tout afficher</button>`;s.lastChild.onclick=()=>{store.set('tout',1);etapes()}}}
 const ouvert=()=>{const e=ETAPES.find(e=>e[0]===nJ());return e&&!toutVu()?`<p class="nou">Nouveau dans le menu : <b>${e[2]}</b></p>`:''};
 // ======== fin de partie : ce qui manquait, et pourquoi la tour est tombée ========
@@ -810,8 +892,8 @@ function gDuL(){const q=gu();if(!q.g||!guF())return[];guJour();const l=[],ok=gHh
 const vipDu=()=>{if(!vip())return 0;const d=jour();return(d.vip?0:1)+Object.keys(PUBS).reduce((a,k)=>a+Math.max(0,PUBS[k][0]-d[k]),0)};
 const nDu=()=>passDu().length+misDu()+vipDu()+gDuL().length;
 function toutPrendre(){if(!demo)return;const A={gem:prog.gem,en:energie().n,cb:mo.cb,co:mo.co,vip:mo.vip},ge=gu().ge||0,d=jour(),obj=[];let xp=0;
- const g=gDuL();if(g.length){muet=1;try{for(const a of g)if(a==='cad'){const n=gCad();gu().cv=Date.now();donner(['cb',n])}else guildeActs(a)}finally{muet=0}}
- if(vip()){if(!d.vip){d.vip=1;donner(['gem',VIP_GEM])}for(const k in PUBS)while(d[k]<PUBS[k][0]){d[k]++;donner(PUBS[k][1])}}
+ const g=gDuL();if(g.length){muet=1;try{for(const a of g)if(a==='cad'){const n=gCad();gu().cv=Date.now();donner(['cb',n]);bqCad(n)}else guildeActs(a)}finally{muet=0}}
+ if(vip()){if(!d.vip){d.vip=1;donner(['gem',VIP_GEM]);bqF({o:'jour',k:d.k,q:'vip',n:1})}for(const k in PUBS)while(d[k]<PUBS[k][0]){d[k]++;donner(PUBS[k][1]);bqF({o:'jour',k:d.k,q:k,n:d[k]})}}
  missions(d.k).forEach(([t,c],i)=>{if(d.r[i]||d.m[t]<c||i===2&&!vip())return;d.r[i]=1;passe0().xp+=MIS_XP[i];xp+=MIS_XP[i]});
  for(const[n,p]of passDu()){const x=passPrend(n,p);if(!['gem','en','cb','co','vip'].includes(x[0]))obj.push(gTx(x))}
  sauve();envoi();if(gu().g)guEnvoi();
@@ -823,7 +905,7 @@ function toutPrendre(){if(!demo)return;const A={gem:prog.gem,en:energie().n,cb:m
 const essOk=()=>!mo.es&&!vip(),pkOk=()=>!mo.pd&&nJ()>=3;
 const essTx=`VIP gratuit pendant ${ESSAI_J} jours`,packTx=()=>`${PACK_D.gem} gemmes, ${mo.au.includes(PACK_D.au)?`${AURAS[PACK_D.au][1]} gemmes de plus`:`l’aura « ${AURAS[PACK_D.au][0]} »`} et ${PACK_D.vip} jours de VIP`;
 const offres=()=>`${essOk()&&nJ()>=3?`<div class="car rc roy">${bk('vip',60)}<div><h3>${essTx}</h3><small>Une seule fois. Aucun paiement, rien ne se renouvelle.</small></div>${btn('ess','Essayer')}</div>`:''}${pkOk()?`<div class="car rc roy">${bk('tresor',60)}<div><h3>Pack de départ</h3><small>${packTx()}. Une seule fois.</small></div>${btn('pdp',esc(prixR(PACK_D.id)||PACK_D.p),'','',!(boutique()||NET.dev))}</div>`:''}`;
-function essai(){if(!essOk())return;mo.es=1;donner(['vip',ESSAI_J]);envoi();snd('win');boutq('vip',`<b class="pos">VIP actif pendant ${ESSAI_J} jours. Il s’arrête tout seul.</b>`)}
+function essai(){if(!essOk())return;mo.es=1;donner(['vip',ESSAI_J]);bqF({o:'essai'});envoi();snd('win');boutq('vip',`<b class="pos">VIP actif pendant ${ESSAI_J} jours. Il s’arrête tout seul.</b>`)}
 function packOk(){const d=mo.au.includes(PACK_D.au);mo.pd=1;gemAdd(PACK_D.gem+(d?AURAS[PACK_D.au][1]:0));if(!d){mo.au.push(PACK_D.au);mo.uau=PACK_D.au}donner(['vip',PACK_D.vip]);envoi()}
 function packD(){if(!pkOk())return;if(boutique())TSStore.buy(PACK_D.id);else if(NET.dev){packOk();gOffre();snd('win');boutq('vip','<b class="pos">Pack de départ reçu (essai)</b>')}}
 // Une seule fenêtre à la fois, au retour au menu, jamais deux fois la même
@@ -835,7 +917,7 @@ function invite(){if(debut())return;if(majN){setTimeout(majVue,300);return}if(cp
 // ======== objets du mois ========
 const mois=()=>new Date().getMonth();
 const saisCarte=()=>{const m=mois(),s=SAIS[m],i=AU_S+m,a=mo.au.includes(i),t=mo.ti.includes(300+m),j=saison().j;return`<div class="car li roy sai"><canvas class="gt" width="156" height="170" style="width:70px;height:76px" data-au="${i}"></canvas><span><b>Objets du mois</b><small>Aura « ${s[0]} » et titre « ${s[3]} ». Encore ${j} jour${j>1?'s':''}, de retour l’an prochain.</small></span>${a&&t?'<em class="recu">À toi</em>':btn('sai',bAsk==='sai'?'Confirmer':g100(PRIX_S),'',bAsk==='sai'?'ask':'')}</div>`};
-function saisAch(){const m=mois(),i=AU_S+m;if(mo.au.includes(i))return;payer(PRIX_S,'sai',()=>{mo.au.push(i);if(!mo.ti.includes(300+m))mo.ti.push(300+m);mo.uau=i;mo.ut=300+m;sauve();envoi();boutq('sty','<b class="pos">Aura et titre du mois équipés</b>')})}
+function saisAch(){const m=mois(),i=AU_S+m;if(mo.au.includes(i))return;payer(PRIX_S,'sai',{o:'achat',a:'sai',n:m},()=>{if(!mo.au.includes(i))mo.au.push(i);if(!mo.ti.includes(300+m))mo.ti.push(300+m);mo.uau=i;mo.ut=300+m;sauve();envoi();boutq('sty','<b class="pos">Aura et titre du mois équipés</b>')})}
 // ======== suivi des joueurs : des compteurs, sans pseudo, lus par le créateur seul ========
 function suivi(fin){const s=prog.sv||(prog.sv={j:0,k:0,c:{}}),k=jour().k;if(s.k!==k){s.k=k;s.j++}if(fin){const t=S.co?'duo':S.rap?'rap':S.kind||'solo';s.c[t]=(s.c[t]||0)+1;s.l=Math.floor(S.wave);s.w=Math.max(s.w||0,s.l)}sauve();if(!NET.sim)NET.saveSt({n:nJ(),j:s.j,tu:prog.tu?1:0,w:s.w||0,l:s.l||0,...s.c})}
 function suiviVue(){const l=NET.suivi;if(!l?.length)return'<h3>Suivi des joueurs</h3><p class="ct">Rien pour le moment.</p>';const N=l.length,p=f=>{const n=l.filter(f).length;return`<b>${n}</b> <small>${Math.round(n/N*100)} %</small>`},L=(t,f)=>`<div><span>${t}</span><span>${p(f)}</span></div>`,w=l.map(x=>x.w).filter(Boolean).sort((a,b)=>a-b),T=k=>l.reduce((a,x)=>a+x[k],0);
@@ -861,7 +943,6 @@ function adActs(a){
  if(a==='Ax'||a==='Ae'){const b=document.querySelector(`[data-b="${a}"]`);if(!b||b.disabled)return;regarder('fin',r=>{if(mode!=='end'||r!==1||b.disabled)return;b.disabled=true;snd('win');if(a==='Ax'){passe0().xp+=S.xpf||0;sauve();b.innerHTML=`<b>+${S.xpf} XP en plus</b>`}else{META.add(S.ecf||0);b.innerHTML=`<b>+${S.ecf} éclats en plus</b>`}})}}
 const doubler=(a,t)=>vip()||pubOk()?btn(a,`${vip()?'':bk('tv',24)} ${t}`,vip()?'offert par le VIP':'1 pub','alt dbl'):'';
 // ======== auras de tour (apparence seulement) ========
-const AURAS=[['Ronde d’automne',200,'#ff9a3a','feuille'],['Braises',200,'#ff6a2a','feu'],['Cristaux de givre',250,'#7fd6ff','cristal'],['Cercle de runes',300,'#b98aff','rune'],['Brume toxique',250,'#8fe03a','brume'],['Tempête',350,'#9fd0ff','foudre'],['Couronne royale',0,'#ffd76a','royal'],['Étendard de guilde',0,'#ff8fb0','guilde'],['Runes du serment',0,'#ff5f6e','rune'],['Cristaux du trésor',0,'#ffc63a','cristal'],...SAIS.map(s=>[s[0],0,s[1],s[2]])],AU_S=10,AU_VIP=6,AU_G=7;
 // Petites formes des auras de saison, dessinées dans un carré de -1 à 1
 const GLY={
  flocon(g){g.strokeStyle='#eefaff';g.lineWidth=.22;g.lineCap='round';for(let i=0;i<3;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(-1.1,0);g.lineTo(1.1,0);for(const s of[-1,1])for(const q of[-1,1]){g.moveTo(s*.6,0);g.lineTo(s*.95,q*.35)}g.stroke()}},
@@ -888,7 +969,7 @@ function aura(g,k,x,y,h,T,av){const a=AURAS[k];if(!a)return;const c=a[2],t=a[3],
  g.restore()}
 const auCarte=i=>{const A=AURAS[i],ok=auOk(i),u=mo.uau===i&&ok,a='Uau'+i;return`<button class="car ce${u?' sel':''}${bAsk===a?' ask':''}" data-b="${ok?'Uu'+i:i===AU_VIP?'tvip':i===AU_G?'Ug':i>AU_G?'Uh':a}"><canvas class="gt" width="156" height="170" style="width:78px;height:85px" data-au="${i}"></canvas><b>${A[0]}</b>${u?'<span class="bt vert">Équipée</span>':ok?'<span class="bt">À toi</span>':i===AU_VIP?'<small>avec le VIP</small>':i===AU_G?'<small>guilde Platine</small>':i>AU_G?'<small>boutique de guilde</small>':`<span class="bt">${bAsk===a?'Confirmer':g100(A[1])}</span>`}</button>`};
 const auTab=()=>`<p class="ct">L’aura brille autour de ta tour, quelle que soit ta tour. Apparence seulement.</p><div class="g3">${AURAS.map((_,i)=>i<AU_S||mo.au.includes(i)?auCarte(i):'').join('')}</div>${mo.uau>=0?'<button class="bt alt" data-b="Uu-1"><b>Retirer l’aura</b></button>':''}`;
-function auActs(a){const n=+a.slice(a[1]==='u'?2:3);if(a==='Ug'){gV.lig='ran';guilde('lig','');return}if(a==='Uh'){gV.ups='bo';guilde('ups','');return}if(a[1]==='u'){if(auOk(n)){mo.uau=n;sauve();boutq('sty')}return}if(AURAS[n]?.[1]&&!mo.au.includes(n))payer(AURAS[n][1],a,()=>{mo.au.push(n);mo.uau=n;sauve();boutq('sty')})}
+function auActs(a){const n=+a.slice(a[1]==='u'?2:3);if(a==='Ug'){gV.lig='ran';guilde('lig','');return}if(a==='Uh'){gV.ups='bo';guilde('ups','');return}if(a[1]==='u'){if(auOk(n)){mo.uau=n;sauve();boutq('sty')}return}if(AURAS[n]?.[1]&&!mo.au.includes(n))payer(AURAS[n][1],a,{o:'achat',a:'au',n},()=>{if(!mo.au.includes(n))mo.au.push(n);mo.uau=n;sauve();boutq('sty')})}
 // ======== builds : 10 cartes mises en lumière dans la boutique ========
 const BD_MAX=10,BD_PRIX=150,BD_ACH=3,bd=prog.bd=Object.assign({l:[{n:'Mon build',k:[]}],a:0},prog.bd);
 const bdPl=()=>1+(vip()?2:0)+mo.bd,bdCle=c=>c.u?'u:'+c.u:'w:'+WEAPONS[c.w].n,bdActif=()=>bd.a>=0&&bd.a<bdPl()?bd.l[bd.a]:null,bdOk=c=>!!bdActif()?.k.includes(bdCle(c));
@@ -907,7 +988,7 @@ function buildActs(a){
  if(k==='a'){bd.a=bd.a===+x?-1:+x;builds()}else if(k==='e')buildEd(+x);else if(k==='f'||k==='n'){if(b)b.n=$('bdn').value.trim().slice(0,14)||'Build '+(bdE+1);k==='f'?builds():buildEd(bdE)}
  else if(k==='t'){bdT=x;mode='';buildEd(bdE)}
  else if(k==='k'&&b&&bdC(x)){const i=b.k.indexOf(x);if(i>=0)b.k.splice(i,1);else if(b.k.length>=BD_MAX){snd('no');$('gmsg').textContent='Build complet : retire une carte d’abord';return}else b.k.push(x);b.n=$('bdn').value.trim().slice(0,14)||b.n;if(bd.a<0)bd.a=bdE;buildEd(bdE)}
- else if(k==='p'&&mo.bd<BD_ACH){if(prog.gem<BD_PRIX){snd('no');bRet=0;boutq('gem',`Il te manque ${nb(BD_PRIX-prog.gem)} gemmes.`);return}if(bAsk!=='Bp'){bAsk='Bp';builds();return}bAsk='';prog.gem-=BD_PRIX;mo.bd++;snd('buy');builds('<b class="pos">+1 place</b>')}
+ else if(k==='p'&&mo.bd<BD_ACH){if(prog.gem<BD_PRIX){snd('no');bRet=0;boutq('gem',`Il te manque ${nb(BD_PRIX-prog.gem)} gemmes.`);return}if(bAsk!=='Bp'){bAsk='Bp';builds();return}bAsk='';const f=()=>{snd('buy');builds('<b class="pos">+1 place</b>')};if(bq.on){bqDir({o:'achat',a:'bd'}).then(g=>g?f():builds());return}prog.gem-=BD_PRIX;mo.bd++;f()}
  sauve()}
 // ======== guildes ========
 const gu=()=>mo.gu,GE=['Tower Armor','Chaos Skulls','Magic Gemstone','Searing Heat','Living Wood','Trueshot Aura','Freezing Cold','Golden Ring']; // emblèmes
@@ -941,6 +1022,9 @@ const wk=(p,s)=>p.w===s?p.h.pt:p.w2===s?p.h2:0;
 const gLigue=s=>{const l=(NET.guilds||[]).map(x=>{const m=x.id===gu().g?guM():(NET.gmem||[]).filter(p=>p.g===x.id&&!x.ex.includes(p.id));return{...x,m:m.length,pt:m.reduce((a,p)=>a+p.pt,0),s:m.reduce((a,p)=>a+wk(p,s),0)}});if(gu().g&&!l.some(x=>x.id===gu().g))l.push({...guF(),id:gu().g,n:guF()?.n||gu().nom,m:guM().length,pt:guPts(),s:guM().reduce((a,p)=>a+wk(p,s),0)});return l.filter(x=>x.m).sort((a,b)=>b.s-a.s||b.pt-a.pt)};
 const gLigGain=()=>{const q=guJour(),s=semaine()-1;if(!q.g||q.lp>=semaine()||q.w2!==s||!(q.h2>0))return null;const l=gLigue(s).filter(x=>x.s>0),i=l.findIndex(x=>x.id===q.g);return i<0?null:{i:i+1,n:l.length,g:i===0&&l.length>1?G_LIG[0]:i<3&&l.length>3?G_LIG[1]:G_LIG[2]}};
 const gNom=r=>TIERS[r][0],gLot=l=>l.map(([k,v])=>k==='ge'?`${v} éclats de guilde`:k==='gem'?`${v} gemmes`:k==='en'?`${v} énergies`:k==='cb'?`${v} coffre${v>1?'s':''} en bois`:`${v} coffre${v>1?'s':''} d’or`).join(', ');
+// Cadeaux d'arrivée des membres : le serveur les compte par semaine
+function bqCad(n){const w=semaine(),c=mo.bqc?.w===w?mo.bqc:mo.bqc={w,n:0};while(n-->0)bqF({o:'guilde',q:'cad',n:++c.n})}
+const bqG=(q,n=1,x)=>bqF({o:'guilde',q,n,x});
 const gDonne=l=>{for(const[k,v]of l)k==='ge'?gu().ge=(gu().ge||0)+v:donner([k,v])};
 // Missions de la semaine : le total de tous les membres
 const gMis=()=>{const s=semaine(),l=guM(),n=Math.max(1,l.length);return G_MIS.map(([k,b,ic],i)=>{const t=b*n,f=l.filter(p=>p.w===s).reduce((a,p)=>a+(p.h[k]||0),0);return{i,k,ic,t,f:Math.min(t,f),ok:f>=t,pr:gu().mi.includes(i)}})};
@@ -1010,14 +1094,14 @@ function guildeActs(a){
  if(k==='f'){if(!gChef())return;gRegle({of:f.of.includes(x)?f.of.filter(i=>i!==x):[...f.of,x].slice(0,4)});guilde('membres','');return}
  if(k==='k'){if(!gChef()||x===mien)return;if(gA!=='k'+x){gA='k'+x;guilde();return}gA='';gS='';gRegle({ex:[...f.ex,x].slice(-60),of:f.of.filter(i=>i!==x),ok:f.ok.filter(i=>i!==x)});guilde('membres','Membre retiré.');return}
  if(k==='d'){const u=x[0],n=+x.slice(1),U=G_UP.find(y=>y[0]===u);if(!U||guR()<(U[5]||0)||!G_DON.includes(n)||(q.ge||0)<n||gNiv(guDon()[u]).l>=G_MAX)return;const l=gNiv(guDon()[u]).l;q.ge-=n;q.d[u]=(q.d[u]||0)+n;gHh().d+=n;if(q.ev?.[0]?.[1]==='d'&&Date.now()-q.ev[0][0]<36e5)q.ev[0]=[Date.now(),'d',q.ev[0][2]+n];else gEv('d',n);guEnvoi();const m=gNiv(guDon()[u]).l;snd(m>l?'win':'buy');guilde('ups',`<b class="pos">${m>l?'Niveau '+m+' atteint !':`+${nb(n)} éclats de guilde donnés`}</b>`);return}
- if(k==='B'){const i=+x,o=G_BOU[i];if(!o)return;const[,,pr,g,rg,mx]=o;if(guR()<rg||mx&&(q.aj[i]||0)>=mx||(q.ge||0)<pr)return;if(gA!=='b'+i){gA='b'+i;guilde();return}gA='';if(g[0]==='att'){if((q.ba||0)>=1)return plein('Une seule attaque en plus par jour.');q.ba=(q.ba||0)+1}else if(g[0]==='au'){mo.au.push(g[1]);mo.uau=g[1]}else if(g[0]==='ti'){mo.ti.push(g[1]);mo.ut=g[1];envoi()}else donner(g);q.ge-=pr;if(mx&&g[0]!=='att')q.aj[i]=(q.aj[i]||0)+1;guEnvoi();snd('buy');guilde('ups',`<b class="pos">${o[0]} : c’est à toi !</b>`);return}
+ if(k==='B'){const i=+x,o=G_BOU[i];if(!o)return;const[,,pr,g,rg,mx]=o;if(guR()<rg||mx&&(q.aj[i]||0)>=mx||(q.ge||0)<pr)return;if(gA!=='b'+i){gA='b'+i;guilde();return}gA='';if(g[0]==='att'){if((q.ba||0)>=1)return plein('Une seule attaque en plus par jour.');q.ba=(q.ba||0)+1}else if(g[0]==='au'){mo.au.push(g[1]);mo.uau=g[1]}else if(g[0]==='ti'){mo.ti.push(g[1]);mo.ut=g[1];envoi()}else donner(g);if(g[0]!=='att')bqG('b'+i,(q.aj[i]||0)+1);q.ge-=pr;if(mx&&g[0]!=='att')q.aj[i]=(q.aj[i]||0)+1;guEnvoi();snd('buy');guilde('ups',`<b class="pos">${o[0]} : c’est à toi !</b>`);return}
  if(k==='E'){const g=G_BOU[+x]?.[3];if(g?.[0]==='au'&&mo.au.includes(g[1]))mo.uau=g[1];else if(g?.[0]==='ti'&&mo.ti.includes(g[1])){mo.ut=g[1];envoi()}guEnvoi();guilde('ups','');return}
  if(k==='n'){const m=gMis()[+x];if(!m?.ok||m.pr||!(gHh().pt>0))return;q.mi.push(+x);gagne([['ge',G_MISG]]);return}
- if(k==='x'){const n=+x;if(gMis().filter(y=>y.ok).length<n*3||q.cg!==n-1||!(gHh().pt>0))return;q.cg=n;gagne(G_COF[n-1]);return}
+ if(k==='x'){const n=+x;if(gMis().filter(y=>y.ok).length<n*3||q.cg!==n-1||!(gHh().pt>0))return;q.cg=n;bqG('x'+n);gagne(G_COF[n-1]);return}
  if(k==='g'){const i=+x;if(!(gVu()>i&&q.bd>0&&(q.bp||0)===i))return;q.bp=i+1;gagne([['ge',G_PAL[i]]]);return}
- if(k==='l'){const G=gLigGain();if(!G)return;q.lp=semaine();gagne(G.g);return}
+ if(k==='l'){const G=gLigGain();if(!G)return;q.lp=semaine();bqG('l',1,G_LIG.indexOf(G.g));gagne(G.g);return}
  if(k==='b'){const pv=gbPv();if(q.na>=guB().att+(q.ba||0)||!(pv.r>0))return;q.na++;gPts(10);gHh().a++;guEnvoi();const s=metaGame(metaK(),META.data().lv);closeM();start(gbGame(s,guDon(),pv.r,pv.t,semaine()));const b=gBoss(semaine());banner(b[0],`Faiblesse : ${TN[b[2]]}. 40 s pour t’équiper, puis 60 s de combat`,4);return}
- if(k==='r'){if(q.cl||!(q.bd>0)||gbPv().r>0)return;q.cl=1;const B=guB();gagne([['ge',B.ge],['gem',B.gem],['cb',B.cb],...(B.co?[['co',1]]:[])],'Récompense reçue ! Coffres à ouvrir dans la Boutique.');return}
+ if(k==='r'){if(q.cl||!(q.bd>0)||gbPv().r>0)return;q.cl=1;const B=guB();bqG('r',1,guR());gagne([['ge',B.ge],['gem',B.gem],['cb',B.cb],...(B.co?[['co',1]]:[])],'Récompense reçue ! Coffres à ouvrir dans la Boutique.');return}
  if(k==='h'){duo();const c=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');duoEnter(c,1).then(()=>{if(NET.duo)NET.pub({gc:c})});return}
  if(k==='i'){duo();duoEnter(x,0)}
  if(k==='v'){closeM();menu();guilde('boss','')}}
@@ -1029,12 +1113,12 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==
 function passe0(){const q=mo.pass,s=saison().n;if(!(q.s>=s)){if(q.s)for(const [n,p] of passDu(q))passPrend(n,p,q);mo.pass={s,xp:0,pr:0,f:[],p:[],b:0};sauve()}return mo.pass} // nouvelle saison : ce qui restait à prendre est donné
 const passNiv=q=>Math.min(P_NIV,Math.floor(q.xp/P_XP)),passBon=q=>Math.max(0,Math.floor((q.xp-P_NIV*P_XP)/P_BON)-(q.b||0));
 function passDu(q=passe0()){const l=[];for(let n=1;n<=passNiv(q);n++){if(!q.f.includes(n))l.push([n,0]);if(q.pr&&!q.p.includes(n))l.push([n,1])}for(let i=passBon(q);i-->0;)l.push([P_NIV+1,0]);return l}
-function passPrend(n,p,q=passe0()){if(n>P_NIV){q.b=(q.b||0)+1;return donner(['cb',1])}(p?q.p:q.f).push(n);return donner(passGain(n,p,q.s))}
+function passPrend(n,p,q=passe0()){const dit=i=>bqF({o:'pass',s:q.s,xp:q.xp,l:[[n,p?1:0,i]]});if(n>P_NIV){q.b=(q.b||0)+1;dit(q.b);return donner(['cb',1])}(p?q.p:q.f).push(n);const w=passGain(n,p,q.s),g=donner(w);dit(w[1]===undefined&&g[0]===w[0]?g[1]:undefined);return g}
 const misDu=()=>{const d=jour();return missions(d.k).filter(([t,c],i)=>!d.r[i]&&d.m[t]>=c&&(i<2||vip())).length};
 // XP des vagues tenues et missions, mises à jour à chaque vague puis à la fin. px, ms : ce qui est déjà compté pour cette partie.
 function passXp(s,fini=1){if(!compte(s))return 0;const w=Math.floor(vg(s))-(fini?0:1),x=Math.max(0,w-(s.px||0)),q=s.ms||(s.ms={k:0,a:0}),m=jour().m;
  if(x){s.px=w;const g=Math.round(x*10*(1+guB().xp/100));passe0().xp+=g;s.pxx=(s.pxx||0)+g;m.w+=x;guPt(x,s,Math.max(0,s.kills-q.k))}m.k+=Math.max(0,s.kills-q.k);q.k=s.kills;m.a+=Math.max(0,(s.ach||0)-q.a);q.a=s.ach||0;m.m=Math.max(m.m,Math.floor(vg(s)));sauve();return s.pxx??(s.px||0)*10}
-function passFin(){if(mode!=='end'||!compte(S))return;const x=passXp(S);let av=0;if(!S.fini){S.fini=1;av=1;prog.nj=nJ()+1;suivi(1);jour().m.g++;guFin(Math.floor(vg(S)));if(!S.co&&!isRace()||S.kind==='rank')mo.np++}sauve();
+function passFin(){if(mode!=='end'||!compte(S))return;const x=passXp(S);let av=0;if(!S.fini){S.fini=1;av=1;prog.nj=nJ()+1;suivi(1);jour().m.g++;guFin(Math.floor(vg(S)));if(!isRace()||S.kind==='rank')mo.np++}sauve();
  const q=passe0(),n=passNiv(q),b=document.querySelector('#mbox .big'),r=passDu().length+misDu();b?.insertAdjacentHTML('beforebegin',`${bilan()}<p class="pxp">${bk('ticket',26)} Pass : <b>+${x} XP</b>, niveau ${n}${r?' <b class="gold2">Récompense à prendre !</b>':`, encore ${P_XP-q.xp%P_XP} XP avant ${n<P_NIV?gTx(passGain(n+1,0,q.s)).toLowerCase():'le prochain coffre'}`}</p>`+premium(q)+(av?ouvert():'')+(S.gex?`<p class="ecl">${shG} <b>+${S.gex}</b> éclats de guilde</p>`:'')+(x&&!S.dbl?doubler('Ax',`+${x} XP de pass en plus`):''));S.xpf=x;S.dbl=1}
 function passe(msg){
  const q=passe0(),n=passNiv(q),s=saison(),du=passDu(),v=vip(),d=jour();mode='pass';
@@ -1079,12 +1163,12 @@ function gemActs(a){
  const k=a[0]==='r'?+a.slice(1):0;
  if(k){if(!RECH.includes(k))return;if(prog.gem<k){snd('no');gAsk='';bRet=1;gemShop(`Il te manque ${nb(k-prog.gem)} gemme${k-prog.gem>1?'s':''} pour cette recharge.`);return}
   if(gAsk!==a){gAsk=a;document.querySelectorAll('.gr button').forEach(b=>{const q=+b.dataset.g.slice(1);b.innerHTML=b.dataset.g===a?`Confirmer<small>dépenser ${q} gemmes, ${eur(q)}</small>`:`+${q} ${enPic()}<small>${q} gemmes, ${eur(q)}</small>`});return}
-  gAsk='';gemAdd(-k);energie(0,k);snd('buy');enInfo();$('gmsg').textContent=`+${k} énergies`;$('gmsg').className='ct pos';return}
+  gAsk='';const f=()=>{snd('buy');enInfo();$('gmsg').textContent=`+${k} énergies`;$('gmsg').className='ct pos'};if(bq.on){bqDir({o:'achat',a:'en',n:k}).then(g=>g?f():mode==='energie'&&enInfo());return}gemAdd(-k);energie(0,k);f();return}
  const g=GEMS.find(q=>q[0]===a);if(!g)return;if(boutique()){TSStore.buy(g[0]);return}if(NET.dev){gemAdd(g[1]);gOffre();snd('buy');gemShop(`<b class="pos">+${nb(g[1])} gemmes</b>`)}
 }
 // Chaque achat payé n'est crédité qu'une fois, même si le jeu est fermé avant la fin
-function gemTake(){if(!boutique())return 0;let n=0;try{const vus=store.get('gtok',[]);for(const q of JSON.parse(TSStore.gems()||'[]')){const pk=q.id===PACK_D.id,g=pk?[q.id,0]:GEMS.find(x=>x[0]===q.id);if(!g||!q.token)continue;if(!vus.includes(q.token)){vus.push(q.token);store.set('gtok',vus.slice(-200));if(pk){packOk();n+=PACK_D.gem}else{gemAdd(g[1]);n+=g[1]}gOffre()}TSStore.consume(q.token)}}catch{}return n}
-function metaPlay(){offre(metaPlay1)}
+function gemTake(){if(bq.on||!boutique())return 0;let n=0;try{const vus=store.get('gtok',[]);for(const q of JSON.parse(TSStore.gems()||'[]')){const pk=q.id===PACK_D.id,g=pk?[q.id,0]:GEMS.find(x=>x[0]===q.id);if(!g||!q.token)continue;if(!vus.includes(q.token)){vus.push(q.token);store.set('gtok',vus.slice(-200));if(pk){packOk();n+=PACK_D.gem}else{gemAdd(g[1]);n+=g[1]}gOffre()}TSStore.consume(q.token)}}catch{}return n}
+function metaPlay(){offre(()=>lance('meta',metaPlay1))}
 function metaPlay1(){depense();META.close();start(metaGame(metaK(),META.data().lv));save()}
 $('bMeta').onclick=()=>metaOk()?openMeta(1):metaVip();$('mBack').onclick=closeMeta;$('mGo').onclick=()=>{if(!metaOk()){metaVip();return}const r=store.get('mrun',null);if(r){META.close();start(r)}else if(!peut())enInfo();else if(META.warned()||!META.warn())metaPlay()};$('mEn').onclick=$('hEn').onclick=()=>{gAsk='';enInfo()};
 $('mList').onclick=()=>{mode='mlist';modal(`<h2>Mes atouts</h2>${META.list()}<button class="big alt" data-a="close">Fermer</button>`)};
@@ -1102,20 +1186,19 @@ const vit=()=>[1,2,3].includes(opts.cv)?opts.cv:1,vitRow=()=>`<p class="vt">Vite
 const duoRow=()=>({...moi(),n:prog.name,...prog.duo}),mySkin=()=>mayUse(opts.skin)?opts.skin:0;
 function duoTake(v){const d=prog.duo;if(v&&(Number(v.g)||0)>d.g){for(const k of['rr','g','bw','t'])d[k]=Math.max(0,Number(v[k])||0);d.p=String(v.p||'').slice(0,16);store.set('prog',prog)}else if(d.g&&(!v||v.g!==d.g||v.rr!==d.rr||v.n!==prog.name))NET.saveDuo(duoRow())}
 function duo(){
- mode='duo';const r=prog.duo;
- modal(`<h2>Coop à deux <claude-share></claude-share></h2><p>Deux tours collées, un seul combat. Chaque ennemi tué paie les deux joueurs. Si une tour tombe, elle se relève à la vague suivante tant que l’autre tient. La partie est sans fin.</p>
+ mode='duo';const r=prog.duo,cP=mo.gr?'<span class="cout gr">gratuit</span>':`<span class="cout${energie().ok?'':' non'}">${enPic()}−${EN_C}</span>`;
+ modal(`<img class="pont" src="img/pont.webp" alt="" width="462" height="300"><h2>Coop à deux <claude-share></claude-share></h2><p>Deux tours collées, un seul combat sans fin. Chaque ennemi tué paie les deux joueurs. Si une tour tombe, elle se relève à la vague suivante.</p>
  <button class="du1" data-d="lad">${badge(r.rr)}<span>Classement Coop : ${rname(r.rr)}<small>${r.rr} RR, record vague ${r.bw}</small></span></button>
- <button class="big" data-d="find">Trouver un partenaire${NET.cqueued().length?`<small>${NET.cqueued().length} en attente</small>`:''}</button><p class="vt">Ou jouer avec un ami</p><button class="big alt" data-d="create">Créer un salon</button><div class="code"><input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" aria-label="Code du salon"><button data-d="join">Rejoindre</button></div><p id="merr" class="err"></p>
- <button class="big alt" data-d="prep">S’entraîner avec l’ordinateur</button><button class="big alt" data-a="close">Fermer</button>`)
+ <button class="big" data-d="find">Trouver un partenaire${NET.cqueued().length?`<small>${NET.cqueued().length} en attente</small>`:''}${cP}</button><p class="vt">Ou jouer avec un ami</p><button class="big alt" data-d="create">Créer un salon${cP}</button><div class="code"><input id="code" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" aria-label="Code du salon"><button data-d="join">Rejoindre</button></div><p id="merr" class="err"></p>
+ <p class="ct"><small>${mo.gr?'Ta partie est offerte : elle ne te coûte rien.':`Chaque joueur paie ${EN_C} énergies au lancement.`}</small></p><button class="big alt" data-a="close">Fermer</button>`,'cow')
 }
 function duoLad(){mode='duolad';const r=rank(prog.duo.rr);modal(`<h2>Classement mondial Coop</h2><div class="rk">${badge(prog.duo.rr,1)}<span>${rname(prog.duo.rr)}<small>${prog.duo.rr} RR${r.next?`, encore ${r.next} pour monter`:''}</small><i class="pg"><i style="width:${r.p*100}%;background:${r.c}"></i></i></span></div><div id="dlad">${duoRows()}</div><p>Un rang comme en partie classée, et un record de vagues comme en META. Il est séparé des deux autres classements.</p><button class="big alt" data-d="back">Retour</button>`)}
 function duoRows(){
  const d=prog.duo,me={me:1,...duoRow()},l=NET.drows,k=(l||[]).map(p=>p.me?me:p);if(!k.some(p=>p.me)&&d.g)k.push(me);k.sort((a,b)=>b.rr-a.rr||b.bw-a.bw||b.t-a.t);
  const msg=NET.off&&!l?'Cette version n’est pas reliée à un serveur : ton rang Duo est gardé sur cet appareil.':!l?(NET.late?'Le classement ne répond pas pour le moment.':'Chargement du classement…'):NET.ro?'Ton score n’est pas envoyé : le créateur doit te donner un accès en modification.':d.g?'':'Termine une partie à deux pour entrer au classement.';
  return k.map((p,i)=>`<div class="lr${lrC(p)}"><b>${l?i+1:'–'}</b>${badge(p.rr)}<span>${nomJ(p)}<small>Vague ${p.bw} en ${clock(p.t)}${p.p?`, avec ${esc(p.p)}`:''}</small></span><em>${rname(p.rr)}<small>${p.rr} RR</small></em></div>`).join('')+(msg?`<p>${msg}</p>`:'')}
-function duoPrep(soft){mode='duo';modal(`<h2>Entraînement</h2><p>Lyra, jouée par l’ordinateur, défend la tour à côté de la tienne. Rien ne compte au classement.</p>${vitRow()}<p>Tu ne pourras plus la changer pendant la partie.</p><button class="big" data-d="train">Lancer la partie</button><button class="big alt" data-d="back">Retour</button>`)}
 async function duoEnter(code,host){
- const er=t=>{const e=$('merr');if(e)e.textContent=t};if(!NET.room)return er(NET.off?'Le jeu en ligne n’est pas disponible dans cette version. Tu peux t’entraîner avec l’ordinateur.':'Connexion… réessaie dans un instant.');er('Connexion au salon…');
+ const er=t=>{const e=$('merr');if(e)e.textContent=t};if(!NET.room)return er(NET.off?'Le jeu en ligne n’est pas disponible dans cette version.':'Connexion… réessaie dans un instant.');er('Connexion au salon…');
  try{await NET.duoJoin(code,host,coMoi());if(mode!=='duo'){NET.duoLeave();return}duoSalon()}catch(e){er(e?.full?'Ce salon est complet : la coop se joue à deux.':'Impossible d’entrer dans ce salon. Réessaie.')}
 }
 // Recherche d'un partenaire au hasard
@@ -1136,20 +1219,16 @@ function duoSalon(soft){
 function duoNet(go){
  if(go){if(mode==='duosalon'||mode==='cfile'){NET.duo.pris=1;NET.cqDone();coStart(go)}return}
  if(mode==='duosalon')duoSalon(1);
- if(co&&!co.train&&!co.L.solo){const p=NET.duoPeers().find(p=>p.id===co.oid);if(p){co.seen=animT;if(p.s&&p.s.g===co.gid)co.L.recv(p.s)}}
+ if(co&&!co.L.solo){const p=NET.duoPeers().find(p=>p.id===co.oid);if(p){co.seen=animT;if(p.s&&p.s.g===co.gid)co.L.recv(p.s)}}
 }
 function coStart(go){
- const l=NET.duoPeers(),o=l.find(p=>!p.me),me=go.me;if(!o)return;const names=me?[o.n,prog.name]:[prog.name,o.n];
+ const l=NET.duoPeers(),o=l.find(p=>!p.me),me=go.me;if(!o)return;closeM();depense();const names=me?[o.n,prog.name]:[prog.name,o.n];
  const C=newCoop(go.seed,names);C.v=go.v;co={C,v:go.v,gid:go.id,oid:go.pair[1-me],name:o.n,seen:animT,w:0,lagT:0};
  co.L=coopLink(C,me,d=>NET.duoPub({s:{g:go.id,...d}}),go.v);coRun(me,skinOf(o.sk)?o.sk:0,[{me:1,n:prog.name,rr:prog.duo.rr,sk:mySkin()},o]);NET.duoPub({st:'duo'})
 }
-function coTrain(){
- const C=newCoop(1+Math.floor(Math.random()*2e9),[prog.name,'Lyra']);C.v=vit();co={C,v:vit(),train:1,name:'Lyra',w:0,seen:animT,lagT:0};co.L=coopLink(C,0,()=>{});co.L.solo=1;co.L.pk=Infinity;co.L.lag=0;
- coopCmd(C,1,'bot');coRun(0,15,[{me:1,n:prog.name,rr:prog.duo.rr,sk:mySkin()},{n:'Lyra',rr:640,sk:15}])
-}
 function coRun(me,sk,l){
  const C=co.C;C.t[me].skin=mySkin();C.t[1-me].skin=sk;for(const q of C.t)q.time-=VS*co.v;co.solo0=-1;
- co.count=()=>!co.train&&(co.solo0<0||co.solo0>=5); // quitté par son ami avant la vague 5 : la partie ne compte pas
+ co.count=()=>co.solo0<0||co.solo0>=5; // quitté par son ami avant la vague 5 : la partie ne compte pas
  co.L.onCmd=coCmd;co.L.onSolo=()=>{co.solo0=C.t[me].wave;co.L.lag=0;$('wait').hidden=true;banner(`${esc(co.name)} est parti`,'L’ordinateur joue sa tour. Tu peux continuer',4)};
  closeM();start(C.t[me]);coBar();vsOpen(l,2)
 }
@@ -1190,17 +1269,19 @@ function coAmi(){
 function duoGrant(time,wave,p){const d=prog.duo,b=d.rr,x=time/ROUND*1.25-(10+b/DIV*1.6),n=Math.max(0,b+Math.round(x>=0?Math.min(150,10+x*7):Math.max(-40,x*4)));const nw=wave>d.bw;if(nw||wave===d.bw&&time>d.t){d.bw=wave;d.t=Math.floor(time);d.p=p}d.rr=n;d.g++;store.set('prog',prog);store.set('duorun',null);NET.saveDuo(duoRow());return{b,n,d:n-b,nw}}
 function coEnd(){
  const ok=co.count()&&S.time>0,r=ok?duoGrant(S.time,S.wave,co.name):null,sum=q=>Object.values(q.dealt).reduce((a,b)=>a+b,0);store.set('duorun',null);$('race').hidden=$('wait').hidden=true;
- modal(`<h2>Vague ${S.wave}</h2>${r?`<div class="rk">${badge(r.n,1)}<span>${rname(r.n)} <b class="${r.d<0?'neg':'pos'}">${signe(r.d)} RR</b><small>${r.n} RR Duo</small><i class="pg"><i style="width:${rank(r.n).p*100}%;background:${rank(r.n).c}"></i></i></span></div>`:`<p><b class="gold2">${co.train?'Entraînement : rien n’est compté.':'Ton partenaire est parti trop tôt : la partie ne compte pas.'}</b></p>`}<p>Vos tours ont tenu ${clock(Math.max(0,S.time))}.${r?r.nw?' <b class="gold2">Nouveau record !</b>':` Ton record : vague ${prog.duo.bw}.`:''}</p>
+ modal(`<h2>Vague ${S.wave}</h2>${r?`<div class="rk">${badge(r.n,1)}<span>${rname(r.n)} <b class="${r.d<0?'neg':'pos'}">${signe(r.d)} RR</b><small>${r.n} RR Duo</small><i class="pg"><i style="width:${rank(r.n).p*100}%;background:${rank(r.n).c}"></i></i></span></div>`:`<p><b class="gold2">Ton partenaire est parti trop tôt : la partie ne compte pas.</b></p>`}<p>Vos tours ont tenu ${clock(Math.max(0,S.time))}.${r?r.nw?' <b class="gold2">Nouveau record !</b>':` Ton record : vague ${prog.duo.bw}.`:''}</p>
  <table class="bd"><tr><th>Joueur</th><th>Dégâts</th><th>Tués</th><th>Chutes</th><th>Or donné</th></tr>${[S,S.al].map(q=>`<tr${q===S?' class="me"':''}><td>${esc(q===S?prog.name:co.name)}</td><td>${fmt(sum(q))}</td><td>${fmt(q.kills)}</td><td>${q.falls}</td><td>${fmt(q.gave||0)}</td></tr>`).join('')}</table>
- ${co.train?'<button class="big" data-d="prep">Rejouer</button>':NET.duo?`<button class="big" data-d="salon">${NET.duo.auto?'Rejouer ensemble':'Retour au salon'}</button>${NET.duo.auto?'<button class="big alt" data-d="find">Chercher un autre partenaire</button>':''}`:''}<div class="two"><button data-d="endlad">Classement Duo</button><button data-d="leave">Menu principal</button></div>`)
+ ${NET.duo?`<button class="big" data-d="salon">${NET.duo.auto?'Rejouer ensemble':'Retour au salon'}</button>${NET.duo.auto?'<button class="big alt" data-d="find">Chercher un autre partenaire</button>':''}`:''}<div class="two"><button data-d="endlad">Classement Duo</button><button data-d="leave">Menu principal</button></div>`)
 }
 function coQuit(){passXp(S);if(co.count()&&S.time>0&&!S.over)duoGrant(S.time,S.wave,co.name);co.L.solo||NET.duoPub({s:{g:co.gid,solo:1}});store.set('duorun',null);S.over=1;closeM();menu();const r=NET.duo;setTimeout(()=>{if(NET.duo===r)NET.duoLeave()},400)}
+// Chaque joueur paie sa partie au lancement : on vérifie ici qu'il a de quoi, avant d'entrer dans un salon ou de chercher
+const coPaye=f=>offre(()=>{if(mode!=='duo')duo();f()});
 function duoActs(a){
- if(a==='create')duoEnter(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),1);
- if(a==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?duoEnter(c,0):$('merr').textContent='Le code fait 4 lettres.'}
- if(a==='find'){if(mode==='end'){closeM();menu()}duoFind()}if(a==='unq'||a==='inv'){NET.cqLeave();closeM();a==='inv'?duoActs('create'):duo()}
- if(a==='train'){closeM();coTrain()}if(a==='lad')duoLad();if(a==='back')duo();if(a==='go')NET.duoGo(vit());if(a==='prep')duoPrep();if(/^v[123]$/.test(a)){opts.cv=+a[1];store.set('opts',opts);if(mode==='duosalon'){NET.duoPub({v:vit()});duoSalon(1)}else if(mode==='cfile')cfUI();else duoPrep()}if(a==='solo')co.L.alone();
- if(a==='salon'){closeM();menu();NET.duoPub({st:'salon',s:null,rr:prog.duo.rr,sk:mySkin()});duoSalon()}
+ if(a==='create')coPaye(()=>duoEnter(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),1));
+ if(a==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?coPaye(()=>duoEnter(c,0)):$('merr').textContent='Le code fait 4 lettres.'}
+ if(a==='find'){if(mode==='end'){NET.duoLeave();closeM();menu()}if(mode==='duosalon'){duoFind();return}coPaye(duoFind)}if(a==='unq'||a==='inv'){NET.cqLeave();closeM();a==='inv'?duoActs('create'):duo()}
+ if(a==='lad')duoLad();if(a==='back')duo();if(a==='go')NET.duoGo(vit());if(/^v[123]$/.test(a)){opts.cv=+a[1];store.set('opts',opts);if(mode==='duosalon'){NET.duoPub({v:vit()});duoSalon(1)}else if(mode==='cfile')cfUI()}if(a==='solo')co.L.alone();
+ if(a==='salon'){closeM();menu();if(!mo.gr&&!energie().ok){NET.duoLeave();enInfo();return}NET.duoPub({st:'salon',s:null,rr:prog.duo.rr,sk:mySkin()});duoSalon()}
  if(a==='leave'||a==='endlad'){NET.duoLeave();closeM();menu();if(a==='endlad')duoLad()}
 }
 $('wait').onclick=e=>{const d=e.target.closest('[data-d]');if(d)duoActs(d.dataset.d)};
@@ -1290,14 +1371,14 @@ function menu(){
  demo=1;paused=1;mode='';S=newGame(0);
  $('menu').hidden=false;$('hud').hidden=$('panel').hidden=true;$('banner').classList.remove('on');
  const c=store.get('crun',null);$('bResumeC').hidden=$('bAband').hidden=!c;if(c)$('bResumeC').innerHTML=`Reprendre<small>partie solo, vague ${Number(c.wave)||1}</small>`;
- qLine();$('bCasual').innerHTML=`Partie solo<small>${c?'nouvelle partie':prog.solo.bw?`record : vague ${prog.solo.bw}`:'classement solo'}</small>`;rankLine();enLine();pub('menu');$('race').hidden=true;etapes();tick();invite()
+ qLine();$('bMeta').innerHTML=`META${store.get('mrun',null)?'<small>en cours</small>':''}`;$('bMeta')._k=0;rankLine();enLine();pub('menu');$('race').hidden=true;etapes();tick();invite()
 }
-const qLine=()=>{const n=NET.queued().length,h=`Partie classée<small>${n?`${Math.min(n,PLACES)}/${PLACES} en attente`:'pour ton rang'}</small>`;if($('bPlay')._h!==h){$('bPlay').innerHTML=$('bPlay')._h=h;cout()}const c=NET.cqueued().filter(p=>!p.me).length,k=`Coop${c?`<small>${c} en attente</small>`:''}`;if($('bCoop')._h!==k)$('bCoop').innerHTML=$('bCoop')._h=k};
+const qLine=()=>{const n=NET.queued().length,h=`<span><b>Partie classée</b><small>${n?`${Math.min(n,PLACES)}/${PLACES} en attente`:'gagne des rangs'}</small></span>`;if($('bPlay')._h!==h){$('bPlay').innerHTML=$('bPlay')._h=h;$('bPlay')._k=0;cout()}const c=NET.cqueued().filter(p=>!p.me).length,k=`<span>Coop${c?`<small>${c} en attente</small>`:''}</span>`;if($('bCoop')._h!==k){$('bCoop').innerHTML=$('bCoop')._h=k;$('bCoop')._k=0;cout()}};
 // En solo, toujours en normal ; la difficulté ne se choisit que dans un salon (opts.d)
-for(const [i,k,n] of[['bShop','tresor','Boutique'],['bPass','ticket','Pass'],['bSkins','vip','Personnalisation'],['bBuild','c','Builds'],['bWiki','c','Wiki'],['bHelp','coeur','Tutoriel']])$(i).innerHTML=(i==='bSkins'?pic('Tower Armor'):i==='bBuild'?mn(1,1):i==='bWiki'?mn(2,1):i==='bHelp'?mn(3,1):bk(k,30))+n;
-$('bAband').onclick=()=>abInfo();$('mAb').onclick=()=>abInfo(1);$('bPlay').onclick=ranked;$('bCasual').onclick=()=>play(1);$('bResumeC').onclick=()=>{const r=store.get('crun',null);if(r)start(r)};$('bSkins').onclick=()=>skins('tours');$('bRank').onclick=()=>ladder('rank');$('bMulti').onclick=multi;$('bHelp').onclick=tutoIntro;$('bWiki').onclick=wiki;$('bCoop').onclick=duo;$('bCompte').onclick=()=>cptEc(cpt.mail?'moi':cV==='entrer'?'entrer':'creer');$('bGuild').onclick=()=>guilde('acc','');$('bRap').onclick=rapide;$('bTout').onclick=toutPrendre;$('bBuild').onclick=()=>builds('');$('bPub').onclick=cadeau;$('bShop').onclick=()=>{bRet=0;boutq(libre()?mo.cb||mo.co?'cof':'gratuit':'vip','')};$('bPass').onclick=()=>{bRet=0;pTab=misDu()&&!passDu().length?'mis':'rec';passe('')};
+for(const [i,h] of[['bShop',bk('tresor',36)+'Boutique'],['bPass',bk('ticket',36)+'Pass'],['bSkins',pic('Tower Armor')+'Style'],['bBuild',mn(1,1,36)+'Builds'],['bHelp',mn(2,1,36)+'Aide']])$(i).innerHTML=h;
+$('bAband').onclick=()=>abInfo();$('mAb').onclick=()=>abInfo(1);$('bPlay').onclick=ranked;$('bCasual').onclick=()=>play(1);$('bResumeC').onclick=()=>{const r=store.get('crun',null);if(r)start(r)};$('bSkins').onclick=()=>skins('tours');$('bRank').onclick=()=>ladder('rank');$('bMulti').onclick=multi;$('bHelp').onclick=aide;$('bGem').onclick=()=>{bRet=0;boutq('gem','')};$('bCoop').onclick=duo;$('bCompte').onclick=()=>monC(window.TSCompte&&!cpt.mail?'cpt':'pro');$('bGuild').onclick=()=>guilde('acc','');$('bRap').onclick=rapide;$('bTout').onclick=toutPrendre;$('bBuild').onclick=()=>builds('');$('bPub').onclick=cadeau;$('bShop').onclick=()=>{bRet=0;boutq(libre()?mo.cb||mo.co?'cof':'gratuit':'vip','')};$('bPass').onclick=()=>{bRet=0;pTab=misDu()&&!passDu().length?'mis':'rec';passe('')};
 // Bouton retour d'Android : renvoie true si le jeu l'a traité
-window.tsBack=()=>{if(deb()===1||mode==='pseudo'&&!psC)return false;if(mode==='pseudo'){closeM();return true}if(mode==='debut')return true;if(mode==='visite'){if(vN)visVa(-1);return true}if(mode==='chance'||mode==='relique'){return true}if(mode==='buildEd'){builds('');return true}if(mode==='offre'){closeM();return true}if(mode==='duosalon'){duoActs('leave');return true}if(mode==='file'){multiActs('unq');return true}if(mode==='cfile'){duoActs('unq');return true}if(['duo','duolad','ami'].includes(mode)){closeM();return true}if(mode==='mlist'||mode==='mlad'||mode==='energie'||mode==='boutique'||mode==='pass'||mode==='coffre'){closeM();return true}if(META.on){closeMeta();return true}if(mode==='market'||mode==='end')return true;if(mode==='salon'||mode==='prev'){multiActs(mode==='prev'?'skins':'leave');return true}if(['compte','help','wiki','skins','pause','rank','multi','aband','mvip','builds','guilde','cadeau','pubj','tout','offreV'].includes(mode)){closeM();return true}if(!demo){pause();return true}return false};
+window.tsBack=()=>{if(mode==='lance')return true;if(deb()===1||mode==='pseudo'&&!psC)return false;if(mode==='pseudo'){closeM();return true}if(mode==='debut')return true;if(mode==='visite'){if(vN)visVa(-1);return true}if(mode==='chance'||mode==='relique'){return true}if(mode==='buildEd'){builds('');return true}if(mode==='offre'){closeM();return true}if(mode==='duosalon'){duoActs('leave');return true}if(mode==='file'){multiActs('unq');return true}if(mode==='cfile'){duoActs('unq');return true}if(['duo','duolad','ami'].includes(mode)){closeM();return true}if(mode==='mlist'||mode==='mlad'||mode==='energie'||mode==='boutique'||mode==='pass'||mode==='coffre'){closeM();return true}if(META.on){closeMeta();return true}if(mode==='market'||mode==='end')return true;if(mode==='salon'||mode==='prev'){multiActs(mode==='prev'?'skins':'leave');return true}if(['compte','help','wiki','skins','pause','rank','multi','aband','mvip','builds','guilde','cadeau','pubj','tout','offreV'].includes(mode)){closeM();return true}if(!demo){pause();return true}return false};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',()=>{if(mode==='chance'&&!S.co&&!pubK)finish();else save()});window.addEventListener('resize',()=>{resize();META.resize()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')tsBack();if(!demo&&!mode&&/^[1-8]$/.test(e.key))doBuy(+e.key-1)});

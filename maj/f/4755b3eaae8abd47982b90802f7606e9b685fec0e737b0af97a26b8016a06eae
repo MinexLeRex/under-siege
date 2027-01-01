@@ -34,18 +34,18 @@
 </main>
 <div id="vs" hidden></div>
 <div id="menu" class="over">
+ <div id="haut"><div class="pj"><button id="bCompte"></button><button id="bRank"></button></div><div class="gm"><button id="bGem"></button><button id="hEn"></button></div></div>
  <div class="sheet home">
   <h1><img src="img/logo.webp" alt="Under Siege : Tower Survivor" width="960" height="606"></h1>
-  <button id="bCompte" hidden></button>
-  <button id="bRank"></button>
-  <button id="hEn" class="enb" aria-label="Énergie"></button>
-  <button id="bTout" class="enb" hidden></button>
-  <div id="resum"><button id="bResumeC" class="big" hidden></button><button id="bAband" hidden>Abandonner</button></div>
-  <div class="two"><button id="bCasual" class="big alt">Partie solo<small>sans classement</small></button><button id="bPlay" class="big">Partie classée<small>pour ton rang</small></button></div>
-  <div class="two"><button id="bRap" class="big alt">Partie rapide<small>5 minutes</small></button><button id="bMeta" class="big alt">Mode META<small>seul et sans fin</small></button></div>
-  <div class="two three"><button id="bMulti" class="big alt">Entre amis</button><button id="bCoop" class="big alt">Coop</button><button id="bGuild" class="big alt">Guilde</button></div>
-  <p id="suite" hidden></p>
-  <div class="nav5"><button id="bShop">Boutique</button><button id="bPass">Pass</button><button id="bSkins">Personnalisation</button><button id="bBuild">Builds</button><button id="bWiki">Wiki</button><button id="bHelp">Tutoriel</button></div>
+  <div class="bloc">
+   <button id="bTout" class="enb" hidden></button>
+   <div id="resum"><button id="bResumeC" class="big" hidden></button><button id="bAband" hidden>Abandonner</button></div>
+   <button id="bPlay" class="big pr"></button>
+   <div class="t3"><button id="bCasual" class="big alt">Solo</button><button id="bRap" class="big alt">Rapide</button><button id="bMeta" class="big alt">META</button></div>
+   <div class="am"><button id="bMulti" class="big alt">Amis</button><button id="bCoop" class="big alt">Coop</button><button id="bGuild" class="big alt">Guilde</button></div>
+   <p id="suite" hidden></p>
+  </div>
+  <div class="nav5"><button id="bShop">Boutique</button><button id="bPass">Pass</button><button id="bSkins">Style</button><button id="bBuild">Builds</button><button id="bHelp">Aide</button></div>
  </div>
 </div>
 <div id="meta" hidden>
