@@ -103,7 +103,7 @@ function draw(){
  }
  if(!tw)tower();
  for(const Q of qs)for(const p of Q.P){const x=X(p.x),y=Y(p.y);
-  if(p.k==='s')tr.vol(p,WEAPONS[p.W].n,x,y-Math.max(.12,1-Math.hypot(p.x-(p.ox||0),p.y)/620)*th*.55,y);
+  if(p.k==='s')tr.vol(p,WEAPONS[p.W].n,x,y,th*.55);
   else if(p.k==='inf'){g.globalAlpha=.3;disc(x,y,300*sc);g.fillStyle='#3ee05a';g.fill();g.globalAlpha=1;extra(g,1,x,y+6+Math.sin(T*5)*2,us*1.25)}
   else if(p.k==='mage')extra(g,2,x,y+4+Math.sin(T*4+p.x)*1.5,us*.8)
  }

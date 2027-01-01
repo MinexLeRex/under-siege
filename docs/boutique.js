@@ -47,5 +47,5 @@ function missions(k){let x=k>>>0;const r=n=>(x=(Math.imul(x^x>>>15,2246822519)+1
 // Vendeur : à remplir par le créateur avant d'ouvrir les ventes (statut, médiateur). Tant qu'un champ est vide, aucun achat n'est possible.
 const VENDEUR={nom:'',adresse:'',mail:'',siret:'',mediateur:''},venteOk=()=>Object.values(VENDEUR).every(Boolean);
 const ABO_LIEN='https://play.google.com/store/account/subscriptions?sku=vip_mois&package=fr.minexlerex.undersiege';
-window.TS_VER='1.76';
+window.TS_VER='1.77';
 window.TS_LIENS={...window.TS_LIENS,conf:'https://minexlerex.github.io/under-siege/confidentialite.html'};
