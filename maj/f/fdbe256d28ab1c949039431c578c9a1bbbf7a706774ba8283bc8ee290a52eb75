@@ -2,11 +2,14 @@
 const META={on:0};
 {
 const $=i=>document.getElementById(i);
-const load=()=>{const m=Object.assign({e:0,lv:{},k:[],bw:0,t:0,g:0},META.store.get('meta',{}));m.lv={...m.lv};m.k=mClean(Array.isArray(m.k)?m.k:[],m.e,m.lv);return m};
+// Phase de test (META.test) : éclats illimités. m.tst garde l'arbre, le record et les vrais éclats d'avant, remis à la fin du test
+const libre=()=>!!META.test?.(),note=()=>{if(libre()&&!m.tst)m.tst={k:m.k.slice(),lv:{...m.lv},bw:m.bw,t:m.t}};
+const load=()=>{const m=Object.assign({e:0,lv:{},k:[],bw:0,t:0,g:0},META.store.get('meta',{}));m.lv={...m.lv};m.k=mClean(Array.isArray(m.k)?m.k:[],libre()?Infinity:m.e,m.lv);return m};
 let m,own,cam={x:0,y:0,s:.8},selN=null,path=[],need=[],cv,g,W=0,H=0,T=0;
 META.data=()=>m;META.lim=()=>1e9;META.init=s=>{META.store=s;m=load();own=new Set(m.k)};
 const put=()=>{META.store.set('meta',m);META.onSave?.()};
-const left=()=>m.e-mCost(m.k,m.lv);
+const reel=()=>{const q=m.tst||m;return m.e-mCost(q.k,q.lv)},left=()=>libre()?Infinity:reel();
+META.finTest=()=>{const q=m.tst;if(!q||libre())return;delete m.tst;m.lv={...q.lv};m.k=mClean(q.k,m.e,m.lv);m.bw=q.bw;m.t=q.t;own=new Set(m.k);put()};
 // Chemin le moins cher depuis ce qui est déjà débloqué jusqu'à l'atout touché
 function way(to){
  if(own.has(to))return[];const d={},p={},Q=[];for(const i in MT)d[i]=1e9;
@@ -89,28 +92,28 @@ const sh=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l6 8-6 14L6 
 // Éclats oubliés avant une partie : tout ce qui est achetable s'allume sur la carte, le reste s'assombrit
 let warn=0,hot=new Set;
 const can=()=>new Set(Object.keys(MT).filter(i=>!own.has(i)&&m.k.length>=META.lim()?false:own.has(i)?lvOf(i,m.lv)<maxLv(i)&&lvCost(i,lvOf(i,m.lv)+1)<=left():(i==='cœur'||MT[i].l.some(j=>own.has(j)))&&permis(i,b=>own.has(b))&&MT[i].cost<=left()));
-META.warn=()=>{hot=can();if(!hot.size)return false;warn=1;selN=null;path=[];need=[];const l=[...hot].map(i=>MT[i]),x=l.map(n=>n.x),y=l.map(n=>n.y),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),e=Math.max(...y);cam={x:(a+b)/2,y:(c+e)/2,s:Math.max(.3,Math.min(1,W/(b-a+150),H/(e-c+150)))};bounds();info();return true};
+META.warn=()=>{if(libre())return false;hot=can();if(!hot.size)return false;warn=1;selN=null;path=[];need=[];const l=[...hot].map(i=>MT[i]),x=l.map(n=>n.x),y=l.map(n=>n.y),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),e=Math.max(...y);cam={x:(a+b)/2,y:(c+e)/2,s:Math.max(.3,Math.min(1,W/(b-a+150),H/(e-c+150)))};bounds();info();return true};
 META.warned=()=>warn;
-const prix=n=>n<1e5?String(n):fmt(n);
+const prix=n=>n===Infinity?'∞':n<1e5?String(n):fmt(n);
 function info(){
  $('mE').innerHTML=sh+' '+prix(left());$('mN').textContent= $T(1807,[m.k.length,MN]);const r=META.store.get('mrun',null);$('mAb').hidden=!r;if(warn){hot=can();if(!hot.size)warn=0}$('mGo').textContent=warn? $T(1294):r? $T(1295,[r.wave]): $T(17);$('mGo').classList.toggle('alt',!!warn);cout();
- const n=MT[selN],e=$('mInfo');if(!n&&warn){e.innerHTML= `<p class="avert">${$T(1296,[sh,prix(left()),hot.size>1? $T(1297,[hot.size]): $T(1298),hot.size>1? $T(1299):'le'])}</p>`;return}if(!n){e.innerHTML=`<p>${own.size? $T(1300):m.e? $T(1301): `${$T(1302)} `+sh+ ` ${$T(1303)}`}</p>`;return}
+ const n=MT[selN],e=$('mInfo');if(!n&&warn){e.innerHTML= `<p class="avert">${$T(1296,[sh,prix(left()),hot.size>1? $T(1297,[hot.size]): $T(1298),hot.size>1? $T(1299):'le'])}</p>`;return}if(!n){e.innerHTML=`<p>${own.size? $T(1300):m.e||libre()? $T(1301): `${$T(1302)} `+sh+ ` ${$T(1303)}`}</p>`;return}
  const has=own.has(n.id),inf=isInf(n.id),lv=has?lvOf(n.id,m.lv):0,M=maxLv(n.id),up=has&&lv<M,c=up?lvCost(n.id,lv+1):mCost(path),ok=c<=left();
- e.innerHTML=`${pic(n.i||MICO[n.e[0]],T5.includes(n.c)||n.c==='K'?n.c:'')}<p><b style="color:${MCOL[n.c]}">${n.n||(n.c==='A'? $T(1304):MNAME[n.c])}</b>${has&&n.e?MFX[n.e[0]][0](+(n.e[1]*lv).toFixed(4))+'.':mText(n)}${M>1?`<small>${has? $T(1305,[lv,inf?'':' sur '+M]):inf? $T(1306):M+' paliers'}${n.e&&(has?up:1)?` ; chacun : ${MFX[n.e[0]][0](n.e[1]).split(' ').slice(0,/^\+[\d,]+ %/.test(mText(n))?2:1).join(' ')}`:''}</small>`:''}</p>${has&&!up?`<em>${M>1? $T(814): $T(1307)}</em>`:need.length? `<em class="lk">${$T(1308)}</em>`:`<button id="mBuy" ${ok?'':'disabled'}>${has? $T(1309,[lv+1]):path.length>1? $T(1808,[path.length]): $T(809)}<br>${sh} ${prix(c)}</button>`}`;
+ e.innerHTML=`${pic(n.i||MICO[n.e[0]],T5.includes(n.c)||n.c==='K'?n.c:'')}<p><b style="color:${MCOL[n.c]}">${n.n||(n.c==='A'? $T(1304):MNAME[n.c])}</b>${has&&n.e?MFX[n.e[0]][0](+(n.e[1]*lv).toFixed(4))+'.':mText(n)}${M>1?`<small>${has? $T(1305,[lv,inf?'':' sur '+M]):inf? $T(1306):M+' paliers'}${n.e&&(has?up:1)?` ; chacun : ${MFX[n.e[0]][0](n.e[1]).split(' ').slice(0,/^\+[\d,]+ %/.test(mText(n))?2:1).join(' ')}`:''}</small>`:''}</p>${has&&!up?`<em>${M>1? $T(814): $T(1307)}</em>`:need.length? `<em class="lk">${$T(1308)}</em>`:`<button id="mBuy" ${ok?'':'disabled'}>${has? $T(1309,[lv+1]):path.length>1? $T(1808,[path.length]): $T(809)}<br>${libre()?'gratuit':sh+' '+prix(c)}</button>`}`;
  if(need.length){e.querySelector('p small')?.remove();e.querySelector('p').insertAdjacentHTML('beforeend', `<small class="lk">${$T(1310,[need.length>1? `${$T(1311)} `+need.length+ ` ${$T(1312)}`: $T(1313)])}</small>`);return}
- if(!has||up)$('mBuy').onclick=()=>{if(c>left())return;if(has){m.lv[n.id]=lv+1;put();META.snd?.('buy');info();return}if(m.k.length+path.length>META.lim()){META.onLim?.();return}m.k.push(...path);own=new Set(m.k);path=[];put();META.snd?.('buy');info()}}
+ if(!has||up)$('mBuy').onclick=()=>{if(c>left())return;note();if(has){m.lv[n.id]=lv+1;put();META.snd?.('buy');info();return}if(m.k.length+path.length>META.lim()){META.onLim?.();return}m.k.push(...path);own=new Set(m.k);path=[];put();META.snd?.('buy');info()}}
 META.pick=i=>{see();if(vis[i]===undefined)return;selN=selN===i?null:i;path=selN?way(selN):[];need=[];const k=path.find(b=>!permis(b,q=>own.has(q)));if(k){need=avant(k).filter(q=>!own.has(q));path=[]}info()};
-META.reset=()=>{need=[];warn=0;m.k=[];m.lv={};own=new Set;selN=null;path=[];put();info()};
+META.reset=()=>{note();need=[];warn=0;m.k=[];m.lv={};own=new Set;selN=null;path=[];put();info()};
 // Résumé des atouts actifs
 META.list=()=>{const s={};for(const i of m.k){const n=MT[i];if(n.e)s[n.e[0]]=(s[n.e[0]]||0)+n.e[1]*lvOf(i,m.lv)}
  return Object.keys(MFX).filter(k=>s[k]).map(k=>`<div class="wk">${pic(MICO[k])}<b>${MFX[k][0](+s[k].toFixed(4))}</b></div>`).join('')+Object.keys(MT).filter(i=>own.has(i)&&MT[i].d).map(i=>`<div class="wk">${pic(MT[i].i)}<b>${MT[i].n}${maxLv(i)>1? `<i>${$T(1314,[lvOf(i,m.lv),maxLv(i)])}</i>`:''}</b><small>${MT[i].d}</small></div>`).join('')|| `<p>${$T(1315)}</p>`};
 META.open=vol=>{zin=null;$('meta').classList.remove('zin','zfin');need=[];META.on=1;warn=0;$('meta').hidden=false;cv=$('mcv');g=cv.getContext('2d');selN=null;path=[];META.resize();cam={x:0,y:0,s:Math.max(.58,Math.min(W,H)/680)};bounds();info();if(vol&&!matchMedia('(prefers-reduced-motion:reduce)').matches){zin={t:T,s:cam.s,p:0};$('meta').classList.add('zin');META.resize()}};
-META.take=v=>{const n=x=>Math.max(0,Math.floor(Number(x)||0));m.e=n(v.e);m.bw=n(v.bw);m.t=n(v.t);m.g=n(v.g);m.lv=Object.fromEntries(String(v.l||'').split(',').filter(Boolean).map(q=>{const [i,l]=q.split(':');return[i,+l]}));m.k=mClean(String(v.k||'').split(','),m.e,m.lv);own=new Set(m.k);META.store.set('meta',m)};
+META.take=v=>{const n=x=>Math.max(0,Math.floor(Number(x)||0));m.e=n(v.e);m.bw=n(v.bw);m.t=n(v.t);m.g=n(v.g);m.lv=Object.fromEntries(String(v.l||'').split(',').filter(Boolean).map(q=>{const [i,l]=q.split(':');return[i,+l]}));delete m.tst;const K=String(v.k||'').split(',');if(libre()){const lv={...m.lv};m.tst={k:mClean(K,m.e,lv),lv,bw:m.bw,t:m.t}}m.k=mClean(K,libre()?Infinity:m.e,m.lv);own=new Set(m.k);META.store.set('meta',m)};
 // Éclats donnés à la guilde (négatif) ou reçus en bonus
-META.add=n=>{m.e=Math.max(mCost(m.k,m.lv),m.e+n);put()};META.reste=()=>left();
+META.add=n=>{const q=m.tst||m;m.e=Math.max(mCost(q.k,q.lv),m.e+n);put()};META.reste=()=>left();
 META.close=()=>{zin=null;$('meta').classList.remove('zin','zfin');META.on=0;$('meta').hidden=true};META.info=info;
 // Éclats gagnés par une partie ; une même partie ne compte qu'une fois
-META.grant=S=>{if(S.mgot)return 0;S.mgot=1;const w=S.time>0?S.wave:0,n=shards(w),t=Math.max(0,Math.floor(S.time));if(w>m.bw||w===m.bw&&t>m.t){m.bw=w;m.t=t}m.e+=n;m.g++;put();return n};
+META.grant=S=>{if(S.mgot)return 0;S.mgot=1;const w=S.time>0?S.wave:0,n=shards(w),t=Math.max(0,Math.floor(S.time));if(w>m.bw||w===m.bw&&t>m.t){note();m.bw=w;m.t=t}m.e+=n;m.g++;put();return n};
 // gestes : un doigt déplace, deux doigts zooment, toucher sélectionne
 const pt=new Map;let mv=0,pd=0;const f=$('mfield');
 f.addEventListener('pointerdown',e=>{if(zin)return finZin();f.setPointerCapture(e.pointerId);if(!pt.size)mv=0;pt.set(e.pointerId,[e.offsetX,e.offsetY]);pd=0});

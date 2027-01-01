@@ -646,7 +646,7 @@ function multiActs(a,e){
  if(a==='rank'){if(NET.race)rkLeave();closeM();menu();ladder('rank')}if(a==='lsolo'){closeM();menu();ladder('solo')}if(a==='skins'){sTab='tours';boutq('sty','')}if(a==='try')tryGame(prv);if(a==='equip'){if(mayUse(prv)){opts.skin=prv;store.set('opts',opts);preview(prv)}else achTour(prv-15)}
 }
 // ---- mode META ----
-META.init(store);META.snd=snd;META.onSave=()=>{if(META.data().g)NET.saveMeta(metaRow())};
+META.test=()=>!!window.TS_TEST&&!venteOk();META.init(store);META.snd=snd;META.onSave=()=>{if(META.data().g)NET.saveMeta(metaRow())};
 const metaRow=()=>{const m=META.data();return{...moi(),n:prog.name,bw:m.bw,t:m.t,g:m.g,e:m.e,k:m.k.join(','),l:Object.entries(m.lv).map(q=>q.join(':')).join(',')}};
 // À l'ouverture : l'arbre le plus avancé gagne, en ligne ou sur l'appareil
 function metaNet(v){const m=META.data();if(v&&(Number(v.g)||0)>m.g){META.take(v);if(META.on)META.open()}else if(m.g&&(!v||v.g!==m.g||v.k!==m.k.join(',')||(v.l||'')!==metaRow().l||v.n!==prog.name))NET.saveMeta(metaRow())}
@@ -1501,7 +1501,7 @@ Object.assign(NET,{on:netChange,onRow:netRow,onMeta:metaNet,onDuo:duoNet,onDuoRo
 store.set('race',null); // avant la 1.25, une partie entre amis interrompue comptait pour le rang
 {const r=store.get('rankrun',null);if(r){const p=Math.min(PLACES,Math.max(1,Number(r.p)||PLACES)),o=grant(p,Number(r.w)||1);prog.lp={p,lo:p,d:o.d};store.set('prog',prog)}} // page fermée en pleine partie classée
 {const r=store.get('run',null),c=store.get('crun',null);if(r){if(!c||r.time>c.time)store.set('crun',{...r,cas:1,rr0:undefined});store.set('run',null)}} // ancienne partie classée en solo : elle continue en partie solo
-finTest();if(!coRet())coOubli(); // sinon la partie coop quittée est proposée à l'ouverture
+finTest();META.finTest();if(!coRet())coOubli(); // sinon la partie coop quittée est proposée à l'ouverture
 if(lsG('deb')===null)store.set('deb',lsG('prog')===null?1:9);menu();gemTake();NET.init();setTimeout(()=>suivi(),6000);
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(S.kind==='rank')store.set('rankrun',null);return{run:demo||S.over||S.co||S.kind==='rank'?null:snap()}});hot?.ready?.(d=>{if(d?.run){start(d.run);pause()}});
