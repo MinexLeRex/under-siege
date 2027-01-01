@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Tests du jeu Under Siege (rien ici n'est envoyé aux joueurs)",
+  "scripts": { "test": "node --test --test-reporter=spec *.test.js" },
+  "devDependencies": { "playwright": "1.63.0" }
+}
