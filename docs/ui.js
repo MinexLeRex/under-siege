@@ -219,7 +219,7 @@ async function svEnvoi(force){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cpt.mail){clearTimeout(svT);svT=0;svEnvoi()}});
 async function cptInit(){
- if(!window.TSCompte)return;$('bCompte').hidden=false;cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cptB();if(!q.mail)return;if(deb()===1){store.set('deb',2);closeM();debut()}
+ if(!window.TSCompte)return;$('bCompte').hidden=false;cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cpt.g=q.g;cpt.p=q.p;cptB();const r=lsG('ggr');if(r){lsS('ggr',null);setTimeout(ggFin,0,r)}if(!q.mail)return;if(deb()===1){store.set('deb',2);closeM();debut()}
  let d;try{d=await TSCompte.lire()}catch{cpt.etat='attente';store.vu('prog');return}
  const e=svE();if(!d||d.a===svA()||d.n<=(e.n||0)){if(d)store.set('sv',{...e,n:Math.max(d.n,e.n||0)});svEnvoi();return}
  if(e.h===svH()&&demo){svMettre(d);return}cpt.choix=d;svChoix()
@@ -235,12 +235,46 @@ function svChoix(f){
 const CERR={'auth/email-already-in-use':'Cet e-mail a déjà un compte. Touche « J’ai déjà un compte ».','auth/credential-already-in-use':'Cet e-mail a déjà un compte. Touche « J’ai déjà un compte ».','auth/invalid-email':'Cette adresse e-mail n’est pas correcte.','auth/weak-password':'Mot de passe trop simple. Prends-en un plus long.','auth/password-does-not-meet-requirements':'Mot de passe trop simple. Prends-en un plus long.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/too-many-requests':'Trop d’essais. Attends quelques minutes.','auth/operation-not-allowed':'Les comptes ne sont pas encore ouverts.','auth/user-disabled':'Ce compte est bloqué.'};
 const cErr=e=>CERR[e?.code]||'Pas de connexion. Réessaie dans un instant.';
 let cV='creer',cMail='';
+// ---- connexion Google : la page de Google s'ouvre (navigateur sur Android), puis google.html renvoie le jeton au jeu ----
+const GR='https://minexlerex.github.io/under-siege/google.html',ggApk=()=>location.host==='appassets.androidplatform.net',ggOk=()=>!!window.TSCompte?.google&&(!ggApk()||/UnderSiege\/[2-9]/.test(navigator.userAgent));
+const ggB=(t,b='Cgg')=>ggOk()?`<button class="ggl" data-b="${b}"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>${t}</button>`:'',hex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+function ggVa(but){
+ const e={e:(ggApk()?'a':'w')+hex(),n:hex(),but,t:Date.now()};store.set('gg',e);mode='compte';
+ modal('<h2>Connexion Google</h2><p class="ct">Choisis ton compte Google dans la page qui s’ouvre, puis reviens au jeu.</p><p id="gmsg" class="ct" role="status"></p><button class="big" data-b="Crgg">Ouvrir à nouveau</button><button class="big alt" data-b="Cagg">Annuler</button>');
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:TSCompte.google,redirect_uri:window.TS_GR||GR,response_type:'id_token',scope:'openid email',nonce:e.n,state:e.e,prompt:'select_account'})
+}
+// Réponse de Google. Refusée si elle ne correspond pas à la demande faite sur ce téléphone il y a moins de 15 minutes
+async function ggFin(brut){
+ const e=store.get('gg',null),q=new URLSearchParams(String(brut).slice(0,8000));if(!e||q.get('state')!==e.e||!demo)return;store.set('gg',null);
+ const rate=t=>{cptEc(cpt.mail?'moi':'creer',t)},g=q.get('id_token');if(!g){rate(q.get('error')==='access_denied'?'Connexion Google annulée.':'Google n’a pas répondu. Réessaie.');return}
+ let j;try{j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{}
+ if(!j||j.nonce!==e.n||Date.now()-e.t>9e5){rate('La demande a expiré. Réessaie.');return}
+ mode='compte';modal('<h2>Connexion Google</h2><p id="gmsg" class="ct" role="status">Un instant…</p>');cpt.occ=1;
+ try{
+  if(e.but==='suppr'){NET.ro=true;await TSCompte.effacer({g});store.gel=1;localStorage.clear();location.reload();return}
+  try{await TSCompte.creer({g});const q=await TSCompte.etat();cpt.occ=0;await cptNeuf(q.mail||j.email,1);return}
+  catch(x){if(cpt.mail||!/(credential|email)-already-in-use/.test(x?.code))throw x}
+  await cptRejoint({g},j.email)
+ }catch(x){if(!store.gel)NET.ro=false;cpt.occ=0;rate(/already-in-use/.test(x?.code)?'Ce compte Google est déjà utilisé par un autre joueur.':x?.code==='auth/user-mismatch'?'Ce n’est pas le compte Google de ce joueur.':cErr(x));if(!cpt.mail)cSans()}
+}
+window.tsGoogle=ggFin;
+// Le compte vient d'être créé, ou Google vient d'être ajouté à un compte
+async function cptNeuf(mail,g){
+ const deja=!!cpt.mail;cpt.mail=mail;if(g){cpt.g=1;cpt.ok=1}else{cpt.p=1;cpt.ok=0}cptB();const prem=deb()===1;if(prem)store.set('deb',2);const k=await svEnvoi(1);snd('win');
+ if(prem){mode='debut';modal(`<h2>Compte créé !</h2>${g?'':'<p class="ct">Un message t’a été envoyé pour confirmer ton adresse.</p>'}<p class="ct">Maintenant, apprends à jouer dans une courte partie de test.</p><button class="big" data-b="Cdeb">Commencer le tutoriel</button>`);return}
+ cptEc('moi',deja?'Google est ajouté à ton compte.':k?`Compte créé !${g?'':' Un message t’a été envoyé pour confirmer ton e-mail.'}`:'Compte créé. La sauvegarde se fera dès que possible.',1)
+}
+// Connexion à un compte qui existe déjà : sa sauvegarde est lue d'abord, et le joueur choisit s'il y a deux progressions
+async function cptRejoint(c,mail){
+ const d=await TSCompte.regarder(c),go=async ligne=>{NET.ro=true;await TSCompte.entrer(c);if(ligne){if(!svMettre(d))throw{};return}cpt.mail=mail;store.set('sv',{});cpt.choix=null;if(!await svEnvoi(1))store.set('sv',{n:d?.n||0});if(deb()===1)store.set('deb',2);store.gel=1;location.reload()};
+ if(!d||!nJ()&&!prog.g){await go(!!d);return}cpt.occ=0;cpt.choix=d;svChoix(go)
+}
 function cptEc(v,msg,bon){
  if(v)cV=v;mode='compte';const e=svE(),champ=(n)=>`<label>Mot de passe<span class="mdp"><input id="cMdp" type="password" autocomplete="${n?'new-password':'current-password'}" maxlength="64"><button type="button" data-b="Cvoir" aria-label="Voir le mot de passe">Voir</button></span></label>`,mail=`<label>E-mail<input id="cMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" value="${esc(cMail)}"></label>`,m=`<p id="gmsg" class="ct ${bon?'pos':'err'}" role="status">${msg||''}</p>`,conf=window.TS_LIENS?.conf?`<p class="ct"><small>Moins de 15 ans ? Demande l’accord d’un parent. <a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></small></p>`:'';
- if(cpt.mail&&cV!=='suppr'){modal(`<h2>Mon compte</h2><p class="ct"><b class="gold2" style="overflow-wrap:anywhere">${esc(cpt.mail)}</b></p><p class="ct">${cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Progression sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'Sauvegarde en cours…'}</p>${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables).</small></p><button class="lien" data-b="Cverif">Renvoyer le message</button>'}${m}<button class="big" data-b="Csauve">Sauvegarder maintenant</button><button class="big alt" data-b="Cmdp">Changer de mot de passe</button><div class="two"><button data-b="Csortir">Se déconnecter</button><button data-b="Vsuppr">Effacer le compte</button></div><button class="big alt" data-a="close">Fermer</button>`);return}
- const H={creer:()=>`<h2>${deb()===1?'Bienvenue':'Créer un compte'}</h2><p class="ct">${deb()===1?'Crée ton compte pour commencer. ':''}Ta progression est gardée en ligne. Tu la retrouves sur un autre téléphone.</p><div class="cpt">${mail}${champ(1)}<small>8 caractères au moins. Prends un mot de passe que tu n’utilises nulle part ailleurs.</small></div>${m}<button class="big" data-b="Ccreer">Créer mon compte</button><button class="big alt" data-b="Ventrer">J’ai déjà un compte</button>${conf}`,
-  entrer:()=>`<h2>Se connecter</h2><div class="cpt">${mail}${champ(0)}</div>${m}<button class="big" data-b="Centrer">Se connecter</button><button class="lien" data-b="Coubli">Mot de passe oublié ?</button><button class="big alt" data-b="Vcreer">Créer un compte</button>`,
-  suppr:()=>`<h2>Effacer le compte</h2><p class="ct">Ton compte, tes scores et toute ta progression seront perdus pour toujours.</p><div class="cpt">${champ(0)}</div>${m}<button class="big" data-b="Csuppr">Effacer pour toujours</button>`};
+ if(cpt.mail&&cV!=='suppr'){modal(`<h2>Mon compte</h2><p class="ct"><b class="gold2" style="overflow-wrap:anywhere">${esc(cpt.mail)}</b></p><p class="ct">${cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Progression sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'Sauvegarde en cours…'}</p>${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables).</small></p><button class="lien" data-b="Cverif">Renvoyer le message</button>'}${m}<button class="big" data-b="Csauve">Sauvegarder maintenant</button>${cpt.p?'<button class="big alt" data-b="Cmdp">Changer de mot de passe</button>':''}${cpt.g?'<p class="ct"><small>Connecté avec Google.</small></p>':ggB('Ajouter Google')}<div class="two"><button data-b="Csortir">Se déconnecter</button><button data-b="Vsuppr">Effacer le compte</button></div><button class="big alt" data-a="close">Fermer</button>`);return}
+ const H={creer:()=>`<h2>${deb()===1?'Bienvenue':'Créer un compte'}</h2><p class="ct">${deb()===1?'Crée ton compte pour commencer. ':''}Ta progression est gardée en ligne. Tu la retrouves sur un autre téléphone.</p>${ggB('Continuer avec Google')}<div class="cpt">${mail}${champ(1)}<small>8 caractères au moins. Prends un mot de passe que tu n’utilises nulle part ailleurs.</small></div>${m}<button class="big" data-b="Ccreer">Créer mon compte</button><button class="big alt" data-b="Ventrer">J’ai déjà un compte</button>${conf}`,
+  entrer:()=>`<h2>Se connecter</h2>${ggB('Continuer avec Google')}<div class="cpt">${mail}${champ(0)}</div>${m}<button class="big" data-b="Centrer">Se connecter</button><button class="lien" data-b="Coubli">Mot de passe oublié ?</button><button class="big alt" data-b="Vcreer">Créer un compte</button>`,
+  suppr:()=>`<h2>Effacer le compte</h2><p class="ct">Ton compte, tes scores et toute ta progression seront perdus pour toujours.</p>${cpt.p?`<div class="cpt">${champ(0)}</div>${m}<button class="big" data-b="Csuppr">Effacer pour toujours</button>`:`<p class="ct">Choisis ton compte Google pour confirmer.</p>${m}${ggB('Confirmer et tout effacer','Csgg')}`}`};
  modal(H[cV]()+(deb()===1&&!cpt.mail?'<div id="cSans"></div>':`<button class="big alt" data-a="close">${cpt.mail?'Annuler':'Jouer sans compte'}</button>`));if(cpt.sans||navigator.onLine===false)cSans()
 }
 // Secours : sans connexion, ou si les comptes ne sont pas ouverts, on peut quand même commencer
@@ -248,7 +282,7 @@ function cSans(){cpt.sans=1;const e=$('cSans');if(e&&!e.innerHTML)e.innerHTML='<
 async function cptActs(a,b){
  if(a==='Csans'||a==='Cdeb'){if(cpt.occ)return;store.set('deb',2);closeM();debut();return}
  const dit=(t,bon)=>{const m=$('gmsg');if(m&&mode==='compte'){m.textContent=t;m.className='ct '+(bon?'pos':'err')}},mdp=()=>$('cMdp')?.value||'';
- if(a==='Ccompte'){cptEc(cpt.mail?'moi':'creer');return}if(a==='Cvoir'){const i=$('cMdp'),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Cacher':'Voir';return}
+ if(a==='Cgg'||a==='Csgg'){if(!cpt.occ)ggVa(a==='Csgg'?'suppr':'in');return}if(a==='Crgg'){ggVa(store.get('gg',{}).but||'in');return}if(a==='Cagg'){store.set('gg',null);cptEc(cpt.mail?'moi':'creer');return}if(a==='Ccompte'){cptEc(cpt.mail?'moi':'creer');return}if(a==='Cvoir'){const i=$('cMdp'),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Cacher':'Voir';return}
  if($('cMail'))cMail=$('cMail').value.trim();
  if(a==='Vcreer'||a==='Ventrer'||a==='Vsuppr'){cptEc(a.slice(1));return}
  if((a==='Cici'||a==='Cligne'||a==='Csortir')&&!b.dataset.ok){document.querySelectorAll('#mbox [data-ok]').forEach(x=>{delete x.dataset.ok;x.textContent='Garder'});b.dataset.ok=1;b.textContent='Confirmer ?';if(a==='Csortir')dit('Ta progression reste en ligne, mais ce téléphone repart de zéro.',1);return}
@@ -257,9 +291,8 @@ async function cptActs(a,b){
  if(a==='Ccreer'&&mdp().length<8){dit('Le mot de passe doit faire 8 caractères au moins.');return}if((a==='Centrer'||a==='Csuppr')&&!mdp()){dit('Écris ton mot de passe.');return}
  cpt.occ=1;l.forEach(x=>x.disabled=true);dit('Un instant…',1);const fin=()=>{cpt.occ=0;l.forEach(x=>x.disabled=false)};
  try{
-  if(a==='Ccreer'){await TSCompte.creer(cMail,mdp());cpt.mail=cMail;cpt.ok=0;cptB();fin();const prem=deb()===1;if(prem)store.set('deb',2);const k=await svEnvoi(1);snd('win');if(prem){mode='debut';modal(`<h2>Compte créé !</h2><p class="ct">Un message t’a été envoyé pour confirmer ton adresse.</p><p class="ct">Maintenant, apprends à jouer dans une courte partie de test.</p><button class="big" data-b="Cdeb">Commencer le tutoriel</button>`);return}cptEc('moi',k?'Compte créé ! Un message t’a été envoyé pour confirmer ton e-mail.':'Compte créé. La sauvegarde se fera dès que possible.',1);return}
-  if(a==='Centrer'){const p=mdp(),d=await TSCompte.regarder(cMail,p),go=async ligne=>{NET.ro=true;await TSCompte.entrer(cMail,p);if(ligne){if(!svMettre(d))throw{};return}cpt.mail=cMail;store.set('sv',{});cpt.choix=null;if(!await svEnvoi(1))store.set('sv',{n:d?.n||0});if(deb()===1)store.set('deb',2);store.gel=1;location.reload()};
-   if(!d||!nJ()&&!prog.g){await go(!!d);return}fin();cpt.choix=d;svChoix(go);return}
+  if(a==='Ccreer'){await TSCompte.creer({mail:cMail,mdp:mdp()});fin();await cptNeuf(cMail);return}
+  if(a==='Centrer'){await cptRejoint({mail:cMail,mdp:mdp()},cMail);return}
   if(a==='Cici'||a==='Cligne'){const d=cpt.choix;if(svF)await svF(a==='Cligne');else if(a==='Cligne'){if(!svMettre(d))throw{}}else{if(!await svEnvoi(1))throw{};cpt.choix=null;fin();cptEc('moi','Progression de ce téléphone gardée.',1)}return}
   if(a==='Coubli'){await TSCompte.oubli(cMail);dit('Si un compte existe avec cet e-mail, un message vient de partir. Regarde aussi dans les indésirables.',1)}
   if(a==='Cmdp'){await TSCompte.oubli(cpt.mail);dit('Un message vient de partir vers ton e-mail. Touche le lien pour choisir un nouveau mot de passe.',1)}

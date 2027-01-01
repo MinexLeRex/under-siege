@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Connexion : Under Siege</title>
+<style>[hidden]{display:none!important}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;box-sizing:border-box;background:#17112b;color:#f8eedd;font:18px/1.5 system-ui,sans-serif;text-align:center}img{border-radius:22px}a{display:block;padding:14px 28px;border-radius:10px;background:linear-gradient(#ffd76a,#c98418);color:#221404;font-weight:700;text-decoration:none}p{margin:0;max-width:20rem}</style></head>
+<body><img src="icone-180.png" width="110" height="110" alt=""><p id="t">Un instant…</p><a id="b" hidden>Revenir au jeu</a>
+<script>
+// Google renvoie ici sa réponse, après le #. Elle repart vers le jeu et n'est gardée nulle part ailleurs.
+(()=>{const d=location.hash.slice(1),q=new URLSearchParams(d),e=q.get('state')||'',t=document.getElementById('t'),b=document.getElementById('b');history.replaceState(null,'',location.pathname);
+const r=new URLSearchParams();for(const k of['state','id_token','error'])if(q.get(k))r.set(k,q.get(k));
+if(!/^[aw][0-9a-f]{32}$/.test(e)){t.textContent='Cette page sert à revenir dans le jeu. Ouvre Under Siege pour te connecter.';return}
+if(e[0]==='w'){try{localStorage.setItem('ts_ggr',JSON.stringify(r.toString()).slice(1,-1))}catch{}location.replace('./');return}
+t.textContent='C’est bon ! Retourne dans le jeu pour finir.';b.href='intent://connexion?d='+encodeURIComponent(r)+'#Intent;scheme=undersiege;package=fr.minexlerex.undersiege;end';b.hidden=false;location.href=b.href})()
+</script></body></html>
