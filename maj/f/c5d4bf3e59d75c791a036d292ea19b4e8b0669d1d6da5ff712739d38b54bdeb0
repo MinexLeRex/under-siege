@@ -11,23 +11,23 @@ const icon=(k,c='currentColor')=>{const d=IC[k]||IC.orb;return d[0]==='~'?`<svg 
 const only=t=>S=>S.types[t]&&!Object.keys(S.types).some(k=>k.length===1&&k!==t);
 const weap=S=>S.w.length&&!S.types.K;
 const M8=480,SKINS=[
- {n:'Tour de guet',c:'Tour de départ',pt:0,ok:()=>1},
- {n:'Tour de garde',c:'Tenir 10 minutes',pt:50,at:600,ok:()=>1},
- {n:'Tour de vigie',c:'Tenir 8 minutes uniquement avec des armes normales',pt:100,at:M8,ok:only('N')},
- {n:'Tour à flèches',c:'Tenir 8 minutes uniquement avec des armes perforantes',pt:100,at:M8,ok:only('P')},
- {n:'Tour magique',c:'Tenir 8 minutes uniquement avec des armes magiques',pt:100,at:M8,ok:only('M')},
- {n:'Tour à canon',c:'Tenir 8 minutes uniquement avec des armes de siège',pt:100,at:M8,ok:only('S')},
- {n:'Tour du chaos',c:'Tenir 8 minutes uniquement avec des armes du chaos',pt:100,at:M8,ok:only('C')},
- {n:'Terrier d’épines',c:'Tenir 8 minutes uniquement avec des épines, sans arme',pt:100,at:M8,ok:only('K')},
- {n:'Fabrique d’armes',c:'Tenir 8 minutes uniquement avec des armes communes',pt:125,at:M8,ok:S=>weap(S)&&!S.types.notCommon},
- {n:'Autel des rebonds',c:'Tenir 8 minutes uniquement avec des armes à rebonds ou à salves',pt:125,at:M8,ok:S=>weap(S)&&!S.types.notBounce},
- {n:'Gardien des éclats',c:'Tenir 8 minutes uniquement avec des armes explosives',pt:125,at:M8,ok:S=>weap(S)&&!S.types.notSplash},
- {n:'Fontaine de poison',c:'Tenir 8 minutes uniquement avec des armes empoisonnées',pt:150,at:M8,ok:S=>weap(S)&&!S.types.notPoison},
- {n:'Cage',c:'Tenir 8 minutes uniquement avec des armes qui étourdissent',pt:150,at:M8,ok:S=>weap(S)&&!S.types.notStun},
- {n:'Autel du survivant',c:'Tenir 15 minutes, puis vaincre Bidibula',pt:200,win:1,ok:S=>S.won}
+ {n: $T(1653),c: $T(1654),pt:0,ok:()=>1},
+ {n: $T(1655),c: $T(1656),pt:50,at:600,ok:()=>1},
+ {n: $T(1657),c: $T(1658),pt:100,at:M8,ok:only('N')},
+ {n: $T(1659),c: $T(1660),pt:100,at:M8,ok:only('P')},
+ {n: $T(1661),c: $T(1662),pt:100,at:M8,ok:only('M')},
+ {n: $T(1663),c: $T(1664),pt:100,at:M8,ok:only('S')},
+ {n: $T(1665),c: $T(1666),pt:100,at:M8,ok:only('C')},
+ {n: $T(1667),c: $T(1668),pt:100,at:M8,ok:only('K')},
+ {n: $T(1669),c: $T(1670),pt:125,at:M8,ok:S=>weap(S)&&!S.types.notCommon},
+ {n: $T(1671),c: $T(1672),pt:125,at:M8,ok:S=>weap(S)&&!S.types.notBounce},
+ {n: $T(1673),c: $T(1674),pt:125,at:M8,ok:S=>weap(S)&&!S.types.notSplash},
+ {n: $T(1675),c: $T(1676),pt:150,at:M8,ok:S=>weap(S)&&!S.types.notPoison},
+ {n: $T(1677),c: $T(1678),pt:150,at:M8,ok:S=>weap(S)&&!S.types.notStun},
+ {n: $T(1679),c: $T(1680),pt:200,win:1,ok:S=>S.won}
 ];
 // Skins premium (apparence seule) : cases 15 et suivantes de tours.webp ; prix affichés à titre d'exemple
-const PREMIUM=[{id:'dragon',n:"Dragon d'or",g:500},{id:'glace',n:'Citadelle de givre',g:300},{id:'sakura',n:'Pagode sakura',g:300},{id:'volcan',n:'Forge du volcan',g:300},{id:'celeste',n:'Observatoire céleste',g:400},{id:'hante',n:'Tour hantée',g:200},{id:'moissons',n:'Tour des moissons',niv:30},{id:'horloger',n:'Tour de l’horloger',niv:60},{id:'roi',n:'Trône du roi cristal',niv:90},{id:'neiges',n:'Donjon des neiges',sz:1},{id:'rubis',n:'Cœur de rubis',sz:2},{id:'printemps',n:'Arbre du printemps',sz:3},{id:'orage',n:'Tour de l’orage',sz:4},{id:'roses',n:'Palais des roses',sz:5},{id:'lucioles',n:'Phare aux lucioles',sz:6}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass ; sz : réservée au 1er du classement de cette saison
+const PREMIUM=[{id:'dragon',n: $T(1681),g:500},{id:'glace',n: $T(1682),g:300},{id:'sakura',n: $T(1683),g:300},{id:'volcan',n: $T(1684),g:300},{id:'celeste',n: $T(1685),g:400},{id:'hante',n: $T(1686),g:200},{id:'moissons',n: $T(1687),niv:30},{id:'horloger',n: $T(1688),niv:60},{id:'roi',n: $T(1689),niv:90},{id:'neiges',n: $T(1791),sz:1},{id:'rubis',n: $T(1792),sz:2},{id:'printemps',n: $T(1793),sz:3},{id:'orage',n: $T(1794),sz:4},{id:'roses',n: $T(1795),sz:5},{id:'lucioles',n: $T(1796),sz:6}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass ; sz : réservée au 1er du classement de cette saison
 // Planches
 const IMG={},TINT={white:{},ice:{},pois:{}},ICO={};
 function loadArt(){

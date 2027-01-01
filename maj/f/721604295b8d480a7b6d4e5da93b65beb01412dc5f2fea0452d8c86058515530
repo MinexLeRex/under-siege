@@ -10,26 +10,26 @@
 <body>
 <main id="game">
  <section id="field">
-  <canvas id="cv" aria-label="Champ de bataille"></canvas>
+  <canvas id="cv" aria-label="Champ de bataille" data-ia="18"></canvas>
   <div id="hud">
-   <div class="row"><b id="gold" class="gold"></b><span id="inc"></span><b id="round"></b><button id="bSpeed" class="sq" aria-label="Vitesse du jeu">×1</button><button id="bStop" class="sq" hidden aria-label="Pause"></button><button id="bPause" class="sq" aria-label="Options"></button></div>
+   <div class="row"><b id="gold" class="gold"></b><span id="inc"></span><b id="round"></b><button id="bSpeed" class="sq" aria-label="Vitesse du jeu" data-ia="19">×1</button><button id="bStop" class="sq" hidden aria-label="Pause" data-ia="20"></button><button id="bPause" class="sq" aria-label="Options" data-ia="1719"></button></div>
    <div class="bar" id="hpb"><i></i><span></span></div>
    <div class="bar mana" id="mpb" hidden><i></i><span></span></div>
-   <div id="enp" role="status" hidden>En pause</div>
+   <div id="enp" role="status" hidden data-i="1718">En pause</div>
    <div id="tuto" role="status" hidden></div>
   </div>
   <div id="race" hidden></div>
   <div id="wait" role="status" hidden></div>
-  <div id="bonus" aria-label="Bonus en attente"></div>
+  <div id="bonus" aria-label="Bonus en attente" data-ia="21"></div>
   <div id="bulle" role="status" hidden></div>
   <div id="alerte" role="alert" hidden></div>
   <div id="banner" role="status"></div>
   <div id="dps" hidden></div>
-  <div id="acts"><button id="bDps" hidden aria-label="Dégâts par seconde, par type"></button><button id="bChest" hidden></button><button id="bPub" hidden aria-label="Cadeau de la vague"></button><span></span><button id="bGift" hidden></button></div>
+  <div id="acts"><button id="bDps" hidden aria-label="Dégâts par seconde, par type" data-ia="22"></button><button id="bChest" hidden></button><button id="bPub" hidden aria-label="Cadeau de la vague" data-ia="23"></button><span></span><button id="bGift" hidden></button></div>
  </section>
  <section id="panel">
   <div id="timer"><i></i></div>
-  <nav><button data-t="shop" class="on">Boutique</button><button data-t="arms">Arsenal</button><button data-t="stats">Tour</button><button id="bRoll"></button></nav>
+  <nav><button data-t="shop" class="on" data-i="0">Boutique</button><button data-t="arms" data-i="1">Arsenal</button><button data-t="stats" data-i="2">Tour</button><button id="bRoll"></button></nav>
   <div id="shop"><div id="grid"></div><div id="det"></div></div>
   <div id="arms" class="list" hidden></div>
   <div id="stats" class="list" hidden></div>
@@ -42,21 +42,21 @@
   <h1><img src="img/logo.webp" alt="Under Siege : Tower Survivor" width="960" height="606"></h1>
   <div class="bloc">
    <button id="bTout" class="enb" hidden></button>
-   <div id="resum"><button id="bResumeC" class="big" hidden></button><button id="bAband" hidden>Abandonner</button></div>
+   <div id="resum"><button id="bResumeC" class="big" hidden></button><button id="bAband" hidden data-i="3">Abandonner</button></div>
    <button id="bPlay" class="big pr"></button>
-   <div class="t3"><button id="bCasual" class="big alt">Solo</button><button id="bRap" class="big alt">Rapide</button><button id="bMeta" class="big alt">META</button></div>
-   <div class="am"><button id="bMulti" class="big alt">Amis</button><button id="bCoop" class="big alt">Coop</button><button id="bGuild" class="big alt">Guilde</button></div>
+   <div class="t3"><button id="bCasual" class="big alt" data-i="4">Solo</button><button id="bRap" class="big alt" data-i="5">Rapide</button><button id="bMeta" class="big alt">META</button></div>
+   <div class="am"><button id="bMulti" class="big alt" data-i="6">Amis</button><button id="bCoop" class="big alt">Coop</button><button id="bGuild" class="big alt" data-i="7">Guilde</button></div>
    <p id="suite" hidden></p>
   </div>
-  <div class="nav5"><button id="bShop">Boutique</button><button id="bPass">Pass</button><button id="bSkins">Style</button><button id="bBuild">Builds</button><button id="bHelp">Aide</button></div>
+  <div class="nav5"><button id="bShop" data-i="0">Boutique</button><button id="bPass" data-i="8">Pass</button><button id="bSkins" data-i="9">Style</button><button id="bBuild" data-i="10">Builds</button><button id="bHelp" data-i="11">Aide</button></div>
   <small id="ver"></small>
  </div>
 </div>
 <div id="meta" hidden>
- <header><button id="mBack">Retour</button><span><b>Mode META</b><small id="mN"></small></span><b id="mE"></b></header>
- <div class="mt"><button id="mLad">Classement</button><button id="mList">Mes atouts</button><button id="mReset">Réinitialiser</button></div>
- <div id="mfield"><canvas id="mcv" aria-label="Arbre d’atouts"></canvas></div>
- <footer><div id="mInfo"></div><button id="mEn" class="enb" aria-label="Énergie"></button><div class="mgo"><button id="mGo" class="big">Commencer</button><button id="mAb" hidden>Abandonner</button></div></footer>
+ <header><button id="mBack" data-i="12">Retour</button><span><b data-i="13">Mode META</b><small id="mN"></small></span><b id="mE"></b></header>
+ <div class="mt"><button id="mLad" data-i="14">Classement</button><button id="mList" data-i="15">Mes atouts</button><button id="mReset" data-i="16">Réinitialiser</button></div>
+ <div id="mfield"><canvas id="mcv" aria-label="Arbre d’atouts" data-ia="24"></canvas></div>
+ <footer><div id="mInfo"></div><button id="mEn" class="enb" aria-label="Énergie" data-ia="25"></button><div class="mgo"><button id="mGo" class="big" data-i="17">Commencer</button><button id="mAb" hidden data-i="3">Abandonner</button></div></footer>
 </div>
 <div id="modal" class="over" hidden><div class="sheet" id="mbox"></div></div>
 <script src="langue.js"></script><script src="config.js"></script><script src="serveur.js"></script><script src="weapons.js"></script><script src="upgrades.js"></script><script src="duo.js"></script><script src="sim.js"></script><script src="reliques.js"></script><script src="guilde.js"></script><script src="coop.js"></script><script src="net.js"></script><script src="art.js"></script><script src="blason.js"></script><script src="tirs.js"></script><script src="boutique.js"></script><script src="meta.js"></script><script src="metaui.js"></script><script src="ui.js"></script>

@@ -6,18 +6,18 @@ const gRang=pt=>{let r=0;while(r<6&&pt>=G_SEUIL[r+1])r++;return r};
 const gBonus=r=>({places:G_PLACES[r],ecl:5*r,xp:G_XP[r],att:3+(r>2?1:0)+(r>4?1:0),gem:10+5*r,ge:200+100*r,co:r>1?1:0,cb:1+(r>3?1:0),aura:r>2});
 // Améliorations : clé, nom, icône, texte au niveau l, effet au début de la partie. Payées en éclats de guilde, séparés des éclats du mode META.
 const G_UP=[
- ['f','Forge commune','Improved Attacks',l=>`+${2*l} % de dégâts`,(S,l)=>{S.pow*=1+.02*l}],
- ['r','Remparts unis','Improved Masonry',l=>`+${150*l} vie max`,(S,l)=>hp(S,150*l)],
- ['b','Bouclier commun','Mana Shield',l=>`+${200*l} bouclier de mana`,(S,l)=>mana(S,200*l)],
- ['c','Cadence de guerre','Rapidfire',l=>`+${l} % de vitesse d’attaque`,(S,l)=>{S.as+=.01*l}],
- ['o','Trésor de guilde','Gold Mine',l=>`+${2*l} or par seconde et +${100*l} or au départ`,(S,l)=>{S.inc+=2*l;S.gold+=100*l}],
- ['s','Savoir partagé','Magic Gemstone',l=>`+${2*l} % d’éclats de guilde gagnés`,()=>{}],
- ['a','Garde d’acier','Tower Armor',l=>`+${l} armure`,(S,l)=>{S.arm+=l},1],
- ['v','Source de vie','Renew',l=>`+${5*l} régénération de vie`,(S,l)=>{S.reg+=5*l},1],
- ['x','Œil du maître','Critical Strike',l=>`+${gDec(l/2)} % de chance de coup critique`,(S,l)=>{S.crit+=.005*l},2],
- ['p','Butin partagé','Bounty Hunter',l=>`+${3*l} % d’or par ennemi tué`,(S,l)=>{S.bty+=.03*l},2],
- ['z','Grandes explosions','Bombs',l=>`+${l} % de zone d’effet`,(S,l)=>{S.aoe+=.01*l},3],
- ['g','Puissance du bastion','Power Generator',l=>`+${gDec(l/10)} % de dégâts de plus à chaque vague`,(S,l)=>{S.powGrow+=.001*l},3]];
+ ['f', $T(1200),'Improved Attacks',l=> $T(1201,[2*l]),(S,l)=>{S.pow*=1+.02*l}],
+ ['r', $T(1202),'Improved Masonry',l=> $T(1203,[150*l]),(S,l)=>hp(S,150*l)],
+ ['b', $T(1204),'Mana Shield',l=> $T(1205,[200*l]),(S,l)=>mana(S,200*l)],
+ ['c', $T(1206),'Rapidfire',l=> $T(1207,[l]),(S,l)=>{S.as+=.01*l}],
+ ['o', $T(1208),'Gold Mine',l=> $T(1209,[2*l,100*l]),(S,l)=>{S.inc+=2*l;S.gold+=100*l}],
+ ['s', $T(1210),'Magic Gemstone',l=> $T(1211,[2*l]),()=>{}],
+ ['a', $T(1212),'Tower Armor',l=> $T(1213,[l]),(S,l)=>{S.arm+=l},1],
+ ['v', $T(1214),'Renew',l=> $T(1215,[5*l]),(S,l)=>{S.reg+=5*l},1],
+ ['x', $T(1216),'Critical Strike',l=> $T(1217,[gDec(l/2)]),(S,l)=>{S.crit+=.005*l},2],
+ ['p', $T(1218),'Bounty Hunter',l=> $T(1219,[3*l]),(S,l)=>{S.bty+=.03*l},2],
+ ['z', $T(1220),'Bombs',l=> $T(1221,[l]),(S,l)=>{S.aoe+=.01*l},3],
+ ['g', $T(1222),'Power Generator',l=> $T(1223,[gDec(l/10)]),(S,l)=>{S.powGrow+=.001*l},3]];
 const GE_VAG=10,GE_ATT=100; // éclats de guilde : par vague tenue (tous les modes qui comptent) et par attaque du boss ; la récompense du boss en donne aussi
 const G_MAX=20,gCout=l=>200*l,G_DON=[50,250,1000];
 const gNiv=don=>{let l=0,d=Math.floor(don)||0;while(l<G_MAX&&d>=gCout(l+1))d-=gCout(++l);return{l,d,c:l<G_MAX?gCout(l+1):0}};
@@ -25,11 +25,11 @@ const gEffets=(S,d)=>{for(const u of G_UP)if(d[u[0]])u[4](S,gNiv(d[u[0]]).l);S.h
 // Boss de la semaine (du lundi au dimanche) : sa vie dépend du rang de la guilde
 const semaine=(t=Date.now())=>Math.floor((Math.floor(t/864e5)+3)/7),finSem=(t=Date.now())=>((semaine(t)+1)*7-3)*864e5-t;
 // nom, couleur, type d'arme qui lui fait +50 %, pouvoir
-const G_BOSS=[['Bidibula l’Affamé','#ff8a3a','P','ta régénération est divisée par 2'],['Bidibula le Givré','#7fd6ff','S','tes armes attaquent 10 % moins vite'],['Bidibula le Venimeux','#8fe03a','N','tu perds 10 armure'],['Bidibula le Furieux','#ff4a4a','M','il frappe 25 % plus fort'],['Bidibula l’Arcanique','#b98aff','C','ton bouclier de mana est divisé par 2']],gBoss=s=>G_BOSS[s%G_BOSS.length];
+const G_BOSS=[[ $T(1224),'#ff8a3a','P', $T(1225)],[ $T(1226),'#7fd6ff','S', $T(1227)],[ $T(1228),'#8fe03a','N', $T(1229)],[ $T(1230),'#ff4a4a','M', $T(1231)],[ $T(1232),'#b98aff','C', $T(1233)]],gBoss=s=>G_BOSS[s%G_BOSS.length];
 const gPouvoir=(S,i)=>{if(i===0)S.regM*=.5;if(i===1)S.as-=.1;if(i===2)S.arm-=10;if(i===4)S.mana*=.5};
 // Réglages d'une guilde : x message du chef, mo 0 ouverte, 1 sur demande, 2 fermée, rr rang minimum, of officiers, ex retirés, ok demandes acceptées, mu joueurs muets
-const gReg0=()=>({x:'',mo:0,rr:0,of:[],ex:[],ok:[],mu:[]}),G_MIN=[[0,'Tous'],[330,'Argent'],[660,'Or'],[990,'Platine']];
-const G_PHR=['Salut tout le monde !','Merci !','Bravo !','On tape le boss !','Qui vient en coop ?','Donnez pour la Forge !','Donnez pour les Remparts !','Bien joué l’équipe','J’arrive','À demain !','Il manque peu !','GG'];
+const gReg0=()=>({x:'',mo:0,rr:0,of:[],ex:[],ok:[],mu:[]}),G_MIN=[[0, $T(1234)],[330, $T(1235)],[660, $T(380)],[990, $T(1236)]];
+const G_PHR=[ $T(1237), $T(1238), $T(1239), $T(1240), $T(1241), $T(1242), $T(1243), $T(1244), $T(1245), $T(1246), $T(1247),'GG'];
 // Les phrases toutes prêtes partent toujours en français ; chaque téléphone les affiche dans sa langue.
 const G_PHRF=String.raw`Salut tout le monde !|Merci !|Bravo !|On tape le boss !|Qui vient en coop ?|Donnez pour la Forge !|Donnez pour les Remparts !|Bien joué l’équipe|J’arrive|À demain !|Il manque peu !|GG`.split('|'),gPhr=x=>{const i=G_PHRF.indexOf(x);return i<0?x:G_PHR[i]};
 // Texte libre : insultes, liens, adresses et numéros sont remplacés par des étoiles, à l'envoi et à l'affichage
@@ -41,12 +41,12 @@ function gFiltre(s){s=String(s||'').normalize('NFC').replace(/[\u0000-\u001f\u20
  let o=s;for(const m of G_MOTS)for(const x of p.matchAll(new RegExp(`(?<![a-z])${m}(?![a-z])`,'g')))o=o.slice(0,x.index)+'*'.repeat(m.length)+o.slice(x.index+m.length);return o}
 // Missions de la semaine : compteur, objectif par membre, icône
 const G_MIS=[['v',60,'Tower Armor'],['k',1200,'Chaos Skulls'],['g',6,'Golden Ring'],['a',6,'Searing Heat'],['d',300,'Magic Gemstone'],['p',4,'Living Wood']],G_MISG=80;
-const gMisT=(k,n)=>({v:`Tenir ${n} vagues`,k:`Tuer ${n} monstres`,g:`Finir ${n} parties`,a:`Attaquer le boss ${n} fois`,d:`Donner ${n} éclats de guilde`,p:`Faire ${n} présences`})[k];
+const gMisT=(k,n)=>({v: $T(1248,[n]),k: $T(1249,[n]),g: $T(1250,[n]),a: $T(1251,[n]),d: $T(1252,[n]),p: $T(1253,[n])})[k];
 const G_COF=[[['ge',150],['cb',1]],[['ge',300],['co',1]]],G_PAL=[60,90,120],G_LIG=[[['ge',600],['gem',30],['co',1]],[['ge',350],['gem',15],['cb',1]],[['ge',120]]],gPres=n=>10+10*Math.min(7,n);
 // Boutique de guilde : nom, image, prix en éclats de guilde, gain, rang requis, limite, précision. Rien qui rende une tour plus forte.
-const G_BOU=[['+25 énergies','vite',150,['en',25],0,3,'5 parties'],['Coffre en bois','cb',250,['cb',1],0,2,'à ouvrir dans la Boutique'],['Coffre d’or','co',900,['co',1],2,1,'à ouvrir dans la Boutique'],['Attaque en plus','coeur',200,['att'],0,0,'contre le boss, 1 par jour'],
- ['Titre « Compagnon d’armes »','ti',500,['ti',200],0,0,'sous ton pseudo'],['Titre « Bras droit du chef »','ti',1500,['ti',201],2,0,'sous ton pseudo'],['Titre « Légende de la guilde »','ti',5000,['ti',202],4,0,'sous ton pseudo'],
- ['Aura « Runes du serment »','',2500,['au',8],1,0,'autour de ta tour'],['Aura « Cristaux du trésor »','',6000,['au',9],3,0,'autour de ta tour']];
+const G_BOU=[[ $T(1254),'vite',150,['en',25],0,3, $T(1717)],[ $T(542),'cb',250,['cb',1],0,2, $T(1255)],[ $T(543),'co',900,['co',1],2,1, $T(1255)],[ $T(1256),'coeur',200,['att'],0,0, $T(1257)],
+ [ $T(1258),'ti',500,['ti',200],0,0, $T(1259)],[ $T(1260),'ti',1500,['ti',201],2,0, $T(1259)],[ $T(1261),'ti',5000,['ti',202],4,0, $T(1259)],
+ [ $T(1262),'',2500,['au',8],1,0, $T(1263)],[ $T(1264),'',6000,['au',9],3,0, $T(1263)]];
 const G_PV=[2e6,5e6,12e6,25e6,50e6,80e6,120e6],GB_PREP=40,GB_T=60;
 // Une attaque : 30 000 or, 40 s pour s'équiper, puis 60 s contre le boss. Il frappe de plus en plus fort.
 function gbGame(S,don,reste,total,sem){

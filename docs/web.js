@@ -1,7 +1,7 @@
 // Version à ajouter sur l'écran d'accueil (iPhone surtout) : mêmes fichiers et même serveur que l'application Android.
 {const acc=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 document.addEventListener('gesturestart',e=>e.preventDefault());
-if(ios&&!acc){const d=document.createElement('div');d.id='inst';d.innerHTML='<div class="sheet"><h2>Installer le jeu</h2><ol><li>Ouvre cette page dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li></ol><p>Le jeu s’ouvre ensuite comme une application, en plein écran.</p><p><small>Installe-le avant de jouer : une partie commencée ici ne suit pas dans l’application, sauf avec un compte.</small></p><button class="big alt" style="width:100%">Jouer ici quand même</button></div>';d.className='over';d.querySelector('button').onclick=()=>d.remove();document.body.append(d)}
+if(ios&&!acc){const d=document.createElement('div');d.id='inst';d.innerHTML= `<div class="sheet"><h2>${$T(1690)}</h2><ol><li>${$T(1691)}</li><li>${$T(1692)}</li><li>${$T(1693)}</li></ol><p>${$T(1694)}</p><p><small>${$T(1695)}</small></p><button class="big alt" style="width:100%">${$T(1696)}</button></div>`;d.className='over';d.querySelector('button').onclick=()=>d.remove();document.body.append(d)}
 if('serviceWorker'in navigator){let att=null,relance=0;
  window.TSRelance=()=>{relance=1;att?att.postMessage('go'):location.reload()};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(relance)location.reload()});

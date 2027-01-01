@@ -2,25 +2,25 @@
 // Petits atouts : [texte, effet au début de la partie]. Les valeurs d'un même atout s'additionnent.
 const pct=v=>(typeof LG==='undefined'?String:LG.dec)(Math.round(v*1000)/10);
 const MFX={
- A:[v=>`+${pct(v)} % de dégâts, tous types confondus`,(S,v)=>all5(S,v)],
- G:[v=>`+${pct(v)} % de dégâts de tous types à chaque vague`,(S,v)=>{for(const t of T5)S.grow[t]+=v}],
- crit:[v=>`+${pct(v)} % de chance de coup critique`,(S,v)=>S.crit+=v],
- as:[v=>`+${pct(v)} % de vitesse d’attaque`,(S,v)=>S.as+=v],
- spk:[v=>`+${v} dégâts d’épines`,(S,v)=>spk(S,v)],
- spkM:[v=>`+${pct(v)} % de dégâts d’épines`,(S,v)=>S.spkM+=v],
- mana:[v=>`+${v} bouclier de mana`,(S,v)=>mana(S,v)],
- manaR:[v=>`+${pct(v)} % de régénération du bouclier`,(S,v)=>S.manaR+=v],
- hp:[v=>`+${v} vie max`,(S,v)=>hp(S,v)],
- reg:[v=>`+${v} régénération de vie`,(S,v)=>S.reg+=v],
- arm:[v=>`+${v} armure`,(S,v)=>S.arm+=v],
- or:[v=>`+${v} or par seconde`,(S,v)=>S.inc+=v],
- dep:[v=>`+${v} or au départ`,(S,v)=>S.gold+=v],
- bty:[v=>`+${pct(v)} % d’or par ennemi tué`,(S,v)=>S.bty+=v]};
-for(const t of T5){MFX[t]=[v=>`+${pct(v)} % de dégâts ${TD[t]}`,(S,v)=>S.bon[t]+=v];MFX['g'+t]=[v=>`+${pct(v)} % de dégâts ${TD[t]} à chaque vague`,(S,v)=>S.grow[t]+=v]}
+ A:[v=> $T(1265,[pct(v)]),(S,v)=>all5(S,v)],
+ G:[v=> $T(1266,[pct(v)]),(S,v)=>{for(const t of T5)S.grow[t]+=v}],
+ crit:[v=> $T(1217,[pct(v)]),(S,v)=>S.crit+=v],
+ as:[v=> $T(1207,[pct(v)]),(S,v)=>S.as+=v],
+ spk:[v=> $T(1267,[v]),(S,v)=>spk(S,v)],
+ spkM:[v=> $T(1268,[pct(v)]),(S,v)=>S.spkM+=v],
+ mana:[v=> $T(1205,[v]),(S,v)=>mana(S,v)],
+ manaR:[v=> $T(1269,[pct(v)]),(S,v)=>S.manaR+=v],
+ hp:[v=> $T(1203,[v]),(S,v)=>hp(S,v)],
+ reg:[v=> $T(1215,[v]),(S,v)=>S.reg+=v],
+ arm:[v=> $T(1213,[v]),(S,v)=>S.arm+=v],
+ or:[v=> $T(1270,[v]),(S,v)=>S.inc+=v],
+ dep:[v=> $T(1271,[v]),(S,v)=>S.gold+=v],
+ bty:[v=> $T(1219,[pct(v)]),(S,v)=>S.bty+=v]};
+for(const t of T5){MFX[t]=[v=> $T(1272,[pct(v),TD[t]]),(S,v)=>S.bon[t]+=v];MFX['g'+t]=[v=> $T(1273,[pct(v),TD[t]]),(S,v)=>S.grow[t]+=v]}
 // Gros atouts : des cartes du jeu déjà en place au début de la partie
 // Les gros atouts n'ont qu'un palier (sauf celui du bout de la branche, sans limite)
-const up=u=>({n:nm(u),i:u,d:`Commence avec ${nm(u)} : ${UP[u][3]}.`,f:S=>addUpg(S,u)});
-const arme=w=>({n:nm(w),i:w,d:`Commence avec ${nm(w)} dans ton arsenal.`,f:S=>addWeapon(S,WI(w))});
+const up=u=>({n:nm(u),i:u,d: $T(1274,[nm(u),UP[u][3]]),f:S=>addUpg(S,u)});
+const arme=w=>({n:nm(w),i:w,d: $T(1275,[nm(w)]),f:S=>addWeapon(S,WI(w))});
 // Nombre de paliers d'un petit atout selon son effet : la valeur ci-dessous est celle de tous les paliers réunis
 const MPAL={A:5,G:2,crit:2,as:2,spk:5,spkM:5,mana:5,manaR:4,hp:5,reg:4,arm:2,or:2,dep:5,bty:5};for(const t of T5){MPAL[t]=5;MPAL['g'+t]=5}
 const MBR=[ // branche : lettre, petits atouts à tour de rôle, 3 gros atouts
@@ -32,7 +32,7 @@ const MBR=[ // branche : lettre, petits atouts à tour de rôle, 3 gros atouts
  ['K',[['spk',15],['spkM',.05],['arm',2]],[up('Spiked Barricades'),up('Bloody Spikes'),up('Gnashing Teeth')]],
  ['B',[['mana',150],['manaR',.04],['mana',150]],[up('Mana Shield'),up('Energy Pulse'),up('Energy Shield')]],
  ['V',[['hp',200],['reg',8],['arm',2]],[up('Repair Crew'),up('Living Wood'),up('Ankh of Reconstruction')]],
- ['O',[['or',2],['dep',250],['bty',.05]],[up('Magic Coin'),{n:'Marchand fidèle',i:'Black Market',d:'1 relance de boutique en plus à chaque vague, et 2 de plus au départ.',f:S=>{S.rrX=(S.rrX||0)+1;S.rrLeft+=2}},up('Golden Ring')]]];
+ ['O',[['or',2],['dep',250],['bty',.05]],[up('Magic Coin'),{n: $T(1276),i:'Black Market',d: $T(1277),f:S=>{S.rrX=(S.rrX||0)+1;S.rrLeft+=2}},up('Golden Ring')]]];
 // Le point 0 est l'atout sans limite, tout au bout de la branche.
 // Trois formes de branche, points [distance, côté, 1 si gros atout] et liens. Chaque étape ouvre au moins deux chemins.
 const MSH=[
@@ -42,8 +42,8 @@ const MSH=[
   l:[[14,0],[1,3],[2,3],[3,4],[3,5],[4,6],[5,7],[4,8],[5,8],[6,9],[7,10],[9,11],[10,11],[11,12],[11,13],[12,14],[13,14],[9,15],[10,16],[15,17],[16,18]]},
  {p:[[10.35,0,1],[2,-.38],[2,.38],[3,0,1],[4,-.9],[4,0],[4,.9],[5,-1.25],[5,0],[5,1.25],[6,-1.5],[6,0,1],[6,1.5],[7,-1.3],[7,1.3],[7,0],[8,-.8],[8,.8],[9,0,1]],
   l:[[18,0],[1,3],[2,3],[3,4],[3,5],[3,6],[4,7],[5,8],[6,9],[7,10],[8,11],[9,12],[10,13],[12,14],[11,15],[15,16],[15,17],[13,16],[14,17],[16,18],[17,18]]}];
-const MINF={N:'Force sans fin',P:'Chasse sans fin',M:'Arcanes sans fin',S:'Siège sans fin',C:'Chaos sans fin',K:'Épines sans fin',B:'Bouclier sans fin',V:'Vie sans fin',O:'Fortune sans fin'};
-const MT={cœur:{id:'cœur',c:'A',x:0,y:0,big:1,cost:10,t:5,e:['A',.01],n:'Cœur du rempart',i:'Orb of Power',l:[]}};
+const MINF={N: $T(1278),P: $T(1279),M: $T(1280),S: $T(1281),C: $T(1282),K: $T(1283),B: $T(1284),V: $T(1285),O: $T(1286)};
+const MT={cœur:{id:'cœur',c:'A',x:0,y:0,big:1,cost:10,t:5,e:['A',.01],n: $T(1287),i:'Orb of Power',l:[]}};
 {const link=(a,b)=>{MT[a].l.push(b);MT[b].l.push(a)},U=118;
  MBR.forEach(([c,small,keys],b)=>{const s=MSH[b%3],a=-Math.PI/2+b*TAU/9,ca=Math.cos(a),sa=Math.sin(a);let k=0,q=0;
   s.p.forEach(([u,v,big],j)=>{const r=(u+.35)*U,w=v*U,o=MT[c+j]={id:c+j,c,u,x:ca*r-sa*w,y:sa*r+ca*w,big,l:[],cost:j?Math.round((5+5*u)*(big?3:1)/5)*5:10};if(!j){o.e=small[0];o.n=MINF[c]}else if(big)Object.assign(o,keys[k++]);else{const [f,a]=small[q++%small.length];o.t=MPAL[f];o.e=[f,+(a/o.t).toFixed(5)]}});
@@ -75,7 +75,7 @@ function metaGame(k,lv){
  for(const i in MT)if(k.includes(i))MT[i].f?.(S,lvOf(i,lv));for(const q in sum)MFX[q][1](S,+sum[q].toFixed(4));
  S.hp=maxHp(S);S.mana=S.manaG;return S
 }
-const MNAME={N:'Force',P:'Chasse',M:'Arcanes',S:'Siège',C:'Chaos',K:'Épines',B:'Bouclier',V:'Vie',O:'Fortune'};
+const MNAME={N: $T(1288),P: $T(1289),M: $T(1290),S: $T(1291),C: $T(1292),K: $T(108),B: $T(382),V: $T(381),O: $T(1293)};
 const MCOL={A:'#ffd76a',N:'#d5dde4',P:'#ffe14a',M:'#5db4ff',S:'#f0a558',C:'#5be84f',K:'#ff6a5a',B:'#7fe3ff',V:'#ff8fb0',O:'#ffc23a'};
 const MICO={A:'Improved Attacks',G:'Power Generator',crit:'Critical Strike',as:'Rapidfire',spk:'Spiked Barricades',spkM:'Bloody Spikes',mana:'Mana Shield',manaR:'Energy Pulse',hp:'Improved Masonry',reg:'Repair Crew',arm:'Tower Armor',or:'Magic Coin',dep:'Gold Mine',bty:'Bounty Hunter'};
 const MTY={};for(const t of T5){const o=Object.keys(UP).find(u=>UP[u][0]===500&&UP[u][5]===t),s=Object.keys(UP).find(u=>UP[u][0]===2000&&UP[u][5]===t);MICO[t]=o;MICO['g'+t]=s||o}

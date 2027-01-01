@@ -14,9 +14,9 @@ const PERW={N:WI('Throwing Axes'),P:WI('Bow'),M:WI('Magic Missile'),S:WI('Boulde
 // Vagues : [armure, portée, vie, dégâts] pour les 4 rôles. Armure : m moyenne, s légère, l lourde, h héroïque, d divine
 // Même ordre dans toutes les armées : 1re unité faible au Normal, 2e au Perforant, 3e au Magique, 4e au Siège
 const WAVES=[
- ['Bandits','m128','s225','l128','h440'],['Humains','m128','s225','l440','h128'],['Nagas','m128','s440','l225','h128'],
- ['Morts-vivants','m128','s440','l128','h225'],['Orcs','m128','s128','l225','h440'],['Elfes de la nuit','m440','s440','l225','h440'],
- ['Orcs corrompus','m128','s225','l128','h225'],['Esprits de la forêt','m225','s440','l128','h128']];
+ [ $T(1612),'m128','s225','l128','h440'],[ $T(1613),'m128','s225','l440','h128'],[ $T(1614),'m128','s440','l225','h128'],
+ [ $T(1615),'m128','s440','l128','h225'],[ $T(1616),'m128','s128','l225','h440'],[ $T(1617),'m440','s440','l225','h440'],
+ [ $T(1618),'m128','s225','l128','h225'],[ $T(1619),'m225','s440','l128','h128']];
 // Or lâché par un ennemi : tiré au hasard entre deux bornes (corps à corps, à distance, Mine d'or), puis augmenté par les primes (S.bty) au moment où il meurt
 const PRIME=[[3,13],[8,24],[35,95]],prime=(S,t)=>PRIME[t][0]+Math.floor(R()*(PRIME[t][1]-PRIME[t][0]+1));
 // Arrivée des armées : Bandits seuls, puis une nouvelle toutes les 3 vagues, mélangée aux précédentes
@@ -339,7 +339,7 @@ function struck(S,e){ // un ennemi frappe la tour
   if(S.spkPois)poison(S,e,S.spkPois*4*g*S.pois);
   if(S.bleed)e.bleed+=e.bleed?S.bleed*.5:S.bleed;
   if(S.molten&&R()<.2)e.fire2+=S.molten*g*S.fire;
-  hurt(S,e,g*(S.spk+S.carRef*raw)*gn*(1+e.pun)*cp,'Épines',COL.K,cr);
+  hurt(S,e,g*(S.spk+S.carRef*raw)*gn*(1+e.pun)*cp, $T(108),COL.K,cr);
   if(S.punct)e.pun+=S.punct;
  }
 }
@@ -352,9 +352,9 @@ function stepE(S,dt,sec,half){
   if(sec&&!e.boss&&!e.mini)e.dmg=Math.floor(S.em.sec*e.dmg);
   if(e.pa>0)T.hp=Math.min(maxHp(T),T.hp+T.poisArm*T.pois*T.regM*dt);
   if(half){
-   if(e.pois>0){hurt(O,e,e.poisD/4*(stunned(e)?O.bash:1),'Poison',COL.T)}
-   if(e.fire+e.fire2>0)hurt(O,e,e.fire+e.fire2,'Feu',COL.F);
-   if(e.bleed)hurt(O,e,e.bleed*O.G*(O.spkM+O.spkA),'Épines',COL.K);
+   if(e.pois>0){hurt(O,e,e.poisD/4*(stunned(e)?O.bash:1), $T(110),COL.T)}
+   if(e.fire+e.fire2>0)hurt(O,e,e.fire+e.fire2, $T(109),COL.F);
+   if(e.bleed)hurt(O,e,e.bleed*O.G*(O.spkM+O.spkA), $T(108),COL.K);
   }
   if(sec&&e.par){hurt(O,e,e.par,'Parasite',COL.C);heal(O,50*Math.min(20,e.par/1200/O.G))}
   if(e.pois>0)e.pois-=dt;

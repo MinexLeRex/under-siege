@@ -72,7 +72,7 @@ const WEAPONS=[
 {"n":"Liquid Fire Hurler","r":2,"p":5000,"t":"S","d":1250,"c":1.0,"g":900,"m":"single","fire":1,"vuln":["Fire",2]},
 {"n":"Necromancer's Tome","r":2,"p":5000,"t":"C","d":6000,"c":0.0,"g":600,"m":"area","k":0},
 {"n":"Bouncing Shield","r":2,"p":5000,"t":"N","d":750,"c":1.5,"g":300,"m":"bounce","k":4},
-{"n":"Poison Glaive","r":2,"p":5000,"t":"P","d":1000,"c":1.0,"g":1200,"m":"single","vuln":["Poison",2]},
+{"n":"Poison Glaive","r":2,"p":5000,"t":"P","d":1000,"c":1.0,"g":1200,"m":"single","vuln":[ $T(110),2]},
 {"n":"Phoenix Claw","r":2,"p":5000,"t":"M","d":1500,"c":1.0,"g":600,"m":"single","fire":1},
 {"n":"Tesla Gun","r":2,"p":5000,"t":"S","d":325,"c":0.25,"g":300,"m":"bounce","k":4},
 {"n":"Blight Aura","r":2,"p":5000,"t":"C","d":150,"c":1.0,"g":600,"m":"area","k":600},

@@ -1,4 +1,6 @@
-window.TS_VER='1.68'; // affichée en bas du menu ; la même que dans AndroidManifest.xml
+window.TS_LANGUES=["fr","en","es","pt","de"];
+window.TS_VER='1.69'; // affichée en bas du menu ; la même que dans AndroidManifest.xml
+window.TS_TEST=1; // phase de test : boutique gratuite et gemmes illimitées pour tous, jusqu'à l'ouverture des ventes. Jamais d'or en plus en partie
 // Langue du jeu : celle du téléphone, ou celle choisie dans Mon compte > Réglages (ts_lang).
 // Le code reste écrit en français. La fabrication (langues/fabriquer.js) remplace chaque texte par $T(numéro, [valeurs]) et écrit un fichier l/xx.js par langue.
 const LG=(()=>{
@@ -17,9 +19,11 @@ const LG=(()=>{
   bas:x=>c==='de'?x:x.toLowerCase(), // l'allemand garde ses majuscules
   pc:/^(en|es|pt|it|nl|pl|tr|id|vi|ja|ko|zh|tw|hu)$/.test(c)?'%':' %',
   mds:c==='fr'?'Md':'B',
+  gui:x=>({fr:`« ${x} »`,de:`„${x}“`,ja:`「${x}」`,tw:`「${x}」`,ru:`«${x}»`,uk:`«${x}»`,es:`«${x}»`,it:`«${x}»`,pl:`„${x}”`,ro:`„${x}”`,cs:`„${x}“`,hu:`„${x}”`,sv:`”${x}”`}[c]||`“${x}”`),
   mettre:l=>{try{l?localStorage.setItem('ts_lang',JSON.stringify(l)):localStorage.removeItem('ts_lang')}catch{}location.reload()},
   T:(i,a)=>{const s=o.t[i];return a?s.replace(/\{(\d+)(?:\|([^{}]*))?\}/g,(_,k,f)=>f===undefined?a[k]:forme(a[k],f.split('|'))):s},
   dom:()=>{for(const e of document.querySelectorAll('[data-i]'))e.textContent=o.t[e.dataset.i];for(const e of document.querySelectorAll('[data-ia]'))e.setAttribute('aria-label',o.t[e.dataset.ia])}};
+ if(c==='vi')document.write(`<style>@font-face{font-family:Cinzel;src:url(fonts/alegreya-sc-latin-700-normal.woff2);font-weight:700}@font-face{font-family:Cinzel;src:url(fonts/alegreya-sc-vietnamese-700-normal.woff2);font-weight:700;unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+306,U+308-309,U+31B,U+323,U+1EA0-1EF9,U+20AB}</style>`); // Cinzel n'a pas les lettres du vietnamien
  if(window.TS_LANGUES)document.write(`<script src="l/${c}.js"></`+'script>');
  return o})(),$T=LG.T,$M=x=>x; // $M('mot') : mot isolé à traduire
 

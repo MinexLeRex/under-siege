@@ -2,7 +2,7 @@
 // au même pas) ; seuls les ordres des joueurs circulent. C.t = [tour de gauche (hôte), tour de droite].
 const OX=150,DT30=1/30;
 function newCoop(seed,names=['','']){
- const C={seed,tick:0,R:rng(seed^0x5bd1e995),t:[],names};
+ const C={seed,tick:0,R:rng(seed^0x5bd1e995),t:[],names,log:[]}; // log : tous les ordres, [pas, tour, ordre, valeur], pour rejouer la partie
  for(const id of[0,1]){const S=newGame(1,1+(seed+id*7907)%2147483646);Object.assign(S,{kind:'coop',endless:1,id,co:C,ox:id?OX:-OX,coDR:1,mark:0,main:0,releve:0,rempart:0,down:0,downT:0,falls:0,saves:0,rw:-9});C.t.push(S)}
  const [a,b]=C.t;a.al=b;b.al=a;b.E=a.E;rollShop(a);rollShop(b);return C
 }
@@ -44,6 +44,12 @@ function coopCmd(C,id,op,x){
  }finally{R=o}
  return false
 }
+// Ordre donné tout de suite (l'ordinateur qui joue pour l'ami parti) : il compte pour le pas suivant
+const coopDir=(C,id,op,x)=>{C.log.push(x===undefined?[C.tick+1,id,op]:[C.tick+1,id,op,x]);return coopCmd(C,id,op,x)};
+// Rejoue la partie jusqu'au pas T avec les ordres notés ; p = { i } garde la place d'un appel à l'autre. Renvoie vrai quand c'est fini
+function coopRejoue(C,log,T,p,ms=25){
+ const f=Date.now()+ms;while(C.tick<T){while(p.i<log.length&&log[p.i][0]<=C.tick+1){const[,id,op,x]=log[p.i++];coopCmd(C,id,op,x)}stepCoop(C);if(C.t[0].over)return true;if(Date.now()>f)return false}
+ while(p.i<log.length){const[,id,op,x]=log[p.i++];coopCmd(C,id,op,x)}C.log=log;return true}
 function coopHash(C){let h=C.tick;const m=v=>{h=(Math.imul(h,31)+(Math.floor(v*64)|0))|0};for(const S of C.t){m(S.gold);m(S.hp);m(S.kills);m(S.P.length)}for(const e of C.t[0].E){m(e.x);m(e.y);m(e.hp)}return h}
 
 // ---- lien entre les deux appareils : chacun annonce « mes ordres sont complets jusqu'au pas k », et personne ne dépasse l'autre ----
@@ -67,7 +73,7 @@ function coopLink(C,me,send,v=1){
    const t=C.tick+1;if(t>L.pk&&!L.solo)break;if(t>L.k){L.k=t;L.dirty=1}
    const now=[];for(const q of L.run||[])if(q[1]===t)now.push([me,q]);for(const q of L.theirs)if(q[1]===t)now.push([1-me,q]);
    now.sort((a,b)=>a[0]-b[0]||a[1][0]-b[1][0]);
-   for(const [id,q] of now){const ok=coopCmd(C,id,q[2],q[3]);L.onCmd?.(id,q[2],q[3],ok)}
+   for(const [id,q] of now){C.log.push(q[3]===undefined?[t,id,q[2]]:[t,id,q[2],q[3]]);const ok=coopCmd(C,id,q[2],q[3]);L.onCmd?.(id,q[2],q[3],ok)}
    if(now.length){L.run=(L.run||[]).filter(q=>q[1]>t);L.theirs=L.theirs.filter(q=>q[1]>t)}
    stepCoop(C);if(C.tick%90===0){const h=coopHash(C);L.hs[C.tick]=h;delete L.hs[C.tick-2700];L.h=[C.tick,h]}
    if(C.t[0].over){i++;break}
@@ -79,4 +85,4 @@ function coopLink(C,me,send,v=1){
  L.pump=now=>{if(L.solo)return;if(now-L.last>(L.dirty?60:110)){L.last=now;L.dirty=0;send(L.msg())}};
  return L
 }
-if(typeof module!=='undefined')Object.assign(globalThis,{newCoop,stepCoop,coopCmd,coopLink,coopHash,shopKey});
+if(typeof module!=='undefined')Object.assign(globalThis,{newCoop,stepCoop,coopCmd,coopLink,coopHash,coopDir,coopRejoue,shopKey});

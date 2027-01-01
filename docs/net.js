@@ -1,5 +1,5 @@
 // Classement (rangs et RR), et jeu côte à côte. En ligne seulement là où un service est fourni (window.claude) ; sinon tout reste sur l'appareil.
-const TIERS=[['Bronze','#d9925a'],['Argent','#d5dbe6'],['Or','#ffd23e'],['Platine','#6fe6d2'],['Diamant','#8fbcff'],['Maître','#d79bff'],['Légende','#ff8a5a']],DIV=110;
+const TIERS=[[ $T(1649),'#d9925a'],[ $T(1235),'#d5dbe6'],[ $T(380),'#ffd23e'],[ $T(1236),'#6fe6d2'],[ $T(1650),'#8fbcff'],[ $T(1651),'#d79bff'],[ $T(1652),'#ff8a5a']],DIV=110;
 // 110 RR par division : Bronze III à 0, Or II à 770 (la carte montre « Gold II » à 838 RR)
 function rank(rr){const k=Math.floor(Math.max(0,rr)/DIV),t=Math.min(6,Math.floor(k/3)),top=t===6;return{n:TIERS[t][0]+(top?'':' '+['III','II','I'][k%3]),c:TIERS[t][1],t,p:top?1:(rr%DIV)/DIV,next:top?0:DIV-Math.floor(rr)%DIV}}
 // Partie classée : toujours 8 joueurs, et seule la place compte (1er = dernière tour debout)
@@ -10,7 +10,7 @@ const NET={db:null,room:null,uid:null,rows:null,ro:false,race:null,code:'',seen:
 {
 const num=(v,m=1e15)=>Math.min(m,Math.max(0,Number(v)||0));
 const sty=v=>({c:Math.floor(num(v.c,99)),ti:Math.floor(num(v.ti,9999)),ca:Math.floor(num(v.ca,5)),vp:v.vp?1:0}); // apparence du pseudo
-const clean=p=>{const q=p.presence||{};return{id:p.peer,me:p.sameTab,n:String(q.n||'Joueur').slice(0,16),rr:num(q.rr,1e6),sk:Math.floor(num(q.sk,99)),st:['jeu','fin','salon'].includes(q.st)?q.st:'menu',w:num(q.w,9999),t:num(q.t,1e6),h:num(q.h,1),inc:num(q.inc),dmg:num(q.dmg),host:!!q.host,go:q.go,q:num(q.q),mk:q.mk,dq:num(q.dq),dr:num(q.dr,1e6),dk:q.dk,gi:String(q.gi||'').slice(0,64),gc:/^[A-Z]{4}$/.test(q.gc)?q.gc:'',...sty(q)}};
+const clean=p=>{const q=p.presence||{};return{id:p.peer,me:p.sameTab,n:String(q.n|| $T(454)).slice(0,16),rr:num(q.rr,1e6),sk:Math.floor(num(q.sk,99)),st:['jeu','fin','salon'].includes(q.st)?q.st:'menu',w:num(q.w,9999),t:num(q.t,1e6),h:num(q.h,1),inc:num(q.inc),dmg:num(q.dmg),host:!!q.host,go:q.go,q:num(q.q),mk:q.mk,dq:num(q.dq),dr:num(q.dr,1e6),dk:q.dk,gi:String(q.gi||'').slice(0,64),gc:/^[A-Z]{4}$/.test(q.gc)?q.gc:'',...sty(q)}};
 const list=r=>r?r.peers().filter(p=>p.kind!=='agent'&&p.presence&&p.presence.n).map(clean):[];
 NET.lobby=()=>list(NET.room);
 const rows=(r,seen)=>{const l=list(r),ids=l.map(p=>p.id);for(const p of l)seen[p.id]=p;return l.concat(Object.values(seen).filter(p=>!ids.includes(p.id)&&p.st!=='salon').map(p=>({...p,gone:1})))};
@@ -89,10 +89,10 @@ NET.saveG=saver('guilds');NET.saveGm=saver('gmem');NET.delG=()=>NET.db?.doc('gui
 // ---- coop à deux : un salon de deux personnes ; les ordres de jeu passent par la présence (champ s), seule voie ouverte à tous les visiteurs ----
 NET.duo=null;
 NET.duoPeers=()=>!NET.duo?[]:NET.duo.r.peers().filter(p=>p.kind!=='agent'&&p.presence&&p.presence.n).map(p=>({...clean(p),s:p.presence.s,v:[1,2,3].includes(p.presence.v)?p.presence.v:1}));
-NET.duoJoin=async(code,host,me)=>{
- await NET.duoLeave();const r=await NET.room.join('td-'+code.toLowerCase()),d=NET.duo={r,code,host:!!host,lastGo:''};
+NET.duoJoin=async(code,host,me,ret)=>{ // ret : retour dans une partie en cours, dont le premier passage peut encore être affiché
+ await NET.duoLeave();const r=await NET.room.join('td-'+code.toLowerCase()),d=NET.duo={r,code,host:!!host,lastGo:ret||''};
  await new Promise(k=>setTimeout(k,host?0:900));if(NET.duo!==d)return;
- if(NET.duoPeers().filter(p=>!p.me).length>1){await NET.duoLeave();throw{full:1}}
+ if(!ret&&NET.duoPeers().filter(p=>!p.me).length>1){await NET.duoLeave();throw{full:1}}
  await r.presence({...me,st:'salon',host:host?1:null,go:null,s:null});
  d.off=r.onPeers(()=>{const g=NET.duoPeers().find(p=>!p.me&&p.host)?.go,me=r.peers().find(p=>p.sameTab)?.peer;
   if(!d.host&&g&&typeof g==='object'&&typeof g.id==='string'&&g.id!==d.lastGo&&Array.isArray(g.p)&&g.p[1]===me){d.lastGo=g.id;NET.onDuo({id:g.id,v:[1,2,3].includes(g.v)?g.v:1,seed:Math.floor(num(g.seed,2**31))||1,pair:g.p,me:1})}
@@ -133,15 +133,15 @@ NET.init=async()=>{
  const [u,db]=await Promise.all([use('user'),use('db')]);u?.isOwner?.().then(o=>{NET.dev=o===true;NET.on();if(NET.dev)signal()}).catch(()=>{});NET.uid=u?await u.id().catch(()=>null):null;NET.db=db;if(!db){NET.off=1;NET.on();return}
  signal();
  const late=setTimeout(()=>{NET.late=1;NET.on()},10000);
- db.collection('ladder').orderBy('rr','desc').limit(300).onSnapshot(s=>{clearTimeout(late);NET.late=0;NET.fiches=s.docs.map(d=>({...d.data(),id:d.id}));const N=clSais(),[c1,cR]=N>1?clDepart(NET.fiches,N-1):['',0];NET.rows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),id:d.id,me:d.id===NET.uid,n:String(v.n||'Joueur').slice(0,16),rr:d.id===c1&&(num(v.s)||1)===N-1?cR:clRep(num(v.rr,1e6),N-(num(v.s,N)||1)),bw:num(v.bw,9999),g:num(v.g,1e7)}}).sort((a,b)=>b.rr-a.rr);NET.on()},()=>{clearTimeout(late);NET.late=1;NET.on()});
- db.collection('meta').orderBy('bw','desc').limit(100).onSnapshot(s=>{NET.mrows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),me:d.id===NET.uid,n:String(v.n||'Joueur').slice(0,16),bw:num(v.bw,9999),t:num(v.t,1e6),g:num(v.g,1e7),a:String(v.k||'').split(',').filter(Boolean).length}});NET.on()},()=>{});
- db.collection('solo').orderBy('bw','desc').limit(100).onSnapshot(s=>{NET.srows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),me:d.id===NET.uid,n:String(v.n||'Joueur').slice(0,16),bw:num(v.bw,9999),t:num(v.t,1e6),g:num(v.g,1e7)}});NET.on()},()=>{});
- db.collection('duo').orderBy('rr','desc').limit(100).onSnapshot(s=>{NET.drows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),me:d.id===NET.uid,n:String(v.n||'Joueur').slice(0,16),p:String(v.p||'').slice(0,16),rr:num(v.rr,1e6),bw:num(v.bw,9999),t:num(v.t,1e6),g:num(v.g,1e7)}});NET.on()},()=>{});
+ db.collection('ladder').orderBy('rr','desc').limit(300).onSnapshot(s=>{clearTimeout(late);NET.late=0;NET.fiches=s.docs.map(d=>({...d.data(),id:d.id}));const N=clSais(),[c1,cR]=N>1?clDepart(NET.fiches,N-1):['',0];NET.rows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),id:d.id,me:d.id===NET.uid,n:String(v.n|| $T(454)).slice(0,16),rr:d.id===c1&&(num(v.s)||1)===N-1?cR:clRep(num(v.rr,1e6),N-(num(v.s,N)||1)),bw:num(v.bw,9999),g:num(v.g,1e7)}}).sort((a,b)=>b.rr-a.rr);NET.on()},()=>{clearTimeout(late);NET.late=1;NET.on()});
+ db.collection('meta').orderBy('bw','desc').limit(100).onSnapshot(s=>{NET.mrows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),me:d.id===NET.uid,n:String(v.n|| $T(454)).slice(0,16),bw:num(v.bw,9999),t:num(v.t,1e6),g:num(v.g,1e7),a:String(v.k||'').split(',').filter(Boolean).length}});NET.on()},()=>{});
+ db.collection('solo').orderBy('bw','desc').limit(100).onSnapshot(s=>{NET.srows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),me:d.id===NET.uid,n:String(v.n|| $T(454)).slice(0,16),bw:num(v.bw,9999),t:num(v.t,1e6),g:num(v.g,1e7)}});NET.on()},()=>{});
+ db.collection('duo').orderBy('rr','desc').limit(100).onSnapshot(s=>{NET.drows=s.docs.map(d=>{const v=d.data()||{};return{...sty(v),me:d.id===NET.uid,n:String(v.n|| $T(454)).slice(0,16),p:String(v.p||'').slice(0,16),rr:num(v.rr,1e6),bw:num(v.bw,9999),t:num(v.t,1e6),g:num(v.g,1e7)}});NET.on()},()=>{});
  const snap=(c,n,f)=>db.collection(c).limit(n).onSnapshot(s=>{NET[c]=s.docs.map(d=>f(d.data()||{},d.id));NET.onGuilde()},()=>{});
  const ids=(a,n)=>Array.isArray(a)?a.filter(x=>typeof x==='string').slice(-n):[],paires=(a,n,f)=>Array.isArray(a)?a.slice(0,n).filter(e=>Array.isArray(e)||e&&typeof e==='object').map(e=>f(e)):[];
- snap('guilds',200,(v,id)=>({id,n:gFiltre(String(v.n||'Guilde').slice(0,18))||'Guilde',e:Math.floor(num(v.e,7)),bl:blOk(v.bl),x:gFiltre(String(v.x||'').slice(0,80)),mo:Math.floor(num(v.mo,2)),rr:num(v.rr,1e4),of:ids(v.of,4),ex:ids(v.ex,60),ok:ids(v.ok,40),mu:ids(v.mu,40)}));
+ snap('guilds',200,(v,id)=>({id,n:gFiltre(String(v.n|| $T(7)).slice(0,18))|| $T(7),e:Math.floor(num(v.e,7)),bl:blOk(v.bl),x:gFiltre(String(v.x||'').slice(0,80)),mo:Math.floor(num(v.mo,2)),rr:num(v.rr,1e4),of:ids(v.of,4),ex:ids(v.ex,60),ok:ids(v.ok,40),mu:ids(v.mu,40)}));
  db.doc('modo/liste').onSnapshot?.(s=>{NET.bloq=s.exists?ids(s.data()?.b,500):[];NET.onGuilde()},()=>{});
- snap('gmem',1000,(v,id)=>({...sty(v),id,me:id===NET.uid,g:String(v.g||''),n:String(v.n||'Joueur').slice(0,16),rr:num(v.rr,1e6),pt:num(v.pt,1e7),d:Object.fromEntries(G_UP.map(u=>[u[0],num(v.d?.[u[0]],1e7)])),w:num(v.w,1e6),bd:num(v.bd,1e12),h:Object.fromEntries('v k g a d p pt'.split(' ').map(k=>[k,num(v.h?.[k],1e7)])),w2:num(v.w2,1e6),h2:num(v.h2,1e6),dm:String(v.dm||''),ac:ids(v.ac,20),jr:num(v.jr,1e14),ev:paires(v.ev,8,e=>[num(e[0]??e.t,1e14),String(e[1]??e.k).slice(0,1),num(e[2]??e.v,1e12)]),ms:paires(v.ms,8,e=>[num(e.t,1e14),gFiltre(typeof e.x==='string'?e.x:G_PHR[Math.floor(num(e.i,G_PHR.length-1))])])}));
+ snap('gmem',1000,(v,id)=>({...sty(v),id,me:id===NET.uid,g:String(v.g||''),n:String(v.n|| $T(454)).slice(0,16),rr:num(v.rr,1e6),pt:num(v.pt,1e7),d:Object.fromEntries(G_UP.map(u=>[u[0],num(v.d?.[u[0]],1e7)])),w:num(v.w,1e6),bd:num(v.bd,1e12),h:Object.fromEntries('v k g a d p pt'.split(' ').map(k=>[k,num(v.h?.[k],1e7)])),w2:num(v.w2,1e6),h2:num(v.h2,1e6),dm:String(v.dm||''),ac:ids(v.ac,20),jr:num(v.jr,1e14),ev:paires(v.ev,8,e=>[num(e[0]??e.t,1e14),String(e[1]??e.k).slice(0,1),num(e[2]??e.v,1e12)]),ms:paires(v.ms,8,e=>[num(e.t,1e14),gFiltre(typeof e.x==='string'?e.x:G_PHR[Math.floor(num(e.i,G_PHR.length-1))])])}));
  if(NET.uid)db.doc('gmem/'+NET.uid).get().then(s=>{if(!s.metadata.fromCache)NET.onGm(s.exists?s.data():null)}).catch(()=>{});
  if(NET.uid)db.doc('solo/'+NET.uid).get().then(s=>{if(!s.metadata.fromCache)NET.onSoloRow(s.exists?s.data():null)}).catch(()=>{});
  if(NET.uid)db.doc('duo/'+NET.uid).get().then(s=>{if(!s.metadata.fromCache)NET.onDuoRow(s.exists?s.data():null)}).catch(()=>{});
