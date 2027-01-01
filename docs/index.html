@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Under Siege : Tower Survivor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#17112b">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Under Siege"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-180.png"><link rel="manifest" href="jeu.webmanifest">
+<style>html,body{overscroll-behavior:none;-webkit-touch-callout:none}#inst{z-index:99}#inst ol{text-align:left;padding-left:24px}#inst li{margin:10px 0}</style>
+</head>
+<body>
+<main id="game">
+ <section id="field">
+  <canvas id="cv" aria-label="Champ de bataille"></canvas>
+  <div id="hud">
+   <div class="row"><b id="gold" class="gold"></b><span id="inc"></span><b id="round"></b><button id="bSpeed" class="sq" aria-label="Vitesse du jeu">×1</button><button id="bPause" class="sq" aria-label="Pause"></button></div>
+   <div class="bar" id="hpb"><i></i><span></span></div>
+   <div class="bar mana" id="mpb" hidden><i></i><span></span></div>
+   <div id="tuto" role="status" hidden></div>
+  </div>
+  <div id="race" hidden></div>
+  <div id="wait" role="status" hidden></div>
+  <div id="bonus" aria-label="Bonus en attente"></div>
+  <div id="banner" role="status"></div>
+  <div id="dps" hidden></div>
+  <div id="acts"><button id="bDps" hidden aria-label="Dégâts par seconde, par type"></button><button id="bChest" hidden></button><button id="bPub" hidden aria-label="Cadeau de la vague"></button><span></span><button id="bGift" hidden></button></div>
+ </section>
+ <section id="panel">
+  <div id="timer"><i></i></div>
+  <nav><button data-t="shop" class="on">Boutique</button><button data-t="arms">Arsenal</button><button data-t="stats">Tour</button><button id="bRoll"></button></nav>
+  <div id="shop"><div id="grid"></div><div id="det"></div></div>
+  <div id="arms" class="list" hidden></div>
+  <div id="stats" class="list" hidden></div>
+ </section>
+</main>
+<div id="vs" hidden></div>
+<div id="menu" class="over">
+ <div class="sheet home">
+  <h1><img src="img/logo.webp" alt="Under Siege : Tower Survivor" width="960" height="606"></h1>
+  <button id="bCompte" hidden></button>
+  <button id="bRank"></button>
+  <button id="hEn" class="enb" aria-label="Énergie"></button>
+  <button id="bTout" class="enb" hidden></button>
+  <div id="resum"><button id="bResumeC" class="big" hidden></button><button id="bAband" hidden>Abandonner</button></div>
+  <div class="two"><button id="bCasual" class="big alt">Partie solo<small>sans classement</small></button><button id="bPlay" class="big">Partie classée<small>pour ton rang</small></button></div>
+  <div class="two"><button id="bRap" class="big alt">Partie rapide<small>5 minutes</small></button><button id="bMeta" class="big alt">Mode META<small>seul et sans fin</small></button></div>
+  <div class="two three"><button id="bMulti" class="big alt">Entre amis</button><button id="bCoop" class="big alt">Coop</button><button id="bGuild" class="big alt">Guilde</button></div>
+  <p id="suite" hidden></p>
+  <div class="nav5"><button id="bShop">Boutique</button><button id="bPass">Pass</button><button id="bSkins">Personnalisation</button><button id="bBuild">Builds</button><button id="bWiki">Wiki</button><button id="bHelp">Tutoriel</button></div>
+ </div>
+</div>
+<div id="meta" hidden>
+ <header><button id="mBack">Retour</button><span><b>Mode META</b><small id="mN"></small></span><b id="mE"></b></header>
+ <div class="mt"><button id="mLad">Classement</button><button id="mList">Mes atouts</button><button id="mReset">Réinitialiser</button></div>
+ <div id="mfield"><canvas id="mcv" aria-label="Arbre d’atouts"></canvas></div>
+ <footer><div id="mInfo"></div><button id="mEn" class="enb" aria-label="Énergie"></button><div class="mgo"><button id="mGo" class="big">Commencer</button><button id="mAb" hidden>Abandonner</button></div></footer>
+</div>
+<div id="modal" class="over" hidden><div class="sheet" id="mbox"></div></div>
+<script src="config.js"></script><script src="serveur.js"></script><script src="weapons.js"></script><script src="upgrades.js"></script><script src="duo.js"></script><script src="sim.js"></script><script src="reliques.js"></script><script src="guilde.js"></script><script src="coop.js"></script><script src="net.js"></script><script src="art.js"></script><script src="tirs.js"></script><script src="boutique.js"></script><script src="meta.js"></script><script src="metaui.js"></script><script src="ui.js"></script>
+<script src="web.js"></script>
+</body>
+</html>

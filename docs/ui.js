@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d');
-const store={get(k,d){try{const v=localStorage.getItem('ts_'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{v===null?localStorage.removeItem('ts_'+k):localStorage.setItem('ts_'+k,JSON.stringify(v))}catch{}}};
+const store={get(k,d){try{const v=localStorage.getItem('ts_'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){if(store.gel)return;try{v===null?localStorage.removeItem('ts_'+k):localStorage.setItem('ts_'+k,JSON.stringify(v))}catch{}store.vu?.(k)}};
 const fmt=n=>{n=Math.floor(n);return n<1e4?String(n):n<1e6?(n/1e3).toFixed(n<1e5?1:0).replace('.',',')+' k':n<1e9?(n/1e6).toFixed(1).replace('.',',')+' M':(n/1e9).toFixed(1).replace('.',',')+' Md'};
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const RC=['','r1t','r2t','r3t'];
@@ -201,8 +201,71 @@ function market(){
  dr();$('mbox').onclick=e=>{const t=e.target.closest('[data-k]'),p=e.target.closest('[data-p]');if(t){k=t.dataset.k;dr()}else if(p){const c=L()[+p.dataset.p];snd('buy');$('mbox').onclick=acts;if(S.co){co.L.cmd('m',c.u||c.w);closeM();return}marketBuy(S,c);if(S.market)market();else closeM();tick()}}
 }
 // Application reliée au serveur : code du joueur, règles de confidentialité, et effacement de tout ce qui a été envoyé (deux touches)
-const compte0=()=>window.TSCompte?`<h3>Mon compte</h3><p><small>Ton code joueur, à donner si tu nous écris :<br><b style="user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(TSCompte.id()||'connexion…')}</b></small></p>${window.TS_LIENS?.conf?`<p><a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></p>`:''}<button data-a="suppr" style="width:100%">Effacer mon compte et ma progression</button>${window.TS_VER?`<p class="ct"><small>Version ${TS_VER}</small></p>`:''}`:'';
-function supprCompte(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tout sera perdu. Touche encore pour effacer';return}b.disabled=true;b.textContent='Effacement…';NET.ro=true;TSCompte.effacer().then(()=>{try{localStorage.clear()}catch{}location.reload()}).catch(()=>{NET.ro=false;b.disabled=false;delete b.dataset.ok;b.textContent='Pas de connexion. Réessaie plus tard'})}
+const compte0=()=>window.TSCompte?`<h3>Mon compte</h3><p><small>Ton code joueur, à donner si tu nous écris :<br><b style="user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(TSCompte.id()||'connexion…')}</b></small></p>${window.TS_LIENS?.conf?`<p><a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></p>`:''}${cpt.mail?'<button data-b="Ccompte" style="width:100%">Ouvrir mon compte</button>':'<button data-a="suppr" style="width:100%">Effacer mon compte et ma progression</button>'}${window.TS_VER?`<p class="ct"><small>Version ${TS_VER}</small></p>`:''}`:'';
+function supprCompte(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tout sera perdu. Touche encore pour effacer';return}b.disabled=true;b.textContent='Effacement…';NET.ro=true;TSCompte.effacer().then(()=>{store.gel=1;try{localStorage.clear()}catch{}location.reload()}).catch(()=>{NET.ro=false;b.disabled=false;delete b.dataset.ok;b.textContent='Pas de connexion. Réessaie plus tard'})}
+// ---- compte avec e-mail : la progression est gardée en ligne. Dans l'application seulement (window.TSCompte) ----
+const cpt={mail:'',ok:0,msg:'',etat:''},SVK=['prog','meta','gtok','en','opts','crun','mrun'];
+const lsG=k=>{try{return localStorage.getItem('ts_'+k)}catch{return null}},lsS=(k,v)=>{try{v===null?localStorage.removeItem('ts_'+k):localStorage.setItem('ts_'+k,v)}catch{}};
+const svData=()=>{const o={};for(const k of SVK){const v=lsG(k);if(v!==null)o[k]=v}return JSON.stringify(o)};
+const svH=()=>{let h=5381;for(const c of SVK.slice(0,3).map(k=>lsG(k)||'').join('|'))h=Math.imul(h,33)^c.charCodeAt(0);return h>>>0}; // ce qui compte vraiment : progression, META, achats
+const svE=()=>store.get('sv',{}),svA=()=>{let a=store.get('app','');if(!a){a=Math.random().toString(36).slice(2,12);store.set('app',a)}return a};
+// Remplace la progression de ce téléphone par une sauvegarde en ligne, puis relance le jeu
+function svMettre(d){let o;try{o=JSON.parse(d.j);JSON.parse(o.prog)}catch{return false}store.gel=1;for(const k of SVK)lsS(k,typeof o[k]==='string'?o[k]:null);for(const k of['run','race','rankrun','duorun'])lsS(k,null);lsS('tout',"1");lsS('sv',JSON.stringify({n:d.n,h:svH(),t:d.t}));location.reload();return true}
+let svT=0,svB=0;
+store.vu=k=>{if(cpt.mail&&!svT&&SVK.includes(k))svT=setTimeout(()=>{svT=0;svEnvoi()},20000)};
+async function svEnvoi(force){
+ if(!cpt.mail||svB||store.gel||cpt.choix&&!force)return 0;const h=svH(),e=svE();if(!force&&e.h===h)return 1;svB=1;
+ try{const q=await TSCompte.sauver(svData(),e.n||0,svA(),!!force);if(q.autre){cpt.choix=q.autre;svChoix();return 0}store.set('sv',{n:q.n,h,t:Date.now()});cpt.etat='';return 1}catch{cpt.etat='attente';if(!svT)svT=setTimeout(()=>{svT=0;svEnvoi()},60000);return 0}finally{svB=0;if(mode==='compte'&&cpt.mail)cptEc()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&cpt.mail){clearTimeout(svT);svT=0;svEnvoi()}});
+async function cptInit(){
+ if(!window.TSCompte)return;$('bCompte').hidden=false;cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cptB();if(!q.mail)return;
+ let d;try{d=await TSCompte.lire()}catch{cpt.etat='attente';store.vu('prog');return}
+ const e=svE();if(!d||d.a===svA()||d.n<=(e.n||0)){if(d)store.set('sv',{...e,n:Math.max(d.n,e.n||0)});svEnvoi();return}
+ if(e.h===svH()&&demo){svMettre(d);return}cpt.choix=d;svChoix()
+}
+const cptB=()=>{const h=cpt.mail?'Mon compte':'Se connecter';if($('bCompte')._h!==h)$('bCompte').textContent=$('bCompte')._h=h};
+// Deux progressions différentes : le joueur choisit, en deux touches
+const svRes=j=>{try{const o=JSON.parse(j),p=JSON.parse(o.prog);return`${rname(Number(p.rr)||0)}, ${Number(p.rr)||0} RR<br>Record solo : vague ${Number(p.solo?.bw)||0}<br>${nb(Math.floor(Number(p.gem)||0))} gemmes`}catch{return'illisible'}};
+let svF=null;
+function svChoix(f){
+ if(f)svF=f;if(!cpt.choix||!demo||META.on||!f&&mode&&mode!=='compte')return;mode='compte';const d=cpt.choix;
+ modal(`<h2>Quelle progression garder ?</h2><p class="ct">Il y en a une sur ce téléphone et une autre sur ton compte. Celle que tu ne gardes pas sera effacée.</p><div class="g2"><div class="car ce"><h3>Ce téléphone</h3><small>${svRes(svData())}</small><button class="bt" data-b="Cici"><b>Garder</b></button></div><div class="car ce"><h3>Ton compte</h3><small>${svRes(d.j)}<br>${d.t?'le '+new Date(d.t).toLocaleDateString('fr-FR'):''}</small><button class="bt" data-b="Cligne"><b>Garder</b></button></div></div><p id="gmsg" class="ct err" role="status"></p>`)
+}
+const CERR={'auth/email-already-in-use':'Cet e-mail a déjà un compte. Touche « J’ai déjà un compte ».','auth/credential-already-in-use':'Cet e-mail a déjà un compte. Touche « J’ai déjà un compte ».','auth/invalid-email':'Cette adresse e-mail n’est pas correcte.','auth/weak-password':'Mot de passe trop simple. Prends-en un plus long.','auth/password-does-not-meet-requirements':'Mot de passe trop simple. Prends-en un plus long.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/too-many-requests':'Trop d’essais. Attends quelques minutes.','auth/operation-not-allowed':'Les comptes ne sont pas encore ouverts.','auth/user-disabled':'Ce compte est bloqué.'};
+const cErr=e=>CERR[e?.code]||'Pas de connexion. Réessaie dans un instant.';
+let cV='creer',cMail='';
+function cptEc(v,msg,bon){
+ if(v)cV=v;mode='compte';const e=svE(),champ=(n)=>`<label>Mot de passe<span class="mdp"><input id="cMdp" type="password" autocomplete="${n?'new-password':'current-password'}" maxlength="64"><button type="button" data-b="Cvoir" aria-label="Voir le mot de passe">Voir</button></span></label>`,mail=`<label>E-mail<input id="cMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" value="${esc(cMail)}"></label>`,m=`<p id="gmsg" class="ct ${bon?'pos':'err'}" role="status">${msg||''}</p>`,conf=window.TS_LIENS?.conf?`<p class="ct"><small>Moins de 15 ans ? Demande l’accord d’un parent. <a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></small></p>`:'';
+ if(cpt.mail&&cV!=='suppr'){modal(`<h2>Mon compte</h2><p class="ct"><b class="gold2" style="overflow-wrap:anywhere">${esc(cpt.mail)}</b></p><p class="ct">${cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Progression sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'Sauvegarde en cours…'}</p>${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables).</small></p><button class="lien" data-b="Cverif">Renvoyer le message</button>'}${m}<button class="big" data-b="Csauve">Sauvegarder maintenant</button><button class="big alt" data-b="Cmdp">Changer de mot de passe</button><div class="two"><button data-b="Csortir">Se déconnecter</button><button data-b="Vsuppr">Effacer le compte</button></div><button class="big alt" data-a="close">Fermer</button>`);return}
+ const H={creer:()=>`<h2>Créer un compte</h2><p class="ct">Ta progression est gardée en ligne. Tu la retrouves sur un autre téléphone.</p><div class="cpt">${mail}${champ(1)}<small>8 caractères au moins. Prends un mot de passe que tu n’utilises nulle part ailleurs.</small></div>${m}<button class="big" data-b="Ccreer">Créer mon compte</button><button class="big alt" data-b="Ventrer">J’ai déjà un compte</button>${conf}`,
+  entrer:()=>`<h2>Se connecter</h2><div class="cpt">${mail}${champ(0)}</div>${m}<button class="big" data-b="Centrer">Se connecter</button><button class="lien" data-b="Coubli">Mot de passe oublié ?</button><button class="big alt" data-b="Vcreer">Créer un compte</button>`,
+  suppr:()=>`<h2>Effacer le compte</h2><p class="ct">Ton compte, tes scores et toute ta progression seront perdus pour toujours.</p><div class="cpt">${champ(0)}</div>${m}<button class="big" data-b="Csuppr">Effacer pour toujours</button>`};
+ modal(H[cV]()+`<button class="big alt" data-a="close">${cpt.mail?'Annuler':'Jouer sans compte'}</button>`)
+}
+async function cptActs(a,b){
+ const dit=(t,bon)=>{const m=$('gmsg');if(m&&mode==='compte'){m.textContent=t;m.className='ct '+(bon?'pos':'err')}},mdp=()=>$('cMdp')?.value||'';
+ if(a==='Ccompte'){cptEc(cpt.mail?'moi':'creer');return}if(a==='Cvoir'){const i=$('cMdp'),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Cacher':'Voir';return}
+ if($('cMail'))cMail=$('cMail').value.trim();
+ if(a==='Vcreer'||a==='Ventrer'||a==='Vsuppr'){cptEc(a.slice(1));return}
+ if((a==='Cici'||a==='Cligne'||a==='Csortir')&&!b.dataset.ok){document.querySelectorAll('#mbox [data-ok]').forEach(x=>{delete x.dataset.ok;x.textContent='Garder'});b.dataset.ok=1;b.textContent='Confirmer ?';if(a==='Csortir')dit('Ta progression reste en ligne, mais ce téléphone repart de zéro.',1);return}
+ if(cpt.occ)return;const l=[...document.querySelectorAll('#mbox button')];
+ if((a==='Ccreer'||a==='Centrer'||a==='Coubli')&&!/^\S+@\S+\.\S+$/.test(cMail)){dit('Écris ton adresse e-mail.');return}
+ if(a==='Ccreer'&&mdp().length<8){dit('Le mot de passe doit faire 8 caractères au moins.');return}if((a==='Centrer'||a==='Csuppr')&&!mdp()){dit('Écris ton mot de passe.');return}
+ cpt.occ=1;l.forEach(x=>x.disabled=true);dit('Un instant…',1);const fin=()=>{cpt.occ=0;l.forEach(x=>x.disabled=false)};
+ try{
+  if(a==='Ccreer'){await TSCompte.creer(cMail,mdp());cpt.mail=cMail;cpt.ok=0;cptB();fin();const k=await svEnvoi(1);snd('win');cptEc('moi',k?'Compte créé ! Un message t’a été envoyé pour confirmer ton e-mail.':'Compte créé. La sauvegarde se fera dès que possible.',1);return}
+  if(a==='Centrer'){const p=mdp(),d=await TSCompte.regarder(cMail,p),go=async ligne=>{NET.ro=true;await TSCompte.entrer(cMail,p);if(ligne){if(!svMettre(d))throw{};return}cpt.mail=cMail;store.set('sv',{});cpt.choix=null;if(!await svEnvoi(1))store.set('sv',{n:d?.n||0});store.gel=1;location.reload()};
+   if(!d||!nJ()&&!prog.g){await go(!!d);return}fin();cpt.choix=d;svChoix(go);return}
+  if(a==='Cici'||a==='Cligne'){const d=cpt.choix;if(svF)await svF(a==='Cligne');else if(a==='Cligne'){if(!svMettre(d))throw{}}else{if(!await svEnvoi(1))throw{};cpt.choix=null;fin();cptEc('moi','Progression de ce téléphone gardée.',1)}return}
+  if(a==='Coubli'){await TSCompte.oubli(cMail);dit('Si un compte existe avec cet e-mail, un message vient de partir. Regarde aussi dans les indésirables.',1)}
+  if(a==='Cmdp'){await TSCompte.oubli(cpt.mail);dit('Un message vient de partir vers ton e-mail. Touche le lien pour choisir un nouveau mot de passe.',1)}
+  if(a==='Cverif'){if(await TSCompte.relire()){cpt.ok=1;fin();cptEc('moi','Ton e-mail est confirmé.',1);return}await TSCompte.verifier();dit('Message envoyé.',1)}
+  if(a==='Csauve'){fin();const k=await svEnvoi(1);cptEc('moi',k?'Progression sauvegardée.':'Pas de connexion. Réessaie plus tard.',k);return}
+  if(a==='Csortir'){fin();if(!await svEnvoi()){dit('Sauvegarde impossible sans connexion. Réessaie plus tard.');b.textContent='Se déconnecter';delete b.dataset.ok;return}store.gel=1;NET.ro=true;await TSCompte.sortir();localStorage.clear();location.reload();return}
+  if(a==='Csuppr'){NET.ro=true;await TSCompte.effacer(mdp());store.gel=1;localStorage.clear();location.reload();return}
+ }catch(e){if(!store.gel)NET.ro=false;dit(cErr(e))}fin()
+}
 function help(){
  const from=mode;mode='help';
  modal(`<h2>Comment jouer</h2><p>Ta tour tire toute seule. Ton rôle : acheter. Une nouvelle boutique arrive toutes les 30 secondes, et les ennemis deviennent plus forts à chaque vague. Tiens 15 minutes, puis bats Bidibula.</p>
@@ -271,7 +334,7 @@ function skins(t){pers=1;sTab=t||sTab;bAsk='';boutq('sty','')} // écran Personn
 window.tsPurchased=()=>{const n=gemTake();enLine();if(mode==='boutique')boutq(bTab,n?`<b class="pos">+${nb(n)} gemmes</b>`:'');}; // appelé par l'application après un achat
 function acts(e){
  const da=e.target.closest('[data-d]')?.dataset.d;if(da){duoActs(da);return}if(S.co&&e.target.closest('[data-a=quit]')){coQuit();return}
- const bt=e.target.closest('[data-b]');if(bt){const b=bt.dataset.b;/^[RABGU]/.test(b)?({R:relActs,A:adActs,B:buildActs,G:guildeActs,U:auActs})[b[0]](b):/^of/.test(b)?offreActs(b):/^ch/.test(b)?chanceActs(b):boutActs(b);return}
+ const bt=e.target.closest('[data-b]');if(bt){const b=bt.dataset.b;/^[CV]/.test(b)?cptActs(b,bt):/^[RABGU]/.test(b)?({R:relActs,A:adActs,B:buildActs,G:guildeActs,U:auActs})[b[0]](b):/^of/.test(b)?offreActs(b):/^ch/.test(b)?chanceActs(b):boutActs(b);return}
  const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s,o=mayUse(i);if(!o&&i<15){snd('no');return}if(i<15||pers&&o&&opts.skin!==i){opts.skin=i;store.set('opts',opts);pub();boutq('sty')}else preview(i);return}
  const gm=e.target.closest('[data-g]');if(gm){gemActs(gm.dataset.g);return}
  const lt=e.target.closest('[data-l]');if(lt){ladder(lt.dataset.l);return}
@@ -532,7 +595,7 @@ function achTour(i){const s=PREMIUM[i];if(!s.g){pTab='rec';passe();return}if(pro
 function ouvrir(k){if(!mo[k])return;mo[k]--;let g=tirage(COFFRES[k].l).slice(1);if(k==='co'&&++mo.pit>=PITIE)g=['to'];if(g[0]==='to'&&k==='co')mo.pit=0;const q=donner(g);mode='coffre';snd('win');
  modal(`<h2>${COFFRES[k].n}</h2><div class="ouv">${bk(k,150)}<div>${gIc(q,110)}</div></div><p class="ct gain"><b>${gTx(q)}</b></p>${g[0]!==q[0]&&g[0]!=='cos'?'<p class="ct">Tu avais déjà tout : l’objet est changé en gemmes.</p>':''}${mo[k]?`<button class="big" data-b="o${k}">En ouvrir un autre<small>il t’en reste ${mo[k]}</small></button>`:''}<button class="big alt" data-b="tcof">Retour</button>`);skinAnim()}
 function boutActs(a){
- if(a==='majok'){location.href='/relancer';return}if(a==='cgv'){cgv();return}if(a==='rgpd'){TSAds.privacy();return}if(a==='tsty')pers=0;
+ if(a==='majok'){window.TSRelance?TSRelance():location.href='/relancer';return}if(a==='cgv'){cgv();return}if(a==='rgpd'){TSAds.privacy();return}if(a==='tsty')pers=0;
  if(a[0]==='t'&&BT.some(q=>q[0]===a.slice(1))){bAsk='';boutq(a.slice(1),'');return}
  if(a==='trec'||a==='tmis'){bAsk='';pTab=a.slice(1);passe('');return}
  if(a==='spseudo'||PT.some(q=>'s'+q[0]===a)){bAsk='';sTab=a.slice(1);boutq('sty','');return}
@@ -652,7 +715,7 @@ function packD(){if(!pkOk())return;if(boutique())TSStore.buy(PACK_D.id);else if(
 // Application : une nouvelle version est prête. Proposée au menu seulement ; sinon elle se lance à la prochaine ouverture.
 let majN='';window.tsMaj=n=>{majN=String(n);majVue()};
 function majVue(){if(!majN||!demo||mode||$('menu').hidden||META.on)return;const n=majN;majN='';mode='help';modal(`<h2>Nouvelle version</h2><p class="ct">La version <b class="gold2">${esc(n)}</b> est prête. Ta progression est gardée.</p><button class="big" data-b="majok">Relancer maintenant</button><button class="big alt" data-a="close">Plus tard</button><p class="ct"><small>Plus tard : elle se lancera à la prochaine ouverture du jeu.</small></p>`)}
-function invite(){if(majN){setTimeout(majVue,300);return}const n=nJ(),e=n>=3&&essOk()&&!mo.esv,p=!e&&n>=5&&pkOk()&&!mo.pdv&&(boutique()||NET.dev);if(!e&&!p||toutVu()&&!n)return;
+function invite(){if(majN){setTimeout(majVue,300);return}if(cpt.choix){setTimeout(svChoix,300);return}if(window.TSCompte&&!cpt.mail&&NET.room&&nJ()>=3&&!mo.cpv){setTimeout(()=>{if(!demo||mode||$('menu').hidden||META.on)return;mo.cpv=1;sauve();cptEc('creer','Ne perds pas ta progression si tu changes de téléphone.',1)},700);return}const n=nJ(),e=n>=3&&essOk()&&!mo.esv,p=!e&&n>=5&&pkOk()&&!mo.pdv&&(boutique()||NET.dev);if(!e&&!p||toutVu()&&!n)return;
  setTimeout(()=>{if(!demo||mode||$('menu').hidden||META.on)return;mo[e?'esv':'pdv']=1;sauve();mode='offreV';modal(`<h2>${e?essTx:'Pack de départ'}</h2><div class="ouv sm">${bk(e?'vip':'tresor',120)}</div><p class="ct">${e?`Vitesses ×3 et ×4, énergie 2 fois plus rapide, arbre META entier, aucune pub.`:`${packTx()}.`}</p><p class="ct"><small>${e?'Aucun paiement, rien ne se renouvelle.':'Une seule fois. Tu le retrouves quand tu veux dans la Boutique.'}</small></p><button class="big" data-b="${e?'ess':'pdp'}">${e?'Essayer gratuitement':esc(prixR(PACK_D.id)||PACK_D.p)}</button><button class="big alt" data-a="close">Plus tard</button>`)},700)}
 // ======== objets du mois ========
 const mois=()=>new Date().getMonth();
@@ -1117,9 +1180,9 @@ function menu(){
 const qLine=()=>{const n=NET.queued().length,h=`Partie classée<small>${n?`${Math.min(n,PLACES)}/${PLACES} en attente`:'pour ton rang'}</small>`;if($('bPlay')._h!==h){$('bPlay').innerHTML=$('bPlay')._h=h;cout()}const c=NET.cqueued().filter(p=>!p.me).length,k=`Coop${c?`<small>${c} en attente</small>`:''}`;if($('bCoop')._h!==k)$('bCoop').innerHTML=$('bCoop')._h=k};
 // En solo, toujours en normal ; la difficulté ne se choisit que dans un salon (opts.d)
 for(const [i,k,n] of[['bShop','tresor','Boutique'],['bPass','ticket','Pass'],['bSkins','vip','Personnalisation'],['bBuild','c','Builds'],['bWiki','c','Wiki'],['bHelp','coeur','Tutoriel']])$(i).innerHTML=(i==='bSkins'?pic('Tower Armor'):i==='bBuild'?mn(1,1):i==='bWiki'?mn(2,1):i==='bHelp'?mn(3,1):bk(k,30))+n;
-$('bAband').onclick=()=>abInfo();$('mAb').onclick=()=>abInfo(1);$('bPlay').onclick=ranked;$('bCasual').onclick=()=>play(1);$('bResumeC').onclick=()=>{const r=store.get('crun',null);if(r)start(r)};$('bSkins').onclick=()=>skins('tours');$('bRank').onclick=()=>ladder('rank');$('bMulti').onclick=multi;$('bHelp').onclick=tutoIntro;$('bWiki').onclick=wiki;$('bCoop').onclick=duo;$('bGuild').onclick=()=>guilde('acc','');$('bRap').onclick=rapide;$('bTout').onclick=toutPrendre;$('bBuild').onclick=()=>builds('');$('bPub').onclick=cadeau;$('bShop').onclick=()=>{bRet=0;boutq(libre()?mo.cb||mo.co?'cof':'gratuit':'vip','')};$('bPass').onclick=()=>{bRet=0;pTab=misDu()&&!passDu().length?'mis':'rec';passe('')};
+$('bAband').onclick=()=>abInfo();$('mAb').onclick=()=>abInfo(1);$('bPlay').onclick=ranked;$('bCasual').onclick=()=>play(1);$('bResumeC').onclick=()=>{const r=store.get('crun',null);if(r)start(r)};$('bSkins').onclick=()=>skins('tours');$('bRank').onclick=()=>ladder('rank');$('bMulti').onclick=multi;$('bHelp').onclick=tutoIntro;$('bWiki').onclick=wiki;$('bCoop').onclick=duo;$('bCompte').onclick=()=>cptEc(cpt.mail?'moi':cV==='entrer'?'entrer':'creer');$('bGuild').onclick=()=>guilde('acc','');$('bRap').onclick=rapide;$('bTout').onclick=toutPrendre;$('bBuild').onclick=()=>builds('');$('bPub').onclick=cadeau;$('bShop').onclick=()=>{bRet=0;boutq(libre()?mo.cb||mo.co?'cof':'gratuit':'vip','')};$('bPass').onclick=()=>{bRet=0;pTab=misDu()&&!passDu().length?'mis':'rec';passe('')};
 // Bouton retour d'Android : renvoie true si le jeu l'a traité
-window.tsBack=()=>{if(mode==='chance'||mode==='relique'){return true}if(mode==='buildEd'){builds('');return true}if(mode==='offre'){closeM();return true}if(mode==='duosalon'){duoActs('leave');return true}if(mode==='file'){multiActs('unq');return true}if(mode==='cfile'){duoActs('unq');return true}if(['duo','duolad','ami'].includes(mode)){closeM();return true}if(mode==='mlist'||mode==='mlad'||mode==='energie'||mode==='boutique'||mode==='pass'||mode==='coffre'){closeM();return true}if(META.on){closeMeta();return true}if(mode==='market'||mode==='end')return true;if(mode==='salon'||mode==='prev'){multiActs(mode==='prev'?'skins':'leave');return true}if(['help','wiki','skins','pause','rank','multi','aband','mvip','builds','guilde','cadeau','pubj','tout','offreV'].includes(mode)){closeM();return true}if(!demo){pause();return true}return false};
+window.tsBack=()=>{if(mode==='chance'||mode==='relique'){return true}if(mode==='buildEd'){builds('');return true}if(mode==='offre'){closeM();return true}if(mode==='duosalon'){duoActs('leave');return true}if(mode==='file'){multiActs('unq');return true}if(mode==='cfile'){duoActs('unq');return true}if(['duo','duolad','ami'].includes(mode)){closeM();return true}if(mode==='mlist'||mode==='mlad'||mode==='energie'||mode==='boutique'||mode==='pass'||mode==='coffre'){closeM();return true}if(META.on){closeMeta();return true}if(mode==='market'||mode==='end')return true;if(mode==='salon'||mode==='prev'){multiActs(mode==='prev'?'skins':'leave');return true}if(['compte','help','wiki','skins','pause','rank','multi','aband','mvip','builds','guilde','cadeau','pubj','tout','offreV'].includes(mode)){closeM();return true}if(!demo){pause();return true}return false};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',()=>{if(mode==='chance'&&!S.co&&!pubK)finish();else save()});window.addEventListener('resize',()=>{resize();META.resize()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')tsBack();if(!demo&&!mode&&/^[1-8]$/.test(e.key))doBuy(+e.key-1)});
@@ -1146,6 +1209,6 @@ store.set('race',null); // avant la 1.25, une partie entre amis interrompue comp
 menu();gemTake();NET.init();setTimeout(()=>suivi(),6000);
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(S.kind==='rank')store.set('rankrun',null);return{run:demo||S.over||S.co||S.kind==='rank'?null:snap()}});hot?.ready?.(d=>{if(d?.run){start(d.run);pause()}});
-loadArt().then(()=>{if(!demo)resize();document.body.classList.add('ok');requestAnimationFrame(frame)});
+loadArt().then(()=>{if(!demo)resize();document.body.classList.add('ok');cptInit();requestAnimationFrame(frame)});
 window.TS={render:renderShop,get co(){return co},get S(){return S},set speed(v){speed=v},finish};
 }

@@ -1,5 +1,8 @@
 # under-siege
 
-Fichiers du jeu **Under Siege : Tower Survivor**, pour la mise à jour automatique de l’application.
+Fichiers du jeu **Under Siege : Tower Survivor**.
 
-Le dossier `maj/` est fabriqué automatiquement : ne le change pas à la main, sinon les téléphones refusent la mise à jour.
+- `maj/` : mise à jour automatique de l’application Android.
+- `docs/` : version web à installer sur iPhone.
+
+Ces dossiers sont fabriqués automatiquement : ne les change pas à la main, sinon les téléphones refusent la mise à jour.

@@ -36,6 +36,7 @@
 <div id="menu" class="over">
  <div class="sheet home">
   <h1><img src="img/logo.webp" alt="Under Siege : Tower Survivor" width="960" height="606"></h1>
+  <button id="bCompte" hidden></button>
   <button id="bRank"></button>
   <button id="hEn" class="enb" aria-label="Énergie"></button>
   <button id="bTout" class="enb" hidden></button>
