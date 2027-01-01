@@ -218,12 +218,53 @@ async function svEnvoi(force){
  try{const q=await TSCompte.sauver(svData(),e.n||0,svA(),!!force);if(q.autre){cpt.choix=q.autre;svChoix();return 0}store.set('sv',{n:q.n,h,t:Date.now()});cpt.etat='';return 1}catch{cpt.etat='attente';if(!svT)svT=setTimeout(()=>{svT=0;svEnvoi()},60000);return 0}finally{svB=0;if(mode==='compte'&&cpt.mail)cptEc()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cpt.mail){clearTimeout(svT);svT=0;svEnvoi()}});
-async function cptInit(){
- if(!window.TSCompte)return;$('bCompte').hidden=false;cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cpt.g=q.g;cpt.p=q.p;cptB();const r=lsG('ggr');if(r){lsS('ggr',null);setTimeout(ggFin,0,r)}if(!q.mail)return;if(deb()===1){store.set('deb',2);closeM();debut()}
+async function cptInit(){if(!window.TSCompte)return;await cptInit0();if(!store.gel)nomSync()}
+async function cptInit0(){
+ $('bCompte').hidden=false;cptB();const q=await TSCompte.etat();cpt.mail=q.mail;cpt.ok=q.ok;cpt.g=q.g;cpt.p=q.p;cptB();const r=lsG('ggr');if(r){lsS('ggr',null);setTimeout(ggFin,0,r)}if(!q.mail)return;if(deb()===1){store.set('deb',2);closeM();debut()}
  let d;try{d=await TSCompte.lire()}catch{cpt.etat='attente';store.vu('prog');return}
  const e=svE();if(!d||d.a===svA()||d.n<=(e.n||0)){if(d)store.set('sv',{...e,n:Math.max(d.n,e.n||0)});svEnvoi();return}
  if(e.h===svH()&&demo){svMettre(d);return}cpt.choix=d;svChoix()
 }
+// ---- pseudo : obligatoire, unique, premier choix gratuit, ensuite payant ----
+const PRIX_N=100,NOMD=/^Joueur \d+$/,NOMR=/^[A-Za-zÀ-ÖØ-öø-ÿ0-9 _-]{3,16}$/,nomK=n=>n.toLowerCase().replace(/[ _-]/g,''),nomNet=s=>String(s).normalize('NFC').replace(/\s+/g,' ').trim();
+const nomOk=()=>!cpt.nomQ&&!NOMD.test(prog.name);
+const nomMal=n=>!n?'Écris un pseudo.':n.length>16?'16 caractères au plus.':!NOMR.test(n)&&n.length>2?'Lettres, chiffres, espace et tiret seulement.':nomK(n).length<3?'3 lettres ou chiffres au moins.':/^(joueur\d*|admin\w*|moderat\w*|modérat\w*)$/.test(nomK(n))||gFiltre(n)!==n||gFiltre(n.replace(/[_-]/g,' ').replace(/\d+$/,''))!==n.replace(/[_-]/g,' ').replace(/\d+$/,'').trim()?'Ce pseudo n’est pas autorisé.':'';
+// true libre, false pris, null impossible à savoir (pas de connexion)
+async function nomLibre(n){if(window.TSCompte)try{return await TSCompte.libre(n)}catch{return null}const k=nomK(n);return![NET.rows,NET.mrows,NET.srows,NET.drows,NET.gmem].some(l=>(l||[]).some(p=>!p.me&&nomK(String(p.n||''))===k))}
+// Tirage au hasard : nom + adjectif accordé
+const NH=[['Mage','Dragon','Archer','Gardien','Golem','Corbeau','Loup','Griffon','Titan','Veilleur','Forgeron','Baron','Renard','Chevalier'],['Flamme','Foudre','Lame','Louve','Comète','Rune','Chouette','Archère','Sorcière','Reine','Tempête','Lune']],AH=[['Doré','Givré','Brave','Furieux','Rusé','Royal','Agile','Sombre','Violet','Rapide','Farouche','Ardent','Discret','Joyeux'],['Dorée','Givrée','Brave','Furieuse','Rusée','Royale','Agile','Sombre','Violette','Rapide','Farouche','Ardente','Discrète','Joyeuse']],hz=l=>l[Math.floor(Math.random()*l.length)];
+function nomHasard(c){const g=Math.random()<.5?0:1;let n;do n=hz(NH[g])+' '+hz(AH[g]);while(n.length>(c?13:16));return c?n+' '+(10+Math.floor(Math.random()*90)):n}
+const nomVar=b=>{const r=()=>10+Math.floor(Math.random()*90),c=(x,s)=>x.slice(0,16-s.length).trim()+s;return[c(b,''+r()),c(b,'_'+r()),b.length<=12?'Sir '+b:c(b,' '+r()),b.length<=10?b+' Royal':c(b,'-'+r()),c(b,''+(100+Math.floor(Math.random()*900)))].filter(x=>x.length<=16)};
+let psT=0,psN=0,psC=0; // psC = changement payant
+function pseudoEc(chg,msg){
+ psC=chg?1:0;mode='pseudo';const v=chg||!NOMD.test(prog.name)?prog.name:'';
+ modal(`<h2>${chg?'Changer de pseudo':'Choisis ton pseudo'}</h2><p class="ct">${chg?`Un changement coûte <b>${PRIX_N} gemmes</b>. Tu en as ${nb(prog.gem)}. Ton ancien pseudo sera libre pour les autres.`:cpt.nomQ?`« ${esc(prog.name)} » est déjà pris ou n’est plus permis. Choisis-en un autre, c’est gratuit.`:'Les autres joueurs te verront avec ce nom. Le premier choix est gratuit.'}</p><div class="cpt"><label>Pseudo<span class="mdp"><input id="psI" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(v)}"><button type="button" data-b="Cnal">Au hasard</button></span></label></div><p id="psM" class="ct" role="status">${msg||''}</p><div id="psV" class="psv"></div><button class="big" data-b="Cnok">${chg?`Changer pour ${PRIX_N} gemmes`:'Choisir ce pseudo'}</button>${chg?'<button class="big alt" data-a="close">Annuler</button>':''}`);
+ $('psI').oninput=()=>{clearTimeout(psT);psN++;psReset();$('psM').textContent='';$('psV').innerHTML='';psT=setTimeout(psVoir,450)};if(!v)psHasard();else if(!chg)psVoir()
+}
+const psDit=(t,c)=>{const m=$('psM');if(m){m.textContent=t;m.className='ct '+(c||'')}},psReset=()=>{const b=document.querySelector('[data-b=Cnok]');if(b&&b.dataset.ok){delete b.dataset.ok;b.textContent=`Changer pour ${PRIX_N} gemmes`}};
+async function psHasard(){const k=++psN;clearTimeout(psT);psReset();$('psV').innerHTML='';for(let i=0;i<6;i++){const n=nomHasard(i>1);$('psI').value=n;const l=await nomLibre(n);if(k!==psN||mode!=='pseudo')return;if(l!==false){psDit(l?`« ${n} » est disponible.`:'Pas de connexion : le pseudo sera vérifié plus tard.',l?'pos':'');return}}}
+async function psVoir(){ // disponible ? Sinon, propose des variantes libres
+ const k=++psN,n=nomNet($('psI').value),e=nomMal(n);if(e){psDit(e,'err');return}if(psC&&n===prog.name){psDit('C’est déjà ton pseudo.');return}psDit('Vérification…');const l=await nomLibre(n);if(k!==psN||mode!=='pseudo')return;
+ if(l===null){psDit(psC?'Pas de connexion. Réessaie dans un instant.':'Pas de connexion : le pseudo sera vérifié plus tard.');return}if(l){psDit(`« ${n} » est disponible.`,'pos');return}psPris(n,k)
+}
+async function psPris(n,k=++psN){psDit(`« ${n} » est déjà pris. Essaie une variante :`,'err');const c=[...new Set(nomVar(n))].filter(x=>!nomMal(x)),o=await Promise.all(c.map(nomLibre));if(k!==psN||mode!=='pseudo')return;$('psV').innerHTML=c.filter((x,i)=>o[i]).slice(0,4).map(x=>`<button data-b="Cnva" data-n="${esc(x)}">${esc(x)}</button>`).join('')}
+async function pseudoActs(a,b){
+ if(a==='Cnch'){pseudoEc(1);return}if(mode!=='pseudo'||cpt.occ)return;
+ if(a==='Cnal'){psHasard();return}if(a==='Cnva'){$('psI').value=b.dataset.n;$('psV').innerHTML='';psReset();psVoir();return}
+ clearTimeout(psT);const n=nomNet($('psI').value),e=nomMal(n);psN++;if(e){psDit(e,'err');snd('no');return}
+ if(psC){if(n===prog.name){psDit('C’est déjà ton pseudo.');return}if(prog.gem<PRIX_N){psDit(`Il te manque ${nb(PRIX_N-prog.gem)} gemmes. Tu en gagnes avec les coffres, le pass et les cadeaux.`,'err');snd('no');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent=`Confirmer : ${PRIX_N} gemmes`;return}}
+ cpt.occ=1;b.disabled=true;psDit('Un instant…');let r;try{r=window.TSCompte?await TSCompte.prendre(n):await nomLibre(n)}catch{r=null}cpt.occ=0;b.disabled=false;psReset();if(mode!=='pseudo')return;
+ if(r===false){psPris(n);return}if(r===null&&psC){psDit('Pas de connexion. Aucune gemme n’a été dépensée.','err');return}
+ if(psC)prog.gem-=PRIX_N;prog.name=n;cpt.nomQ=0;sauve();envoi();snd(psC?'buy':'win');
+ if(deb()===2){mode='debut';modal(`<h2>Bienvenue !</h2><p class="ct">Salut <b class="gold2">${esc(n)}</b>.</p>${cpt.bv?'<p class="ct">Un message t’a été envoyé pour confirmer ton adresse e-mail.</p>':''}<p class="ct">Maintenant, apprends à jouer dans une courte partie de test.</p><button class="big" data-b="Cdeb">Commencer le tutoriel</button>`);return}
+ mode='debut';modal(`<h2>C’est fait !</h2><p class="ct">Ton pseudo est maintenant <b class="gold2">${esc(n)}</b>.</p><button class="big" data-a="close">Continuer</button>`)
+}
+// Le serveur fait foi : reprend le pseudo réservé, ou réserve celui choisi avant (ou hors connexion)
+async function nomSync(){
+ let s;try{s=await TSCompte.pseudo();if(!s&&nomOk()){const n=nomNet(prog.name);if(NOMR.test(n)&&nomK(n).length>2&&await TSCompte.prendre(n)){if(n!==prog.name){prog.name=n;sauve();envoi()}return}cpt.nomQ=1;if(demo&&!mode&&!$('menu').hidden&&!META.on)debut();return}}catch{return}
+ if(!s||store.gel||s===prog.name)return;prog.name=s;cpt.nomQ=0;sauve();envoi();if(mode==='pseudo'&&!psC){closeM();debut()}
+}
+const nomLig=()=>`<div class="nick"><span>Ton pseudo<br><b class="gold2">${esc(prog.name)}</b></span><button data-b="Cnch">Changer<small> ${PRIX_N} gemmes</small></button></div>`;
 const cptB=()=>{const h=cpt.mail?'Mon compte':'Se connecter';if($('bCompte')._h!==h)$('bCompte').textContent=$('bCompte')._h=h};
 // Deux progressions différentes : le joueur choisit, en deux touches
 const svRes=j=>{try{const o=JSON.parse(j),p=JSON.parse(o.prog);return`${rname(Number(p.rr)||0)}, ${Number(p.rr)||0} RR<br>Record solo : vague ${Number(p.solo?.bw)||0}<br>${nb(Math.floor(Number(p.gem)||0))} gemmes`}catch{return'illisible'}};
@@ -261,7 +302,7 @@ window.tsGoogle=ggFin;
 // Le compte vient d'être créé, ou Google vient d'être ajouté à un compte
 async function cptNeuf(mail,g){
  const deja=!!cpt.mail;cpt.mail=mail;if(g){cpt.g=1;cpt.ok=1}else{cpt.p=1;cpt.ok=0}cptB();const prem=deb()===1;if(prem)store.set('deb',2);const k=await svEnvoi(1);snd('win');
- if(prem){mode='debut';modal(`<h2>Compte créé !</h2>${g?'':'<p class="ct">Un message t’a été envoyé pour confirmer ton adresse.</p>'}<p class="ct">Maintenant, apprends à jouer dans une courte partie de test.</p><button class="big" data-b="Cdeb">Commencer le tutoriel</button>`);return}
+ if(prem){cpt.bv=!g;closeM();if(nomOk()){mode='debut';modal('<h2>Compte créé !</h2><p class="ct">Maintenant, apprends à jouer dans une courte partie de test.</p><button class="big" data-b="Cdeb">Commencer le tutoriel</button>')}else debut();return}
  cptEc('moi',deja?'Google est ajouté à ton compte.':k?`Compte créé !${g?'':' Un message t’a été envoyé pour confirmer ton e-mail.'}`:'Compte créé. La sauvegarde se fera dès que possible.',1)
 }
 // Connexion à un compte qui existe déjà : sa sauvegarde est lue d'abord, et le joueur choisit s'il y a deux progressions
@@ -271,7 +312,7 @@ async function cptRejoint(c,mail){
 }
 function cptEc(v,msg,bon){
  if(v)cV=v;mode='compte';const e=svE(),champ=(n)=>`<label>Mot de passe<span class="mdp"><input id="cMdp" type="password" autocomplete="${n?'new-password':'current-password'}" maxlength="64"><button type="button" data-b="Cvoir" aria-label="Voir le mot de passe">Voir</button></span></label>`,mail=`<label>E-mail<input id="cMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100" value="${esc(cMail)}"></label>`,m=`<p id="gmsg" class="ct ${bon?'pos':'err'}" role="status">${msg||''}</p>`,conf=window.TS_LIENS?.conf?`<p class="ct"><small>Moins de 15 ans ? Demande l’accord d’un parent. <a href="${TS_LIENS.conf}" style="color:var(--gold)">Règles de confidentialité</a></small></p>`:'';
- if(cpt.mail&&cV!=='suppr'){modal(`<h2>Mon compte</h2><p class="ct"><b class="gold2" style="overflow-wrap:anywhere">${esc(cpt.mail)}</b></p><p class="ct">${cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Progression sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'Sauvegarde en cours…'}</p>${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables).</small></p><button class="lien" data-b="Cverif">Renvoyer le message</button>'}${m}<button class="big" data-b="Csauve">Sauvegarder maintenant</button>${cpt.p?'<button class="big alt" data-b="Cmdp">Changer de mot de passe</button>':''}${cpt.g?'<p class="ct"><small>Connecté avec Google.</small></p>':ggB('Ajouter Google')}<div class="two"><button data-b="Csortir">Se déconnecter</button><button data-b="Vsuppr">Effacer le compte</button></div><button class="big alt" data-a="close">Fermer</button>`);return}
+ if(cpt.mail&&cV!=='suppr'){modal(`<h2>Mon compte</h2>${nomLig()}<p class="ct"><b class="gold2" style="overflow-wrap:anywhere">${esc(cpt.mail)}</b></p><p class="ct">${cpt.etat?'Sauvegarde en attente : pas de connexion.':e.t?`Progression sauvegardée le ${new Date(e.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}.`:'Sauvegarde en cours…'}</p>${cpt.ok?'':'<p class="ct"><small>Ton e-mail n’est pas encore confirmé. Ouvre le message reçu et touche le lien (regarde aussi dans les indésirables).</small></p><button class="lien" data-b="Cverif">Renvoyer le message</button>'}${m}<button class="big" data-b="Csauve">Sauvegarder maintenant</button>${cpt.p?'<button class="big alt" data-b="Cmdp">Changer de mot de passe</button>':''}${cpt.g?'<p class="ct"><small>Connecté avec Google.</small></p>':ggB('Ajouter Google')}<div class="two"><button data-b="Csortir">Se déconnecter</button><button data-b="Vsuppr">Effacer le compte</button></div><button class="big alt" data-a="close">Fermer</button>`);return}
  const H={creer:()=>`<h2>${deb()===1?'Bienvenue':'Créer un compte'}</h2><p class="ct">${deb()===1?'Crée ton compte pour commencer. ':''}Ta progression est gardée en ligne. Tu la retrouves sur un autre téléphone.</p>${ggB('Continuer avec Google')}<div class="cpt">${mail}${champ(1)}<small>8 caractères au moins. Prends un mot de passe que tu n’utilises nulle part ailleurs.</small></div>${m}<button class="big" data-b="Ccreer">Créer mon compte</button><button class="big alt" data-b="Ventrer">J’ai déjà un compte</button>${conf}`,
   entrer:()=>`<h2>Se connecter</h2>${ggB('Continuer avec Google')}<div class="cpt">${mail}${champ(0)}</div>${m}<button class="big" data-b="Centrer">Se connecter</button><button class="lien" data-b="Coubli">Mot de passe oublié ?</button><button class="big alt" data-b="Vcreer">Créer un compte</button>`,
   suppr:()=>`<h2>Effacer le compte</h2><p class="ct">Ton compte, tes scores et toute ta progression seront perdus pour toujours.</p>${cpt.p?`<div class="cpt">${champ(0)}</div>${m}<button class="big" data-b="Csuppr">Effacer pour toujours</button>`:`<p class="ct">Choisis ton compte Google pour confirmer.</p>${m}${ggB('Confirmer et tout effacer','Csgg')}`}`};
@@ -280,6 +321,7 @@ function cptEc(v,msg,bon){
 // Secours : sans connexion, ou si les comptes ne sont pas ouverts, on peut quand même commencer
 function cSans(){cpt.sans=1;const e=$('cSans');if(e&&!e.innerHTML)e.innerHTML='<button class="big alt" data-b="Csans">Continuer sans compte</button><p class="ct"><small>Tu pourras en créer un plus tard, avec « Se connecter » en haut du menu.</small></p>'}
 async function cptActs(a,b){
+ if(a.startsWith('Cn')){pseudoActs(a,b);return}
  if(a==='Csans'||a==='Cdeb'){if(cpt.occ)return;store.set('deb',2);closeM();debut();return}
  const dit=(t,bon)=>{const m=$('gmsg');if(m&&mode==='compte'){m.textContent=t;m.className='ct '+(bon?'pos':'err')}},mdp=()=>$('cMdp')?.value||'';
  if(a==='Cgg'||a==='Csgg'){if(!cpt.occ)ggVa(a==='Csgg'?'suppr':'in');return}if(a==='Crgg'){ggVa(store.get('gg',{}).but||'in');return}if(a==='Cagg'){store.set('gg',null);cptEc(cpt.mail?'moi':'creer');return}if(a==='Ccompte'){cptEc(cpt.mail?'moi':'creer');return}if(a==='Cvoir'){const i=$('cMdp'),v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'Cacher':'Voir';return}
@@ -333,8 +375,8 @@ function tutoIntro(){mode='help';modal('<h2>Tutoriel</h2><p>Apprends à jouer da
 // ---- premier lancement : 1 connexion, 2 tutoriel, 3 visite du menu, 9 fini ----
 const deb=()=>store.get('deb',9);let debTu=0;
 function debut(){
- let d=deb();document.body.classList.toggle('deb1',d===1);if(d>3||store.gel)return false;
- if(d===1){if(window.TSCompte){if(mode!=='compte')cptEc('creer');return true}store.set('deb',d=2)}
+ let d=deb();if(store.gel)return false;if(d===1&&!window.TSCompte)store.set('deb',d=2);document.body.classList.toggle('deb1',d===1||d===2&&!nomOk());if(d!==1&&!nomOk()){if(mode!=='pseudo')pseudoEc();return true}if(d>3)return false;
+ if(d===1){if(mode!=='compte')cptEc('creer');return true}
  if(d===2&&debTu){store.set('deb',d=3)}
  if(d===2){debTu=1;const go=()=>{if(!demo||mode)return;document.body.classList.contains('ok')?tuto():setTimeout(go,100)};setTimeout(go,50);return true}
  setTimeout(()=>{if(demo&&!mode&&!$('menu').hidden&&!META.on)visite()},300);return true
@@ -451,7 +493,7 @@ function rapEnd(){const win=S.over===2,d=prog.rap||(prog.rap={bw:0,t:0,g:0}),w=v
  modal(`<h2>${win?'Victoire !':`Vague ${w}`}</h2><p>${win?'Tu as vaincu Bidibula en partie rapide.':`Tu as tenu ${clock(t)}.`} ${S.nwr?'<b class="gold2">Nouveau record !</b>':`Ton record : vague ${d.bw}.`}</p><button class="big" id="enR" data-a="again">Rejouer</button><button class="big alt" data-a="menu">Menu principal</button>`);enLine()}
 function rankLine(){$('bRank').innerHTML=badge(prog.rr)+`<span><b class="clt">Classement</b><small>${rname(prog.rr)}, ${prog.rr} RR</small>${prog.lp?`<small>Dernière partie classée : ${prog.lp.lo<prog.lp.p?`entre ${nth(prog.lp.lo)} et `:''}${nth(prog.lp.p)}, <b class="${prog.lp.d<0?'neg':'pos'}">${signe(prog.lp.d)} RR</b></small>`:''}</span>`}
 function netRow(v){ // à l'ouverture : on garde la progression la plus avancée, en ligne ou sur l'appareil
- if(v&&(Number(v.g)||0)>prog.g){prog.rr=Math.max(0,Number(v.rr)||0);prog.g=Number(v.g)||0;prog.bw=Number(v.bw)||0;prog.wins=Number(v.w)||0;if(v.n)prog.name=String(v.n).slice(0,16);store.set('prog',prog);if(demo)rankLine();pub()}
+ if(v&&(Number(v.g)||0)>prog.g){prog.rr=Math.max(0,Number(v.rr)||0);prog.g=Number(v.g)||0;prog.bw=Number(v.bw)||0;prog.wins=Number(v.w)||0;if(v.n&&!window.TSCompte)prog.name=String(v.n).slice(0,16);store.set('prog',prog);if(demo)rankLine();pub()}
  else if(prog.g&&(!v||v.g!==prog.g||v.rr!==prog.rr||v.n!==prog.name))NET.save(rowOf())
 }
 function netChange(){if(mode==='rank')$('lad').innerHTML=ladList();if(mode==='mlad')$('mlad').innerHTML=metaRows();if(mode==='duolad')$('dlad').innerHTML=duoRows();if(mode==='multi'){$('onl').innerHTML=online();if(!$('dev').firstChild)$('dev').innerHTML=devRow()}if(mode==='salon')salon(1);if(mode==='file')fileUI();if(mode==='cfile')cfUI();if(demo&&!$('menu').hidden)qLine();if(mode==='end'&&S.kind==='rank')rkEndUI();if(mode==='end'&&isRace()&&$('res'))$('res').innerHTML=board(NET.racers());if(!demo)raceBar()}
@@ -468,9 +510,8 @@ const jauge=rr=>{const r=rank(rr);return`<div class="rk">${badge(rr,1)}<span>${r
 function ladder(t){
  if(typeof t==='string')ladTab=t;mode='rank';const so=ladTab==='solo'||ladTab==='meta';
  modal(`<h2>Classement mondial</h2><div class="tabs lt">${LADS.map(([k,n])=>`<button data-l="${k}" class="${k===ladTab?'on':''}">${n}</button>`).join('')}</div>${ladTab==='rank'?jauge(prog.rr):ladTab==='duo'?jauge(prog.duo.rr):''}
- <label class="nick">Ton pseudo<input id="nick" maxlength="16" value="${esc(prog.name)}" autocomplete="off"></label><div id="lad">${ladList()}</div>
- ${so?`<p>La vague la plus haute donne la place. À vague égale, le temps tenu départage.</p>`:ladTab==='duo'?'<p>Ton rang Coop monte avec les vagues tenues à deux. Il est séparé des autres classements.</p>':`<p>Seules les parties classées comptent : 8 joueurs, et ta place décide des RR.</p>${rrTab()}`}<button class="big alt" data-a="close">Fermer</button>`);
- nickOn()
+ ${nomLig()}<div id="lad">${ladList()}</div>
+ ${so?`<p>La vague la plus haute donne la place. À vague égale, le temps tenu départage.</p>`:ladTab==='duo'?'<p>Ton rang Coop monte avec les vagues tenues à deux. Il est séparé des autres classements.</p>':`<p>Seules les parties classées comptent : 8 joueurs, et ta place décide des RR.</p>${rrTab()}`}<button class="big alt" data-a="close">Fermer</button>`)
 }
 // ---- classement solo ----
 prog.solo=Object.assign({bw:0,t:0,g:0},prog.solo);
@@ -485,7 +526,6 @@ function soloRows(){
  const l=NET.srows,msg=NET.off&&!l?'Cette version n’est pas reliée à un serveur : ton record est gardé sur cet appareil.':!l?(NET.late?'Le classement ne répond pas pour le moment.':'Chargement du classement…'):NET.ro?'Ton score n’est pas envoyé : le créateur doit te donner un accès en modification.':prog.solo.g?'':'Termine une partie solo pour entrer au classement.';
  return soloAll().map((p,i)=>`<div class="lr${lrC(p)}"><b>${l?i+1:'–'}</b><span>${nomJ(p)}<small>${p.g} partie${p.g>1?'s':''}</small></span><em><b>Vague ${p.bw}</b><small>${clock(p.t)}</small></em></div>`).join('')+(msg?`<p>${msg}</p>`:'')}
 const envoi=()=>{if(prog.g)NET.save(rowOf());if(META.data().g)NET.saveMeta(metaRow());if(prog.duo.g)NET.saveDuo(duoRow());if(prog.solo.g)NET.saveSolo(soloRow());pub()};
-function nickOn(){const e=$('nick');e.onchange=()=>{const v=e.value.trim().slice(0,16);if(v&&v!==prog.name){prog.name=v;store.set('prog',prog);envoi()}else e.value=prog.name}}
 // ---- à plusieurs : chacun défend sa tour, tout le monde voit les scores en direct ----
 function pub(st){
  const o={...moi(),gi:gu().g,n:prog.name,rr:prog.rr,sk:mayUse(opts.skin)?opts.skin:0};if(['meta','tuto','coop','gb','rap'].includes(S.kind))st='menu';if(st)o.st=st;if(!demo&&(st==='jeu'||st==='fin')){o.w=S.wave;o.t=Math.max(0,Math.floor(S.time));o.h=Math.max(0,Math.round(S.hp/maxHp(S)*50)/50);o.inc=Math.round(income(S));o.dmg=Math.round(Object.values(S.dealt).reduce((a,b)=>a+b,0));if(S.kind==='rank')o.t=st==='fin'?Math.round(rkT()*100)/100:Math.floor(rkT())}NET.pub(o)
@@ -641,7 +681,7 @@ function perso(msg){
  if(!PT.some(q=>q[0]===sTab))sTab=sTab==='pseudo'?'coul':'tours';bTab='sty';mode='boutique';
  const H={tours:()=>tourDefi()+`<h3>Tours premium</h3>`+premTours()+'<p class="ct">Touche une tour à toi pour l’équiper, une autre pour l’essayer. Apparence seulement.</p>',auras:()=>auTab()+saisCarte(),coul:stCoul,titre:stTitre,cadre:stCadre,combat:stCombat};
  const ap=(t,k,l,q)=>`<span>${q>=0?bk(k+q,30):''}<small>${t}<br><b>${q>=0?l[q]:'aucun'}</b></small></span>`;
- ecran('pe','Personnalisation',`<div class="per"><canvas class="gt" width="220" height="230" data-au="${auOk(mo.uau)?mo.uau:-1}"></canvas><div><div class="lr${lrC({...moi(),me:1})}"><span>${nomJ({...moi(),n:prog.name})}</span></div><div class="pap">${ap('Effet',21,EFFETS,mo.uef)}${ap('Curseur',26,CURS.map(c=>c[2]),mo.ucu)}</div><small class="pge">${bk('gem',22)}${nb(prog.gem)} gemmes</small></div></div>`,
+ ecran('pe','Personnalisation',`<div class="per"><canvas class="gt" width="220" height="230" data-au="${auOk(mo.uau)?mo.uau:-1}"></canvas><div><div class="lr${lrC({...moi(),me:1})}"><span>${nomJ({...moi(),n:prog.name})}</span></div><div class="pap">${ap('Effet',21,EFFETS,mo.uef)}${ap('Curseur',26,CURS.map(c=>c[2]),mo.ucu)}</div><small class="pge">${bk('gem',22)}${nb(prog.gem)} gemmes</small><button class="lien" data-b="Cnch">Changer de pseudo</button></div></div>`,
   `<div class="ong n6">${PT.map(([k,n,i])=>`<button data-b="s${k}" class="${k===sTab?'a':''}">${i==='to'?pic('Tower Armor'):k==='auras'?pic(i):bk(i,30)}<b>${n}</b></button>`).join('')}</div>`,H[sTab](),msg,'pe'+sTab);
  document.querySelectorAll('#mbox .co canvas[data-i]').forEach(c=>{const i=+c.dataset.i;if(i<15)drawTower(c.getContext('2d'),i,c.width/2,c.height-6,c.height*.86)})
 }
@@ -1257,7 +1297,7 @@ const qLine=()=>{const n=NET.queued().length,h=`Partie classée<small>${n?`${Mat
 for(const [i,k,n] of[['bShop','tresor','Boutique'],['bPass','ticket','Pass'],['bSkins','vip','Personnalisation'],['bBuild','c','Builds'],['bWiki','c','Wiki'],['bHelp','coeur','Tutoriel']])$(i).innerHTML=(i==='bSkins'?pic('Tower Armor'):i==='bBuild'?mn(1,1):i==='bWiki'?mn(2,1):i==='bHelp'?mn(3,1):bk(k,30))+n;
 $('bAband').onclick=()=>abInfo();$('mAb').onclick=()=>abInfo(1);$('bPlay').onclick=ranked;$('bCasual').onclick=()=>play(1);$('bResumeC').onclick=()=>{const r=store.get('crun',null);if(r)start(r)};$('bSkins').onclick=()=>skins('tours');$('bRank').onclick=()=>ladder('rank');$('bMulti').onclick=multi;$('bHelp').onclick=tutoIntro;$('bWiki').onclick=wiki;$('bCoop').onclick=duo;$('bCompte').onclick=()=>cptEc(cpt.mail?'moi':cV==='entrer'?'entrer':'creer');$('bGuild').onclick=()=>guilde('acc','');$('bRap').onclick=rapide;$('bTout').onclick=toutPrendre;$('bBuild').onclick=()=>builds('');$('bPub').onclick=cadeau;$('bShop').onclick=()=>{bRet=0;boutq(libre()?mo.cb||mo.co?'cof':'gratuit':'vip','')};$('bPass').onclick=()=>{bRet=0;pTab=misDu()&&!passDu().length?'mis':'rec';passe('')};
 // Bouton retour d'Android : renvoie true si le jeu l'a traité
-window.tsBack=()=>{if(deb()===1)return false;if(mode==='debut')return true;if(mode==='visite'){if(vN)visVa(-1);return true}if(mode==='chance'||mode==='relique'){return true}if(mode==='buildEd'){builds('');return true}if(mode==='offre'){closeM();return true}if(mode==='duosalon'){duoActs('leave');return true}if(mode==='file'){multiActs('unq');return true}if(mode==='cfile'){duoActs('unq');return true}if(['duo','duolad','ami'].includes(mode)){closeM();return true}if(mode==='mlist'||mode==='mlad'||mode==='energie'||mode==='boutique'||mode==='pass'||mode==='coffre'){closeM();return true}if(META.on){closeMeta();return true}if(mode==='market'||mode==='end')return true;if(mode==='salon'||mode==='prev'){multiActs(mode==='prev'?'skins':'leave');return true}if(['compte','help','wiki','skins','pause','rank','multi','aband','mvip','builds','guilde','cadeau','pubj','tout','offreV'].includes(mode)){closeM();return true}if(!demo){pause();return true}return false};
+window.tsBack=()=>{if(deb()===1||mode==='pseudo'&&!psC)return false;if(mode==='pseudo'){closeM();return true}if(mode==='debut')return true;if(mode==='visite'){if(vN)visVa(-1);return true}if(mode==='chance'||mode==='relique'){return true}if(mode==='buildEd'){builds('');return true}if(mode==='offre'){closeM();return true}if(mode==='duosalon'){duoActs('leave');return true}if(mode==='file'){multiActs('unq');return true}if(mode==='cfile'){duoActs('unq');return true}if(['duo','duolad','ami'].includes(mode)){closeM();return true}if(mode==='mlist'||mode==='mlad'||mode==='energie'||mode==='boutique'||mode==='pass'||mode==='coffre'){closeM();return true}if(META.on){closeMeta();return true}if(mode==='market'||mode==='end')return true;if(mode==='salon'||mode==='prev'){multiActs(mode==='prev'?'skins':'leave');return true}if(['compte','help','wiki','skins','pause','rank','multi','aband','mvip','builds','guilde','cadeau','pubj','tout','offreV'].includes(mode)){closeM();return true}if(!demo){pause();return true}return false};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',()=>{if(mode==='chance'&&!S.co&&!pubK)finish();else save()});window.addEventListener('resize',()=>{resize();META.resize()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')tsBack();if(!demo&&!mode&&/^[1-8]$/.test(e.key))doBuy(+e.key-1)});
