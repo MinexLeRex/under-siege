@@ -15,7 +15,7 @@ function way(to){
  if(own.has(to))return[];const d={},p={},Q=[];for(const i in MT)d[i]=1e9;
  const so=a=>{let c=0;if(GR[a])for(let l=(own.has(a)?lvOf(a,m.lv):1)+1;l<=maxLv(a);l++)c+=lvCost(a,l);return c}; // un verrou doit être au maximum pour aller plus loin
  for(const i of own)d[i]=0,Q.push(i);if(!own.size){d['cœur']=MT['cœur'].cost;Q.push('cœur')}
- while(Q.length){Q.sort((a,b)=>d[a]-d[b]);const a=Q.shift();for(const b of MT[a].l){if(vis[b]===undefined)continue;const v=d[a]+so(a)+MT[b].cost;if(v<d[b]){d[b]=v;p[b]=a;if(!Q.includes(b))Q.push(b)}}}
+ while(Q.length){Q.sort((a,b)=>d[a]-d[b]);const a=Q.shift();for(const b of MT[a].haut){const v=d[a]+so(a)+MT[b].cost;if(v<d[b]){d[b]=v;p[b]=a;if(!Q.includes(b))Q.push(b)}}}
  const o=[];for(let i=to;i&&!own.has(i);i=p[i])o.unshift(i);return o}
 // ---- décor : le milieu du continent ; le reste est caché par le brouillard de guerre, pour les prochaines mises à jour ----
 const MAP=8200,VIL=.346*MAP,REG=1230/2048*MAP,WM=42000,VX=.4465,VY=.5575; // WM : taille du monde, VX VY : notre ville dessus
@@ -57,7 +57,7 @@ const tags=[],flush=()=>{while(tags.length)tags.shift()()};
 // Un atout reprend les cases de la boutique : fond sombre teinté, bord doré ; un gros atout a le cadre de pierre des fenêtres du jeu
 function node(n){
  const x=X(n.x),y=Y(n.y),s=cam.s,r=(n.id==='cœur'?0:n.big?50:30)*s*pop(n);if(!r||vis[n.id]===undefined||x<-90||y<-90||x>W+90||y>H+90)return;
- const has=own.has(n.id),inP=path.includes(n.id),av=!has&&n.l.some(i=>ouvre(i,aMoi,m.lv))&&permis(n.id,aMoi,m.lv),c=MCOL[n.c],on=has||av||inP;
+ const has=own.has(n.id),inP=path.includes(n.id),av=!has&&n.bas.some(i=>ouvre(i,aMoi,m.lv))&&permis(n.id,aMoi,m.lv),c=MCOL[n.c],on=has||av||inP;
  const box=(R,f,k=.2)=>{g.beginPath();g.roundRect(x-R,y-R,2*R,2*R,R*k);g.fillStyle=f;g.fill()};
  if(has||inP){g.globalAlpha=has?.85:.5+.3*Math.sin(T*5);const h=r*2.3;g.drawImage(halo(has?'#ffb52e':'#ffffff'),x-h,y-h,h*2,h*2);g.globalAlpha=1}
  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.roundRect(x-r*1.08,y-r*.95,r*2.16,r*2.2,r*.25);g.fill();
@@ -78,7 +78,7 @@ META.draw=(dt,skin)=>{
  if(IMG.village){g.globalAlpha=zin?lis((s-.1)/.13):1;g.drawImage(IMG.village,X(-.5*VIL),Y(-.5036*VIL),VIL*s,VIL*s);g.globalAlpha=1}
  // la carte est assombrie vers le bleu nuit du jeu, pour que les cases ressortent
  g.fillStyle=`rgba(16,16,40,${.3*(zin?zin.p:1)})`;g.fillRect(0,0,W,H);pave=pave||paveMake();
- g.lineCap='round';for(const i in MT)for(const j of MT[i].l)if(i<j){if(vis[i]===undefined&&vis[j]===undefined)continue;const a=MT[i],b=MT[j],oi=own.has(i),oj=own.has(j),h=oi&&oj,p=!h&&(oi||path.includes(i))&&(oj||path.includes(j)),half=oi||oj;
+ g.lineCap='round';for(const i in MT)for(const j of MT[i].l)if(i<j){if(vis[i]===undefined&&vis[j]===undefined)continue;const a=MT[i],b=MT[j],oi=own.has(i),oj=own.has(j),h=oi&&oj,p=!h&&(oi||path.includes(i))&&(oj||path.includes(j)),half=MT[j].bas.includes(i)?oi:oj;
   const [u,v]=Math.hypot(a.x,a.y)>Math.hypot(b.x,b.y)?[b,a]:[a,b];route(u,v,h?1:p||half?2:0,pop(v))}
  plat=plat||platMake();const q=zin?lis((zin.p-.66)/.25):1,R=Math.max(.01,178*s*q);g.drawImage(plat,X(0)-R,Y(8)-R,2*R,2*R);
  if(own.size&&!zin){const h=130*s;g.globalAlpha=.5;g.drawImage(halo('#ffb52e'),X(0)-h,Y(0)-h,h*2,h*2);g.globalAlpha=1}
@@ -92,7 +92,7 @@ META.resize=()=>{if(!META.on)return;const r=cv.parentNode.getBoundingClientRect(
 const sh=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l6 8-6 14L6 9z" fill="#7fe3ff"/><path d="M12 1l6 8h-6z" fill="#d8f8ff"/><path d="M6 9h6v14z" fill="#3a9fd8"/></svg>`;META.sh=sh;
 // Éclats oubliés avant une partie : tout ce qui est achetable s'allume sur la carte, le reste s'assombrit
 let warn=0,hot=new Set;
-const can=()=>new Set(Object.keys(MT).filter(i=>!own.has(i)&&m.k.length>=META.lim()?false:own.has(i)?lvOf(i,m.lv)<maxLv(i)&&lvCost(i,lvOf(i,m.lv)+1)<=left():(i==='cœur'||MT[i].l.some(j=>ouvre(j,aMoi,m.lv)))&&permis(i,aMoi,m.lv)&&MT[i].cost<=left()));
+const can=()=>new Set(Object.keys(MT).filter(i=>!own.has(i)&&m.k.length>=META.lim()?false:own.has(i)?lvOf(i,m.lv)<maxLv(i)&&lvCost(i,lvOf(i,m.lv)+1)<=left():(i==='cœur'||MT[i].bas.some(j=>ouvre(j,aMoi,m.lv)))&&permis(i,aMoi,m.lv)&&MT[i].cost<=left()));
 META.warn=()=>{if(libre())return false;hot=can();if(!hot.size)return false;warn=1;selN=null;path=[];need=[];const l=[...hot].map(i=>MT[i]),x=l.map(n=>n.x),y=l.map(n=>n.y),a=Math.min(...x),b=Math.max(...x),c=Math.min(...y),e=Math.max(...y);cam={x:(a+b)/2,y:(c+e)/2,s:Math.max(.3,Math.min(1,W/(b-a+150),H/(e-c+150)))};bounds();info();return true};
 META.warned=()=>warn;
 const prix=n=>n===Infinity?'∞':n>=1e13?LG.dec(n.toExponential(1).replace('+','')):n<1e5?String(n):META.fmt(n);
@@ -106,7 +106,7 @@ function info(){
  if(!has||up)$('mBuy').onclick=()=>{if(c>left())return;note();if(has){m.lv[n.id]=lv+1;put();META.snd?.('buy');info();return}if(m.k.length+path.length>META.lim()){META.onLim?.();return}m.k.push(...path);own=new Set(m.k);path=[];put();META.snd?.('buy');info()}}
 // Ce qui empêche d'acheter le chemin : des verrous pas encore au maximum
 function bloque(){for(let j=0;j<path.length;j++){const b=path[j],p=path[j-1],A=avant(b);if(p&&GR[p])return A.includes(p)?A:[p];
- if(!p&&b!=='cœur'&&!MT[b].l.some(i=>ouvre(i,aMoi,m.lv)))return MT[b].l.filter(aMoi);const q=gene(b,aMoi,m.lv);if(q.length)return q;
+ if(!p&&b!=='cœur'&&!MT[b].bas.some(i=>ouvre(i,aMoi,m.lv)))return MT[b].bas.filter(aMoi);const q=gene(b,aMoi,m.lv);if(q.length)return q;
  if(A.length&&!A.some(i=>aMoi(i)&&plein(i,m.lv))){const c=A.filter(aMoi);return c.length?c:A}}return[]}
 META.pick=i=>{see();if(vis[i]===undefined)return;selN=selN===i?null:i;path=selN?way(selN):[];need=bloque();if(need.length)path=[];info()};
 META.reset=()=>{note();need=[];warn=0;m.k=[];m.lv={};own=new Set;selN=null;path=[];put();info()};

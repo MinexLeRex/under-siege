@@ -55,6 +55,8 @@ const MT={cœur:{id:'cœur',c:'A',x:0,y:0,big:1,cost:10,t:5,e:['A',.01],n: $T(12
   const far=(c,sg)=>Object.values(MT).filter(n=>n.c===c&&!n.big).sort((m,n)=>Math.hypot(m.x-Math.cos(a)*r,m.y-Math.sin(a)*r)-Math.hypot(n.x-Math.cos(a)*r,n.y-Math.sin(a)*r))[0].id;
   MT[id]={id,c:'A',c2:[c,d],x:Math.cos(a)*r,y:Math.sin(a)*r,cost:60,t:b%2?2:4,e:b%2?['G',.001]:['A',.01],l:[]};link(id,far(c));link(id,far(d))})}
 const MN=Object.keys(MT).length;
+// On avance seulement du centre vers l'extérieur : bas = les atouts qui mènent à celui-ci, haut = ceux qu'il ouvre
+{const r=n=>n.id==='cœur'?-1:n.u??9;for(const i in MT){const n=MT[i];n.bas=n.l.filter(j=>r(MT[j])<r(n));n.haut=n.l.filter(j=>r(MT[j])>r(n))}}
 const mText=n=>n.d||MFX[n.e[0]][0](n.e[1])+'.';
 // Éclats : chaque vague tenue rapporte plus que la précédente
 const shards=w=>w*(w+1);
@@ -73,7 +75,7 @@ const lvCost=(i,l)=>l<2?MT[i].cost:Math.ceil(MT[i].cost*(isInf(i)?Math.pow(INFK,
 const lvOf=(i,lv)=>Math.max(1,lv?.[i]||1);
 const mCost=(k,lv)=>k.reduce((a,i)=>{for(let l=lvOf(i,lv);l>0;l--)a+=lvCost(i,l);return a},0);
 // Ne garde que des atouts connus, reliés au cœur et payés
-function mTri(k,lv){const s=new Set(k),o=[];if(s.has('cœur')){o.push('cœur');for(let j=0;j<o.length;j++)if(ouvre(o[j],()=>1,lv))for(const n of MT[o[j]].l)if(s.has(n)&&!o.includes(n)&&(!avant(n).length||avant(n).some(b=>s.has(b)&&plein(b,lv)))&&(plein(n,lv)||!gene(n,b=>o.includes(b),lv).length))o.push(n)}return o}
+function mTri(k,lv){const s=new Set(k),o=[];if(s.has('cœur')){o.push('cœur');for(let j=0;j<o.length;j++)if(ouvre(o[j],()=>1,lv))for(const n of MT[o[j]].haut)if(s.has(n)&&!o.includes(n)&&(!avant(n).length||avant(n).some(b=>s.has(b)&&plein(b,lv)))&&(plein(n,lv)||!gene(n,b=>o.includes(b),lv).length))o.push(n)}return o}
 function mClean(k,e,lv={}){k=[...new Set(k)].filter(i=>MT[i]);let o=mTri(k,lv);
  // arbre d'avant la règle des verrous : on les complète si les éclats suffisent, sinon le surplus est rendu
  if(o.length<k.length){const l={...lv};for(const i of k)if(GR[i])l[i]=maxLv(i);const q=mTri(k,l);if(q.length>o.length&&mCost(q,l)<=e){o=q;Object.assign(lv,l)}}
