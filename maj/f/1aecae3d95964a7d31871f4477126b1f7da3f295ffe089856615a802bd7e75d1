@@ -449,3 +449,4 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 .pbas .bt{min-height:56px}@media(max-height:500px){.bdt{display:none}.bvue{padding:4px 10px}.bvue us-bla{--s:58px!important}.bvue .bt,.bvue input{min-height:0;height:36px}.pbas{padding:4px 10px}.pbas .bt{min-height:46px}}
 #bStop svg,#bPause svg{width:24px;height:24px}#bStop.on{background:linear-gradient(#ffdc70,#d98a1e);color:#2a1408;border-color:#fff0b0}#enp{justify-self:center;width:max-content;margin:6px auto 0;padding:3px 14px;border-radius:12px;background:rgba(18,13,34,.82);border:1px solid #c9a24a;color:var(--gold);font-weight:800;font-size:15px}#enp[hidden]{display:none}@media(max-width:360px){#hud .sq{width:38px}}
 @media(max-width:340px){#gold{font-size:17px}#gold .ic{width:20px;height:20px}#inc{font-size:12px}#inc small{font-size:11px}#hud .row{gap:4px}#hud .sq{width:34px}}
+#game.arr #bChest,#game.arr #bPub{opacity:.45}
