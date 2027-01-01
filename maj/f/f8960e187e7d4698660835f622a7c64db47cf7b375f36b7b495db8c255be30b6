@@ -69,11 +69,11 @@ const BOTS=[['Lyra',640],['Torvan',310],['Nyx',1180],['Brakk',95],['Ombre',1620]
 const BSK=[15,3,17,6,19,16,9]; // leurs tours
 NET.simOpen=async(me,rk)=>{await NET.leave();NET.race={peers:()=>[],presence:async()=>{},leave:async()=>{}};NET.code='DEV';NET.sim={n:rk?7:3,rk,on:0,t0:Date.now(),me:{...me,st:'salon'},b:[]};[500,1100,1700].forEach(t=>setTimeout(()=>NET.on(),t+50))};
 NET.simRows=()=>{const s=NET.sim,me={id:'me',me:true,host:true,w:0,t:0,h:1,inc:0,dmg:0,...s.me};
- if(!s.on)return[me,...BOTS.slice(0,s.n).filter((_,i)=>Date.now()-s.t0>500+600*Math.min(i,2)).map(([n,rr],i)=>({id:'b'+i,n,rr,sk:BSK[i],st:'salon',w:0,t:0,h:1,inc:0,dmg:0}))];
- return[me,...s.b.map((b,i)=>{const g=b.g;return{id:'b'+i,n:b.n,rr:b.rr,sk:BSK[i],st:g.over?'fin':'jeu',gone:b.gone,w:g.wave,t:s.rk?Math.max(0,b.k/30-VS-PREP):Math.max(0,Math.floor(g.time)),h:Math.max(0,g.hp/maxHp(g)),inc:income(g),dmg:Math.round(Object.values(g.dealt).reduce((a,c)=>a+c,0))}})]};
+ if(!s.on)return[me,...BOTS.slice(0,s.n).filter((_,i)=>Date.now()-s.t0>500+600*Math.min(i,2)).map(([n,rr],i)=>({id:'b'+i,bot:1,n,rr,sk:BSK[i],st:'salon',w:0,t:0,h:1,inc:0,dmg:0}))];
+ return[me,...s.b.map((b,i)=>{const g=b.g;return{id:'b'+i,bot:1,n:b.n,rr:b.rr,sk:BSK[i],st:g.over?'fin':'jeu',gone:b.gone,w:g.wave,t:s.rk?Math.max(0,b.k/30-VS-PREP):Math.max(0,Math.floor(g.time)),h:Math.max(0,g.hp/maxHp(g)),inc:income(g),dmg:Math.round(Object.values(g.dealt).reduce((a,c)=>a+c,0))}})]};
 function simGo(d){const s=NET.sim,seed=1+Math.floor(Math.random()*2e9);
  // s = part des vagues où il achète ; le dernier joueur d'une partie à 4 ou plus quitte vague 5, pour voir ce cas
- s.b=BOTS.slice(0,s.n).map(([n,rr],i)=>({n,rr,k:0,g:newGame(d,seed),s:1-i%4*.18,quit:s.n>2&&i===s.n-1}));for(const b of s.b){b.g.time-=VS;bot(b.g)}s.on=1;s.acc=0;s.tk=0;NET.onGo({seed,d,r:s.rk?['me',...s.b.map((_,i)=>'b'+i)]:0})}
+ s.b=BOTS.slice(0,s.n).map(([n,rr],i)=>({n,rr,k:0,g:newGame(d,seed),s:1-i%4*.18,quit:NET.dev&&s.n>2&&i===s.n-1}));for(const b of s.b){b.g.time-=VS;bot(b.g)}s.on=1;s.acc=0;s.tk=0;NET.onGo({seed,d,r:s.rk?['me',...s.b.map((_,i)=>'b'+i)]:0})}
 NET.simStep=dt=>{const s=NET.sim;if(!s?.on)return;s.acc+=dt;s.tk+=dt;let k=0;
  while(s.acc>=1/30&&k++<20){s.acc-=1/30;for(const b of s.b){const g=b.g;if(g.over||b.gone)continue;b.k++;step(g,1/30);if(s.rk&&g.over===2)endless(g);if(g.newRound){g.newRound=0;if(b.quit&&g.wave>=5)b.gone=1;else if(Math.random()<b.s)bot(g)}}}
  if(k>=20&&!s.rk)s.acc=0;if(s.tk>1){s.tk=0;NET.on()}};

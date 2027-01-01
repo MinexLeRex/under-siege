@@ -213,7 +213,7 @@ function modal(h,c=''){$('modal').className='over '+c;$('mbox').innerHTML=h;$('m
 function closeM(){$('modal').hidden=true;mode='';if(!demo)paused=0}
 function pause(){
  if(demo||S.over||mode)return;save();mode='pause';
- modal( `<h2>${$T(1719)}</h2>${S.co&&!co.L.solo? `<p>${$T(142)}</p>`:S.kind==='rank'? `<p>${$T(143,[signe(RRP[rkPlace().hi-1])])}</p>`:''}<button class="big" data-a="close">${$T(136)}</button><div class="two" style="margin-top:8px"><button data-a="snd">${$T(137,[icon(opts.snd?'snd':'mute'),opts.snd?$M( $T(144)):$M( $T(145))])}</button><button data-a="num">${$T(138,[opts.num?$M( $T(144)):$M( $T(145))])}</button><button data-a="cer">${$T(139,[opts.cer!==0?$M( $T(144)):$M( $T(145))])}</button><button data-a="bld">${$T(140,[bdActif()?esc(bdActif().n):$M( $T(146))])}</button><button data-a="help">${$T(11)}</button><button data-a="quit">${$T(141)}</button></div>${S.kind==='sim'? `<button class="big alt" data-a="simend">${$T(147)}</button>`:''}`)
+ modal( `<h2>${$T(1719)}</h2>${S.co&&!co.L.solo? `<p>${$T(142)}</p>`:S.kind==='rank'? `<p>${$T(143,[signe(RRP[rkPlace().hi-1])])}</p>`:''}<button class="big" data-a="close">${$T(136)}</button><div class="two" style="margin-top:8px"><button data-a="snd">${$T(137,[icon(opts.snd?'snd':'mute'),opts.snd?$M( $T(144)):$M( $T(145))])}</button><button data-a="num">${$T(138,[opts.num?$M( $T(144)):$M( $T(145))])}</button><button data-a="cer">${$T(139,[opts.cer!==0?$M( $T(144)):$M( $T(145))])}</button><button data-a="bld">${$T(140,[bdActif()?esc(bdActif().n):$M( $T(146))])}</button><button data-a="help">${$T(11)}</button><button data-a="quit">${$T(141)}</button></div>${S.kind==='sim'&&NET.dev? `<button class="big alt" data-a="simend">${$T(147)}</button>`:''}`)
 }
 function market(){
  let k='N';mode='market';
@@ -493,7 +493,7 @@ function wiki(){
 }
 // Tours premium : achetées avec des gemmes, ou gagnées (pass, coffres). L'essai en partie est gratuit pour tous.
 const owned=()=>{try{return JSON.parse(window.TSStore?.owned?.()||'[]')}catch{return[]}};
-const mayUse=i=>i<15?prog.sk.includes(i):mo.to.includes(i-15)||owned().includes(PREMIUM[i-15].id);
+const mayUse=i=>i<15?test()||prog.sk.includes(i):mo.to.includes(i-15)||owned().includes(PREMIUM[i-15].id);
 function skins(t){pers=1;sTab=t||sTab;bAsk='';boutq('sty','')} // écran Personnalisation : tous les objets de style
 window.tsPurchased=()=>{const n=gemTake();enLine();if(mode==='boutique')boutq(bTab,n? `<b class="pos">${$T(409,[nb(n)])}</b>`:'');}; // appelé par l'application après un achat
 function acts(e){
@@ -606,14 +606,14 @@ function multi(){
  mode='multi';
  modal( `<h2>${$T(352)} <claude-share></claude-share></h2><p>${$T(467)}</p><button class="big" data-a="create">${$T(468)}</button>\n <div class="code"><input id="code" maxlength="4" placeholder="${$T(469)}" autocapitalize="characters" autocomplete="off" aria-label="${$T(470)}"><button data-a="join">${$T(471)}</button></div><p id="merr" class="err"></p><div id="onl">${online()}</div><div id="dev">${devRow()}</div><button class="big alt" data-a="close">${$T(257)}</button>`);
 }
-const devRow=()=>NET.dev? `<p>${$T(472)}</p><button class="big alt" data-a="sim">${$T(473)}</button>`:'';
+const botOk=()=>NET.dev||test(),devRow=()=>botOk()? `<p class="vt">${$T(1829)}</p><button class="big alt" data-a="sim">${$T(1830)}<small>${$T(1831)}</small></button>`:'';
 async function enter(code,host){
  const er=t=>{const e=$('merr');if(e)e.textContent=t};if(!NET.room)return er( $T(474));er( $T(475));
  try{pub('salon');await NET.join(code,host);if(mode!=='multi'){NET.leave();return}salon()}catch{pub('menu');er( $T(476))}
 }
 function salon(soft){
  if(!NET.race){if(mode==='salon')multi();return}mode='salon';const l=NET.racers().filter(p=>!p.gone),h=NET.isHost();
- const html= `<h2>${$T(477)}</h2><div class="cd">${esc(NET.code)}</div><p>${NET.sim? $T(479): $T(480)}</p><div>${l.map(p=>`<div class="lr${lrC(p)}">${badge(p.rr)}<span>${nomJ(p)}${p.host? `<small>${$T(481)}</small>`:''}</span><em>${p.st==='jeu'? $T(1800,[p.w]):rname(p.rr)}</em></div>`).join('')}</div>${h? `<div class="${NET.sim?'two':''}">${NET.sim? `<button data-a="simn">${$T(483,[NET.sim.n+1])}</button>`:''}<button id="sdiff" data-a="rdiff">${NET.sim?'': `${$T(484)} `}${opts.d? $T(485): $T(486)}</button></div><button class="big" data-a="launch">${$T(482)}</button>`: `<p>${$T(487)}</p>`}<button class="big alt" data-a="leave">${$T(478)}</button>`;
+ const html= `<h2>${$T(477)}</h2>${NET.sim?'':`<div class="cd">${esc(NET.code)}</div>`}<p>${NET.sim? $T(1832): $T(480)}</p><div>${l.map(p=>`<div class="lr${lrC(p)}">${badge(p.rr)}<span>${nomJ(p)}${p.host? `<small>${$T(481)}</small>`:''}</span><em>${p.st==='jeu'? $T(1800,[p.w]):rname(p.rr)}</em></div>`).join('')}</div>${h? `<div class="${NET.sim?'two':''}">${NET.sim? `<button data-a="simn">${$T(483,[NET.sim.n+1])}</button>`:''}<button id="sdiff" data-a="rdiff">${NET.sim?'': `${$T(484)} `}${opts.d? $T(485): $T(486)}</button></div><button class="big" data-a="launch">${$T(482)}</button>${!NET.sim&&l.length<2&&botOk()? `<button class="big alt" data-a="sim">${$T(1833)}<small>${$T(1831)}</small></button>`:''}`: `<p>${$T(487)}</p>`}<button class="big alt" data-a="leave">${$T(478)}</button>`;
  if(soft){if($('mbox')._h!==html)$('mbox').innerHTML=html}else modal(html);$('mbox')._h=html
 }
 function raceGo(g){if(mode!=='salon'&&!(mode==='end'&&isRace()))return;NET.seen={};closeM();barOpen=0;const s=newGame(g.d,g.seed);s.kind=NET.sim?'sim':'race';const l=NET.racers().filter(p=>!p.gone);if(l.length>1)s.time-=VS;start(s);pub('jeu');raceBar();if(l.length>1)vsOpen(l,g.d);else go()}
@@ -638,9 +638,9 @@ function skinAnim(){document.querySelectorAll('#mbox canvas').forEach(c=>{const 
 function tryGame(i){const s=newGame(0);s.kind='try';s.skin=i;s.gold=50000;addUpg(s,'Mana Shield');addUpg(s,'Spiked Barricades');closeM();start(s);banner( $T(511), $T(1704),3)}
 function multiActs(a,e){
  if(a==='create')enter(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),1);
- if(a==='sim')NET.simOpen({n:prog.name,rr:prog.rr}).then(()=>salon());if(a==='simn'){NET.sim.n={1:3,3:7,7:1}[NET.sim.n];salon(1)}if(a==='simend'){closeM();S.over=1;S.clear=0;finish()}
+ if(a==='sim')NET.simOpen({...moi(),n:prog.name,rr:prog.rr,sk:mySkin()}).then(()=>salon());if(a==='simn'){NET.sim.n={1:3,3:7,7:1}[NET.sim.n];salon(1)}if(a==='simend'){closeM();S.over=1;S.clear=0;finish()}
  if(a==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?enter(c,0):$('merr').textContent= $T(512)}
- if(a==='unq'){NET.qLeave();NET.leave();closeM()}if(a==='requeue'){rkLeave().then(()=>{closeM();menu();ranked()})}if(a==='rksim'){NET.qLeave();NET.simOpen({n:prog.name,rr:prog.rr},1).then(()=>{if(mode==='file'){pub('salon');NET.sim.t0=0;NET.launch(1)}})}
+ if(a==='unq'){NET.qLeave();NET.leave();closeM()}if(a==='requeue'){rkLeave().then(()=>{closeM();menu();ranked()})}if(a==='rksim'){NET.qLeave();NET.simOpen({...moi(),n:prog.name,rr:prog.rr,sk:mySkin()},1).then(()=>{if(mode==='file'){pub('salon');NET.sim.t0=0;NET.launch(1)}})}
  if(a==='rdiff'){opts.d=opts.d?0:1;store.set('opts',opts);salon(1)}if(a==='launch')NET.launch(opts.d);
  if(a==='leave'){rkLeave();closeM();menu()}if(a==='salon'){if(NET.sim)NET.sim.on=0;closeM();menu();pub('salon');salon()}
  if(a==='rank'){if(NET.race)rkLeave();closeM();menu();ladder('rank')}if(a==='lsolo'){closeM();menu();ladder('solo')}if(a==='skins'){sTab='tours';boutq('sty','')}if(a==='try')tryGame(prv);if(a==='equip'){if(mayUse(prv)){opts.skin=prv;store.set('opts',opts);preview(prv)}else achTour(prv-15)}
@@ -684,6 +684,9 @@ function enInfo(){mode='energie';const e=energie(),n=e.ok;modal( `<h2>${n? $T(25
 const GU0=()=>({v:1,ge:0,g:'',nom:'',emb:0,pt:0,d:{},w:0,bd:0,cl:0,k:0,na:0}),MO0=()=>({au:[],uau:-1,bd:0,gu:GU0(),to:[],c:[0],ti:[0],ca:[],ef:[],cu:[],uc:0,ut:0,uca:-1,uef:-1,ucu:-1,vip:0,np:0,gr:0,cb:0,co:0,pit:0,sp:0,bf:[],bm:[],day:{},pass:{}}),mo=prog.mo=Object.assign(MO0(),prog.mo);{const q=mo.gu;if(!q.v){q.v=1;q.ge=0;q.rb=Object.values(q.d||{}).reduce((a,x)=>a+x,0)}}
 const sauve=()=>store.set('prog',prog);
 setTimeout(()=>{if(mo.gu.rb){const n=mo.gu.rb;delete mo.gu.rb;sauve();META.add(n)}},0); // 1.41 : les éclats META déjà donnés à la guilde sont rendus
+// Phase de test : tout est débloqué à chaque lancement (VIP, pass premium, tours, objets, builds). Sans rien changer en partie
+function toutTest(){if(!test())return;const n=(a,b)=>Array.from({length:b-a},(_,i)=>a+i),s=clSais(),q=passe0(),A={au:n(0,AURAS.length),to:n(0,PREMIUM.length).filter(i=>!PREMIUM[i].sz||PREMIUM[i].sz<=s),c:n(0,COUL.length),ti:[...n(1,TITRES.length),100+saison().n,...n(200,200+TIT_G.length),...n(300,300+SAIS.length)],ca:n(0,CADRES.length),ef:n(0,EFFETS.length),cu:n(0,CURS.length),bf:n(B_FL,B_NF),bm:n(B_ML,B_NM)};
+ gratis(()=>{for(const k in A)for(const i of A[k])if(!mo[k].includes(i))mo[k].push(i);mo.vip=Math.max(mo.vip,Date.now()+VIP_J*864e5);mo.sp=1;mo.bd=Math.max(mo.bd,BD_ACH)});if(!q.pr){q.pr=1;mo.tst.pr=q.s}sauve()}
 const vip=()=>{let v=mo.vip;try{v=Math.max(v,Number(window.TSStore?.vip?.())||0)}catch{}return v>Date.now()?v:0},sansPub=()=>!!vip()||!!mo.sp||owned().includes('sans_pub');
 const coulOk=i=>i===COUL_VIP?!!vip():mo.c.includes(i);
 const moi=()=>({c:coulOk(mo.uc)?mo.uc:0,ti:mo.ut,ca:mo.uca+1,vp:vip()?1:0});
@@ -704,8 +707,8 @@ const gTx=([k,v])=>({en: $T(541,[v]),gem: $T(187,[nb(v||0)]),cb: $T(542),co: $T(
 // Sans serveur (artefact, hors application), tout se passe ici comme avant.
 // Phase de test (TS_TEST) : tout est gratuit dans la boutique. mo.tst note ce qui a été pris ainsi, pour le retirer à l'ouverture des ventes
 const test=()=>!!window.TS_TEST&&!venteOk(),gOk=n=>test()||prog.gem>=n,gPaie=n=>{if(!test())prog.gem-=n},gSolde=()=>test()?'∞':nb(prog.gem);
-function gratis(f){ // fait f et note les objets reçus
- if(!test())return f();const t=mo.tst||(mo.tst={vip:mo.vip,sp:mo.sp,bd:mo.bd,pr:0,l:[]}),a={};for(const k of BQL)a[k]=mo[k].slice();const r=f();for(const k of BQL)for(const v of mo[k])if(!a[k].includes(v))t.l.push([k,v]);sauve();return r}
+let grOn=0;function gratis(f){ // fait f et note les objets reçus
+ if(!test()||grOn)return f();grOn=1;const t=mo.tst||(mo.tst={vip:mo.vip,sp:mo.sp,bd:mo.bd,pr:0,l:[]}),a={};for(const k of BQL)a[k]=mo[k].slice();const r=f();grOn=0;for(const k of BQL)for(const v of mo[k])if(!a[k].includes(v))t.l.push([k,v]);sauve();return r}
 function finTest(){const t=mo.tst;if(!t||test())return;for(const[k,v]of t.l)mo[k]=mo[k].filter(x=>x!==v);mo.vip=t.vip;mo.sp=t.sp;mo.bd=t.bd;if(t.pr===mo.pass.s)mo.pass.pr=0;delete mo.tst;if(!mo.ti.includes(mo.ut))mo.ut=0;if(!mo.c.includes(mo.uc))mo.uc=0;if(!mo.au.includes(mo.uau))mo.uau=-1;for(const k of['ca','ef','cu'])if(!mo[k].includes(mo['u'+k]))mo['u'+k]=-1;if(!mayUse(opts.skin)){opts.skin=0;store.set('opts',opts)}sauve()}
 const bq={on:!!(window.TS_BANQUE&&window.TSCompte)&&!window.TS_TEST,p:Promise.resolve(),vol:0,t:0,ok:0,rep:0},BQL=['au','to','c','ti','ca','ef','cu','bf','bm'],BQN=['cb','co','pit','bd','sp','es','pd'];
 function bqApp(B){ // recopie les comptes du serveur
@@ -735,6 +738,8 @@ window.tsBqEff=async()=>{if(!bq.on)return;const r=await fetch(TS_BANQUE,{method:
 // Donne un gain et renvoie ce qui a été reçu ; un objet déjà possédé devient des gemmes
 function donner([k,v]){
  if(bq.rep)return[k,v];
+ if(mo.tst&&!grOn&&test()){ // gagné pour de vrai pendant le test : gardé après
+  const j=mo.tst.l.findIndex(q=>q[0]===k&&q[1]===v);if(j>=0){mo.tst.l.splice(j,1);sauve();return[k,v]}if(k==='vip')mo.tst.vip=Math.max(Date.now(),mo.tst.vip||0)+v*864e5}
  const pris=(l,i)=>{l.push(i);return[k,i]},hasard=a=>a[Math.floor(Math.random()*a.length)],LC=[...COUL.keys()].filter(i=>i&&i!==COUL_VIP&&i!==COUL_PASS),LT=[...TITRES.keys()].filter(i=>i),LP=[...Array(PREM_G).keys()],dbl=['gem',k==='to'?200:60];let g=[k,v];
  if(k==='cos'){const a=LC.filter(i=>!mo.c.includes(i)).map(i=>['c',i]).concat(LT.filter(i=>!mo.ti.includes(i)).map(i=>['ti',i]));return donner(a.length?hasard(a):dbl)}
  if('c ti to'.split(' ').includes(k)&&v===undefined){const a=(k==='c'?LC:k==='ti'?LT:LP).filter(i=>!mo[k].includes(i));return donner(a.length?[k,hasard(a)]:dbl)}
@@ -764,7 +769,7 @@ const premTours=(tS=0)=>`<div class="g3">${PREMIUM.map((s,i)=>{const u=mayUse(15
 const stCarte=()=> `<div class="car"><small>${$T(587)}</small><div class="lr${lrC({...moi(),me:1})}">${badge(prog.rr)}<span>${nomJ({...moi(),n:prog.name})}</span><em>${prog.rr} RR</em></div></div>`,stCoul=()=> `<h3>${$T(588)} <small>${$T(537,[PRIX_C,eur(PRIX_C)])}</small></h3><div class="g4">${COUL.map(([n,c],i)=>{const o=coulOk(i),q=moi().c===i,a='ac'+i;return`<button class="car ce${q?' sel':''}${bAsk===a?' ask':''}" data-b="${o?'uc'+i:i===COUL_VIP?'tvip':i===COUL_PASS?'pass':a}">${i===COUL_VIP?'<i class="vipt">VIP</i>':''}<i class="sw" style="background:${c||'#f8eedd'}"></i><b style="color:${c}">${n}</b><small>${q?$M( $T(589)):o? $T(583):i===COUL_VIP? $T(590):i===COUL_PASS?$M( $T(1801)):bAsk===a? $T(310):PRIX_C}</small></button>`}).join('')}</div>`,stTitre=()=> `<h3>${$T(591)} <small>${$T(537,[PRIX_T,eur(PRIX_T)])}</small></h3><div class="g2 tts">${[...new Set([...TITRES.keys(),...mo.ti])].map(i=>{const o=mo.ti.includes(i),q=mo.ut===i,a='at'+i;return`<button class="car${q?' sel':''}${bAsk===a?' ask':''}" data-b="${o?'ut'+i:a}"><b>${titreN(i)|| $T(592)}</b><small>${q?$M( $T(1802)):o? $T(583):bAsk===a? $T(593):PRIX_T}</small></button>`}).join('')}</div>`,stCadre=()=> `<h3>${$T(594)}</h3><div class="g3">${CADRES.map((n,i)=>objet('ca',i,n,bk(16+i,62),mo.uca)).join('')}${objet('ca',-1, $T(592),'<i class="bk" style="--s:62px;background:none"></i>',mo.uca)}</div>`,stCombat=()=> `<h3>${$T(595)}</h3><div class="g3">${EFFETS.map((n,i)=>objet('ef',i,n,bk(21+i,58),mo.uef)).join('')}${objet('ef',-1, $T(592),'<i class="bk" style="--s:58px;background:none"></i>',mo.uef)}</div><h3>${$T(596)}</h3><div class="g3">${CURS.map((n,i)=>objet('cu',i,n[2],bk(26+i,58),mo.ucu)).join('')}${objet('cu',-1, $T(592),'<i class="bk" style="--s:58px;background:none"></i>',mo.ucu)}</div><p class="ct">${$T(597)}</p>`;
 // ---- personnalisation : aperçu de ce qui est équipé, puis un onglet par sorte d'objet ----
 const PT=[['tours', $T(2),'to'],['auras', $T(598),'Energy Pulse'],['coul', $T(588),'c'],['titre', $T(591),'ti'],['cadre', $T(599),20],['combat', $T(600),23]];
-const tourDefi=()=>{const b=prog.best;return `<h3>${$T(601)} <small>${prog.sk.length} / ${SKINS.length}</small></h3><p class="ct">${$T(602,[clock(b[0]),clock(b[1]),prog.sk.reduce((a,i)=>a+SKINS[i].pt,0)])}</p><div class="g3">${SKINS.map((s,i)=>{const o=mayUse(i),q=opts.skin===i;return`<button class="car ce${q?' sel':''}${o?'':' ferme'}" data-s="${i}">${vt(i,78)}<b>${s.n}</b>${o?`<span class="bt ${q?'vert':''}">${q? $T(507): $T(585)}</span>`:`<small>${s.c}</small>`}</button>`}).join('')}</div>`};
+const tourDefi=()=>{const b=prog.best;return `<h3>${$T(601)} <small>${SKINS.filter((s,i)=>mayUse(i)).length} / ${SKINS.length}</small></h3><p class="ct">${$T(602,[clock(b[0]),clock(b[1]),prog.sk.reduce((a,i)=>a+SKINS[i].pt,0)])}</p><div class="g3">${SKINS.map((s,i)=>{const o=mayUse(i),q=opts.skin===i;return`<button class="car ce${q?' sel':''}${o?'':' ferme'}" data-s="${i}">${vt(i,78)}<b>${s.n}</b>${o?`<span class="bt ${q?'vert':''}">${q? $T(507): $T(585)}</span>`:`<small>${s.c}</small>`}</button>`}).join('')}</div>`};
 function perso(msg){
  if(!PT.some(q=>q[0]===sTab))sTab=sTab==='pseudo'?'coul':'tours';bTab='sty';mode='boutique';
  const H={tours:()=>tourDefi()+ `<h3>${$T(603)}</h3>`+premTours()+ `<p class="ct">${$T(604)}</p>`,auras:()=>auTab()+saisCarte(),coul:stCoul,titre:stTitre,cadre:stCadre,combat:stCombat};
@@ -893,7 +898,7 @@ function chTick(dt){if(mode!=='chance')return;const C=S.co;if(C)chT=C.choix/(C.v
 function nJ(){return prog.nj??(prog.solo.g+prog.g+prog.duo.g+(META.data()?.g||0))}
 const ETAPES=[[1,['bPass','bShop','bSkins','bRap'], $T(698)],[2,['bPlay','bRank'], $T(349)],[3,['bMeta','bBuild'], $T(699)],[4,['bMulti','bCoop'], $T(700)],[5,['bGuild'], $T(515)]];
 const toutVu=()=>!!store.get('tout',0);
-function etapes(){prog.nj??=nJ();const n=nJ(),t=toutVu(),x=ETAPES.find(e=>e[0]>n);for(const[k,l]of ETAPES)for(const i of l)$(i).classList.toggle('pas',!t&&k>n);
+function etapes(){prog.nj??=nJ();const n=nJ(),t=toutVu()||test(),x=ETAPES.find(e=>e[0]>n);for(const[k,l]of ETAPES)for(const i of l)$(i).classList.toggle('pas',!t&&k>n);
  for(const e of document.querySelectorAll('.home .t3,.home .am,.nav5')){const l=[...e.children],v=l.filter(b=>!b.classList.contains('pas')).length;e.classList.toggle('pas',!v);e.style.gridTemplateColumns=v<l.length&&v?`repeat(${v},${e.classList.contains('nav5')?'auto':'1fr'})`:''}
  const s=$('suite');s.hidden=t||!x;if(!s.hidden){const r=x[0]-n;s.innerHTML= `<span>${$T(701,[r,r>1?'s':'',x[2]])}</span><button>${$T(702)}</button>`;s.lastChild.onclick=()=>{store.set('tout',1);etapes()}}}
 const ouvert=()=>{const e=ETAPES.find(e=>e[0]===nJ());return e&&!toutVu()? `<p class="nou">${$T(703,[e[2]])}</p>`:''};
@@ -1235,7 +1240,7 @@ const duoRow=()=>({...moi(),n:prog.name,...prog.duo}),mySkin=()=>mayUse(opts.ski
 function duoTake(v){const d=prog.duo;if(v&&(Number(v.g)||0)>d.g){for(const k of['rr','g','bw','t'])d[k]=Math.max(0,Number(v[k])||0);d.p=String(v.p||'').slice(0,16);store.set('prog',prog)}else if(d.g&&(!v||v.g!==d.g||v.rr!==d.rr||v.n!==prog.name))NET.saveDuo(duoRow())}
 function duo(){
  mode='duo';const r=prog.duo,cP=mo.gr? `<span class="cout gr">${$T(513)}</span>`:`<span class="cout${energie().ok?'':' non'}">${enPic()}−${EN_C}</span>`;
- modal( `<img class="pont" src="img/pont.webp" alt="" width="462" height="300"><h2>${$T(998)} <claude-share></claude-share></h2><p>${$T(999)}</p>\n <button class="du1" data-d="lad">${badge(r.rr)}<span>${$T(1000,[rname(r.rr)])}<small>${$T(1001,[r.rr,r.bw])}</small></span></button>\n <button class="big" data-d="find">${$T(1002,[NET.cqueued().length? `<small>${$T(1005,[NET.cqueued().length])}</small>`:'',cP])}</button><p class="vt">${$T(1003)}</p><button class="big alt" data-d="create">${$T(1004,[cP])}</button><div class="code"><input id="code" maxlength="4" placeholder="${$T(469)}" autocapitalize="characters" autocomplete="off" aria-label="${$T(470)}"><button data-d="join">${$T(471)}</button></div><p id="merr" class="err"></p>\n <p class="ct"><small>${mo.gr? $T(1006): $T(1007,[EN_C])}</small></p><button class="big alt" data-a="close">${$T(257)}</button>`,'cow')
+ modal( `<img class="pont" src="img/pont.webp" alt="" width="462" height="300"><h2>${$T(998)} <claude-share></claude-share></h2><p>${$T(999)}</p>\n <button class="du1" data-d="lad">${badge(r.rr)}<span>${$T(1000,[rname(r.rr)])}<small>${$T(1001,[r.rr,r.bw])}</small></span></button>\n <button class="big" data-d="find">${$T(1002,[NET.cqueued().length? `<small>${$T(1005,[NET.cqueued().length])}</small>`:'',cP])}</button><p class="vt">${$T(1003)}</p><button class="big alt" data-d="create">${$T(1004,[cP])}</button><div class="code"><input id="code" maxlength="4" placeholder="${$T(469)}" autocapitalize="characters" autocomplete="off" aria-label="${$T(470)}"><button data-d="join">${$T(471)}</button></div><p id="merr" class="err"></p>${botOk()? `<button class="big alt" data-d="bot">${$T(1834)}<small>${$T(1831)}</small></button>`:''}\n <p class="ct"><small>${mo.gr? $T(1006): $T(1007,[EN_C])}</small></p><button class="big alt" data-a="close">${$T(257)}</button>`,'cow')
 }
 function duoLad(){mode='duolad';const r=rank(prog.duo.rr);modal( `<h2>${$T(1008)}</h2><div class="rk">${badge(prog.duo.rr,1)}<span>${rname(prog.duo.rr)}<small>${prog.duo.rr} RR${r.next? $T(446,[r.next]):''}</small><i class="pg"><i style="width:${r.p*100}%;background:${r.c}"></i></i></span></div><div id="dlad">${duoRows()}</div><p>${$T(1009)}</p><button class="big alt" data-d="back">${$T(12)}</button>`)}
 function duoRows(){
@@ -1271,9 +1276,14 @@ function coStart(go){
  const C=newCoop(go.seed,names);C.v=go.v;co={C,v:go.v,gid:go.id,base:go.id,oid:go.pair[1-me],name:o.n,seen:animT,w:0,lagT:0};
  co.L=coopLink(C,me,d=>NET.duoPub({s:{g:go.id,...d}}),go.v);co.run={code:NET.duo.code,host:NET.duo.host?1:0,auto:NET.duo.auto?1:0,g:go.id,seed:go.seed,v:go.v,me,n:names,sk:skinOf(o.sk)?o.sk:0,nv:window.TS_VER,t:Date.now()};coRun(me,skinOf(o.sk)?o.sk:0,[{me:1,n:prog.name,rr:prog.duo.rr,sk:mySkin()},o]);NET.duoPub({st:'duo'})
 }
+// Coop avec un bot : même combat, tout se passe sur l'appareil et rien n'est compté
+function coBot(){
+ NET.duoLeave();const v=vit(),n='Lyra',C=newCoop(1+Math.floor(Math.random()*2e9),[prog.name,n]);C.v=v;co={C,v,gid:'bot',base:'bot',oid:null,name:n,seen:animT,w:0,lagT:0,train:1};co.L=coopLink(C,0,()=>{},v);
+ coRun(0,15,[{me:1,...moi(),n:prog.name,rr:prog.duo.rr,sk:mySkin()},{id:'b0',bot:1,n,rr:prog.duo.rr,sk:15}]);co.L.solo=1;co.L.pk=Infinity;co.L.lag=0;co.solo0=0;coopDir(C,1,'bot')
+}
 function coRun(me,sk,l){
  const C=co.C;C.t[me].skin=mySkin();C.t[1-me].skin=sk;if(l)for(const q of C.t)q.time-=VS*co.v;co.solo0=-1;
- co.count=()=>co.solo0<0||co.solo0>=5; // quitté par son ami avant la vague 5 : la partie ne compte pas
+ co.count=()=>!co.train&&(co.solo0<0||co.solo0>=5); // quitté par son ami avant la vague 5 : la partie ne compte pas
  coLien(me);closeM();start(C.t[me]);save();coBar();if(l)vsOpen(l,2)
 }
 function coLien(me){
@@ -1359,7 +1369,7 @@ function coAmi(){
 function duoGrant(time,wave,p){const d=prog.duo,b=d.rr,x=time/ROUND*1.25-(10+b/DIV*1.6),n=Math.max(0,b+Math.round(x>=0?Math.min(150,10+x*7):Math.max(-40,x*4)));const nw=wave>d.bw;if(nw||wave===d.bw&&time>d.t){d.bw=wave;d.t=Math.floor(time);d.p=p}d.rr=n;d.g++;store.set('prog',prog);store.set('duorun',null);NET.saveDuo(duoRow());return{b,n,d:n-b,nw}}
 function coEnd(){
  const ok=co.count()&&S.time>0,r=ok?duoGrant(S.time,S.wave,co.name):null,sum=q=>Object.values(q.dealt).reduce((a,b)=>a+b,0);store.set('duorun',null);store.set('corun',null);$('race').hidden=$('wait').hidden=true;
- modal( `<h2>${$T(101,[S.wave])}</h2>${r? `<div class="rk">${badge(r.n,1)}<span>${rname(r.n)} <b class="${r.d<0?'neg':'pos'}">${signe(r.d)} RR</b><small>${$T(1067,[r.n])}</small><i class="pg"><i style="width:${rank(r.n).p*100}%;background:${rank(r.n).c}"></i></i></span></div>`: `<p><b class="gold2">${$T(1068)}</b></p>`}<p>${$T(1062,[clock(Math.max(0,S.time)),r?r.nw? ` <b class="gold2">${$T(435)}</b>`: ` ${$T(436,[prog.duo.bw])}`:''])}</p>\n <table class="bd"><tr><th>${$T(454)}</th><th>${$T(455)}</th><th>${$T(1063)}</th><th>${$T(1064)}</th><th>${$T(1065)}</th></tr>${[S,S.al].map(q=>`<tr${q===S?' class="me"':''}><td>${esc(q===S?prog.name:co.name)}</td><td>${fmt(sum(q))}</td><td>${fmt(q.kills)}</td><td>${q.falls}</td><td>${fmt(q.gave||0)}</td></tr>`).join('')}</table>\n ${NET.duo?`<button class="big" data-d="salon">${NET.duo.auto? $T(1069): $T(1070)}</button>${NET.duo.auto? `<button class="big alt" data-d="find">${$T(1037)}</button>`:''}`:''}<div class="two"><button data-d="endlad">${$T(1066)}</button><button data-d="leave">${$T(141)}</button></div>`)
+ modal( `<h2>${$T(101,[S.wave])}</h2>${r? `<div class="rk">${badge(r.n,1)}<span>${rname(r.n)} <b class="${r.d<0?'neg':'pos'}">${signe(r.d)} RR</b><small>${$T(1067,[r.n])}</small><i class="pg"><i style="width:${rank(r.n).p*100}%;background:${rank(r.n).c}"></i></i></span></div>`:co.train? `<p><b class="gold2">${$T(1835)}</b></p>`: `<p><b class="gold2">${$T(1068)}</b></p>`}<p>${$T(1062,[clock(Math.max(0,S.time)),r?r.nw? ` <b class="gold2">${$T(435)}</b>`: ` ${$T(436,[prog.duo.bw])}`:''])}</p>\n <table class="bd"><tr><th>${$T(454)}</th><th>${$T(455)}</th><th>${$T(1063)}</th><th>${$T(1064)}</th><th>${$T(1065)}</th></tr>${[S,S.al].map(q=>`<tr${q===S?' class="me"':''}><td>${esc(q===S?prog.name:co.name)}</td><td>${fmt(sum(q))}</td><td>${fmt(q.kills)}</td><td>${q.falls}</td><td>${fmt(q.gave||0)}</td></tr>`).join('')}</table>\n ${co.train? `<button class="big" data-d="bot">${$T(431)}</button>`:''}${NET.duo?`<button class="big" data-d="salon">${NET.duo.auto? $T(1069): $T(1070)}</button>${NET.duo.auto? `<button class="big alt" data-d="find">${$T(1037)}</button>`:''}`:''}<div class="two"><button data-d="endlad">${$T(1066)}</button><button data-d="leave">${$T(141)}</button></div>`)
 }
 function coQuit(){passXp(S);if(co.count()&&S.time>0&&!S.over)duoGrant(S.time,S.wave,co.name);co.L.solo||NET.duoPub({s:{g:co.gid,solo:1}});store.set('duorun',null);store.set('corun',null);S.over=1;closeM();menu();const r=NET.duo;setTimeout(()=>{if(NET.duo===r)NET.duoLeave()},400)}
 // Chaque joueur paie sa partie au lancement : on vérifie ici qu'il a de quoi, avant d'entrer dans un salon ou de chercher
@@ -1368,6 +1378,7 @@ function duoActs(a){
  if(a==='create')coPaye(()=>duoEnter(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),1));
  if(a==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?coPaye(()=>duoEnter(c,0)):$('merr').textContent= $T(512)}
  if(a==='find'){if(mode==='end'){NET.duoLeave();closeM();menu()}if(mode==='duosalon'){duoFind();return}coPaye(duoFind)}if(a==='unq'||a==='inv'){NET.cqLeave();closeM();a==='inv'?duoActs('create'):duo()}
+ if(a==='bot'){closeM();menu();closeM();coBot();return}
  if(a==='lad')duoLad();if(a==='back')duo();if(a==='go')NET.duoGo(vit());if(/^v[123]$/.test(a)){opts.cv=+a[1];store.set('opts',opts);if(mode==='duosalon'){NET.duoPub({v:vit()});duoSalon(1)}else if(mode==='cfile')cfUI()}if(a==='solo')co.L.alone();if(a==='quit'){if(!co.q){co.q=1;return}co.q=0;coQuit()}
  if(a==='ret')coRevient();if(a==='retx'){coR=null;NET.duoLeave();closeM();menu()}if(a==='fui'){coR=null;coFui(coOubli());closeM();menu();duoLad()}
  if(a==='salon'){closeM();menu();if(!mo.gr&&!energie().ok){NET.duoLeave();enInfo();return}NET.duoPub({st:'salon',s:null,rr:prog.duo.rr,sk:mySkin()});duoSalon()}
@@ -1398,7 +1409,7 @@ function ranked(){offre(()=>ranked1())}
 function ranked1(){mode='file';if(!NET.sim)NET.qJoin(prog.rr);modal('');fileUI()}
 function fileUI(){
  const l=NET.queued(),st=NET.qState(),n=st?.m?PLACES:Math.max(1,Math.min(PLACES,l.length)),no=!NET.room&&!NET.off,at=Math.floor((Date.now()-(l.find(p=>p.me)?.q||Date.now()))/1000);
- const html= `<h2>${$T(349)} <claude-share></claude-share></h2><p>${$T(1091,[EN_C])}</p>${rrTab()}\n ${no?`<p><b class="gold2">${NET.off? $T(1018):cnx()}</b></p>`:`<div class="qn"><b>${n}</b> / ${PLACES}<small>${st?.m? $T(1094):NET.off? $T(1095): $T(1096,[ECART+ECART_S*Math.floor(at/5)*5])}</small><i class="pg"><i style="width:${n/PLACES*100}%;background:#ffd76a"></i></i></div><div>${st?.m?'':l.slice(0,PLACES).map(p=>`<div class="lr${lrC(p)}">${badge(p.rr)}<span>${nomJ(p)}</span><em>${rname(p.rr)}</em></div>`).join('')}</div>`}\n <p>${$T(1092,[ATT_BOT])} <i class="vipt bot">BOT</i>.</p><p>${$T(1093)}</p>${NET.dev? `<button class="big alt" data-a="rksim">${$T(1097)}<small>${$T(1098)}</small></button>`:''}<button class="big alt" data-a="unq">${no? $T(257): $T(1099)}</button>`;
+ const html= `<h2>${$T(349)} <claude-share></claude-share></h2><p>${$T(1091,[EN_C])}</p>${rrTab()}\n ${no?`<p><b class="gold2">${NET.off? $T(1018):cnx()}</b></p>`:`<div class="qn"><b>${n}</b> / ${PLACES}<small>${st?.m? $T(1094):NET.off? $T(1095): $T(1096,[ECART+ECART_S*Math.floor(at/5)*5])}</small><i class="pg"><i style="width:${n/PLACES*100}%;background:#ffd76a"></i></i></div><div>${st?.m?'':l.slice(0,PLACES).map(p=>`<div class="lr${lrC(p)}">${badge(p.rr)}<span>${nomJ(p)}</span><em>${rname(p.rr)}</em></div>`).join('')}</div>`}\n <p>${$T(1092,[ATT_BOT])} <i class="vipt bot">BOT</i>.</p><p>${$T(1093)}</p>${botOk()? `<button class="big alt" data-a="rksim">${$T(1836)}<small>${$T(1831)}</small></button>`:''}<button class="big alt" data-a="unq">${no? $T(257): $T(1099)}</button>`;
  if($('mbox')._h!==html){$('mbox').innerHTML=html;$('mbox')._h=html}
 }
 function rankGo(g){
@@ -1501,7 +1512,7 @@ Object.assign(NET,{on:netChange,onRow:netRow,onMeta:metaNet,onDuo:duoNet,onDuoRo
 store.set('race',null); // avant la 1.25, une partie entre amis interrompue comptait pour le rang
 {const r=store.get('rankrun',null);if(r){const p=Math.min(PLACES,Math.max(1,Number(r.p)||PLACES)),o=grant(p,Number(r.w)||1);prog.lp={p,lo:p,d:o.d};store.set('prog',prog)}} // page fermée en pleine partie classée
 {const r=store.get('run',null),c=store.get('crun',null);if(r){if(!c||r.time>c.time)store.set('crun',{...r,cas:1,rr0:undefined});store.set('run',null)}} // ancienne partie classée en solo : elle continue en partie solo
-finTest();META.finTest();if(!coRet())coOubli(); // sinon la partie coop quittée est proposée à l'ouverture
+finTest();META.finTest();toutTest();if(!coRet())coOubli(); // sinon la partie coop quittée est proposée à l'ouverture
 if(lsG('deb')===null)store.set('deb',lsG('prog')===null?1:9);menu();gemTake();NET.init();setTimeout(()=>suivi(),6000);
 
 const hot=window.claude?.hot;hot?.snapshot?.(()=>{if(S.kind==='rank')store.set('rankrun',null);return{run:demo||S.over||S.co||S.kind==='rank'?null:snap()}});hot?.ready?.(d=>{if(d?.run){start(d.run);pause()}});

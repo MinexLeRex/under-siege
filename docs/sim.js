@@ -131,7 +131,7 @@ function glob(S){
  return S.pow*(1+S.mast*maxHp(S))*(1+(S.mana>0&&!S.broken?S.arc*maxMana(S):0))*(1+S.ring*(S.bty-1)*2)*S.reinc*(S.fur>S.clock?1.5:1)*(S.rage&&S.hp<maxHp(S)*.5?S.rage:1)*(S.al&&S.al.down?1+S.rempart:1);
 }
 function wMult(S,w,own){
- let m=(w.n==='Arc de liaison'&&S.al?Math.max(S.bon.M,S.al.bon.M):S.bon[w.t])*(w.g>=900?S.far:S.near)*(S.mode[w.m]||1)*(w.r===0?S.eng:1)*S.G;
+ let m=(w.n==='Arc de liaison'&&S.al?Math.max(S.bon.M,S.al.bon.M):S.bon[w.t])*(w.g>=900?S.far:S.near)*(S.mode[w.m]||1)*(w.r===0?S.eng:1)*S.G;if(S.plat&&w.d)m*=1+S.plat[w.t]/w.d; // dégâts en plus à chaque coup (arbre META)
  if(w.fire)m*=S.fire;if(w.frost)m*=1+S.cold;
  switch(w.n){
   case'Impaler':case'Knives':m*=(1+.5*S.spkA)*(.5+.5*S.spkM);break;
