@@ -279,7 +279,7 @@ claude-share{float:right;font:500 15px Aleg,sans-serif;--claude-color:#f4ecd8;--
 .bdl{display:grid;gap:7px}.bdl>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bdi{display:flex;flex-wrap:wrap;gap:4px;min-height:34px;align-items:center}.bdi .ic{width:32px;height:32px;border:1px solid var(--or);border-radius:4px;overflow:hidden}.bdi.gr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.bdi.gr button,.bdi.gr>i{padding:0;min-height:0;min-width:0;aspect-ratio:1;border:1px dashed rgba(201,162,74,.5);border-radius:5px;background:rgba(0,0,0,.3)}.bdi.gr .ic{width:100%;height:100%;border:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.two .on{border-color:var(--gold);color:var(--gold)}
 button.wk.bdk{width:100%;text-align:left;background:none;border-width:1px 0 0;border-radius:0}.bdk.on{background:rgba(255,194,58,.13)!important;box-shadow:inset 3px 0 0 var(--gold)}.bdk i{font-style:normal}.big.colle{position:sticky;bottom:0;z-index:2}
 .ech.gu{background:radial-gradient(circle at 50% 120%,#7a4a1c,#2a2145 62%,#1d1733);height:clamp(112px,20dvh,160px)}.ech.gu0{height:clamp(64px,10dvh,90px)}.gs .ic{width:54px;height:54px;border:2px solid var(--or);border-radius:50%;overflow:hidden}.ong.n4{grid-template-columns:repeat(4,1fr)}
-.gem{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.gem button{padding:0;min-height:0;min-width:0;border-radius:50%;overflow:hidden;aspect-ratio:1}.gem .ic{width:100%;height:100%;display:block}.gem .on{box-shadow:0 0 0 2px var(--gold),0 0 12px var(--gold)}
+
 .bos{text-align:center;border-color:var(--k)}.bos canvas{width:210px;max-width:100%;height:auto;display:block;margin:-6px auto}.bos h3{color:var(--k)}.gup .li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}.gup .li .ic{width:44px;height:44px}.gup{display:grid;gap:6px}.gup i:not(.pg):not(.pg i):not(.ic){font-style:normal;font-size:.85em;opacity:.8}.rgg{display:grid;grid-template-columns:1fr auto;gap:2px 8px}.rgg span{grid-column:1/3;font-size:14px;line-height:1.25}
 @media(max-height:560px){.gs{transform:scale(.85)}}
 
@@ -308,7 +308,7 @@ button.lr.gmb{width:100%;text-align:left;border:0;box-shadow:none;border-radius:
 /* ---- une seule direction artistique : pierre lilas, nuit violette, or ancien ---- */
 .bdg{position:relative;width:40px;height:40px;background:url(img/rangs.webp) calc(var(--t)*100%/7) 0/800% 100%}.bdg.xl{width:92px;height:92px}
 .bdg u{position:absolute;left:0;right:0;bottom:-3%;display:flex;justify-content:center;gap:4%}.bdg u i{width:15%;aspect-ratio:1;transform:rotate(45deg);background:linear-gradient(135deg,#fff3c4,var(--c));border:1px solid #1a1030}
-.bla{display:inline-block;flex:none;width:var(--s);height:var(--s);background:url(img/blasons.webp) calc(var(--t)*100%/7) 0/800% 100%}
+us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111);vertical-align:middle}us-bla[m]{height:var(--s)}us-bla canvas{display:block;width:100%;height:100%}
 .mn,#bCasual::before,#bPlay::before,#bRap::before,#bMeta::before,#bMulti::before,#bCoop::before,#bGuild::before{content:'';display:inline-block;flex:none;width:var(--s,38px);height:var(--s,38px);background:url(img/menu.webp) calc(var(--x)*20%) calc(var(--y)*100%)/600% 200%}
 #bCasual{--x:0;--y:0}#bPlay{--x:1;--y:0}#bRap{--x:2;--y:0}#bMeta{--x:3;--y:0}#bCoop{--x:4;--y:0}#bMulti{--x:5;--y:0}#bGuild{--x:0;--y:1}
 /* logo */
@@ -328,7 +328,7 @@ button.lr.gmb{width:100%;text-align:left;border:0;box-shadow:none;border-radius:
 /* menu */
 .rk b{font-family:Cinzel,serif;font-size:18px}
 .g3 .ce .bt,.gpk .bt{min-height:42px;padding:3px 4px}
-.bt:has(small){min-height:54px}.big:has(small){min-height:62px}.gem .bla{width:100%;height:100%;display:block}
+.bt:has(small){min-height:54px}.big:has(small){min-height:62px}
 /* rien derrière les coins coupés */
 .big.alt,.bt.alt{background:none}.plq{background-clip:padding-box}
 .cout{text-shadow:none}
@@ -428,3 +428,22 @@ button.lr.gmb{width:100%;text-align:left;border:0;box-shadow:none;border-radius:
 #lance.meta{background:radial-gradient(circle,rgba(20,14,60,.35),rgba(6,4,20,.94) 80%);animation:voil .7s both}#lance .ptl{width:min(150vw,105vh);aspect-ratio:1;background:url(img/portail.webp) 50%/contain no-repeat;animation:ptl 1.5s both cubic-bezier(.4,0,.7,1)}#lance .ptl.b{opacity:.6;mix-blend-mode:screen;animation:ptl2 1.5s both}@keyframes ptl{0%{opacity:0;transform:scale(.05)}30%{opacity:1}100%{opacity:1;transform:scale(1.15) rotate(-540deg)}}@keyframes ptl2{0%{opacity:0;transform:scale(.05)}100%{opacity:.6;transform:scale(.7) rotate(-900deg)}}#lance.meta>b{top:14%}#lance.meta .fla{background:#cfeaff;animation:flb .5s 1.05s forwards}@keyframes flb{to{opacity:.9}}#lance.meta.fin .ptl{animation:none;transform:scale(2.4) rotate(-620deg);transition:transform .5s}
 .aspire>*{animation:aspi 1.2s .1s cubic-bezier(.6,0,.9,.5) forwards;transform-origin:50% 50vh}@keyframes aspi{to{transform:scale(.02) rotate(-150deg);opacity:.2}}
 .cow #merr:empty{display:none}.enw .pi small{display:none}
+
+/* choix de la langue */
+#lgs{z-index:60}.lgl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}.lgl button{min-height:46px;padding:6px 8px;font-size:17px;border:2px solid #8f7bc0;border-radius:10px;background:linear-gradient(#4a3a80,#2c2156);color:#fff6e0;font-weight:800}.lgl .t{grid-column:1/-1}.lgl small{display:block;font-weight:500;color:var(--dim)}.lgl .a{border-color:#ffd76a;background:linear-gradient(#a0691f,#6a3f12)}
+.lgb{display:flex;align-items:center;gap:6px;margin:0 auto 8px;padding:4px 12px 4px 6px;min-height:40px;border:1px solid #c89a4a;border-radius:20px;background:#2c2156;color:#fff6e0;font-weight:700}.lgb svg{width:24px;height:24px}
+
+/* blason de guilde */
+.bvue{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 12px;background:radial-gradient(circle at 28% 50%,#5a478f,#241b40 70%);border-bottom:2px solid #c9a24a}.bvue>div{flex:1;min-width:0;display:grid;gap:8px}.bvue input{width:100%;min-width:0}.bvue>i{color:var(--gold);font-size:22px;font-style:normal}
+.bt1{padding:5px 2px;min-width:0;min-height:0}.bt1 small{font-size:13px}.bt1 .pri{display:flex;align-items:center;justify-content:center;gap:2px}.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ss.s3{grid-template-columns:repeat(3,1fr)!important}
+.bpal{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}.bpal button{aspect-ratio:1;min-height:0;min-width:0;padding:0;border-radius:50%;background:var(--c);border:2px solid #15112a;box-shadow:0 0 0 1px #7f70b0}.bpal .on{box-shadow:0 0 0 3px var(--gold)}
+.bdt{flex:none;margin:0;padding:6px 12px 0;background:#2a2145;text-align:center;font-size:15px;line-height:1.25}.bdt+.pbas{border-top:0}
+
+/* saison classée */
+.clg{display:flex;flex-wrap:wrap;gap:6px}.clg span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 4px;border:1px solid #7f70b0;border-radius:9px;background:#1c1536;font-weight:700;font-size:15px;line-height:1.1}
+.cls{margin:2px 0 0;text-align:center}.cl1,.clr{display:flex;align-items:center;gap:10px;text-align:left}.cl1>div,.clr>div{flex:1;min-width:0;display:grid;gap:6px}.cl1>button{flex:none;padding:0;min-height:0;background:none;border:0}.cl1 b small,.clr b small{display:block;font-size:14px;font-weight:400}.clr b{font-size:18px}.cl1 .gold2{font-size:20px;line-height:1.1}.clr .bdg{flex:none}.clr{padding:7px 9px}
+.clc{width:100%;text-align:left}.clc b,.clc small{display:block}.clf{display:grid;justify-items:center;gap:9px;text-align:center}.clp{font:700 46px/1 Cinzel,serif;color:var(--gold)}.clb{display:flex;align-items:center;gap:8px;font-size:20px}.clt{font-size:22px}.clf .clg{justify-content:center}
+/* nom de guilde */
+.bvue input{height:44px;padding:0 12px;border:2px solid #7f70b0;border-radius:10px;background:#15112a;color:#f8eedd;font:700 18px Aleg,sans-serif}.bvue input:focus{border-color:var(--gold);outline:0}
+#ver{position:absolute;left:0;right:0;bottom:max(1px,env(safe-area-inset-bottom));text-align:center;font-size:10px;line-height:1;color:#b9addb;opacity:.75;pointer-events:none}
+.pbas .bt{min-height:56px}@media(max-height:500px){.bdt{display:none}.bvue{padding:4px 10px}.bvue us-bla{--s:58px!important}.bvue .bt,.bvue input{min-height:0;height:36px}.pbas{padding:4px 10px}.pbas .bt{min-height:46px}}

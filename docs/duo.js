@@ -21,6 +21,8 @@ const DUO={
 'Dernier rempart':[5000,2,'','Tant que la tour de ton ami est à terre, tu fais 75 % de dégâts en plus',S=>S.rempart+=.75],
 'Serment de victoire':[10000,3,'','+40 % de dégâts pour vos deux tours, et 2 % de plus à chaque vague',S=>both(S,q=>{all5(q,.4);for(const t of T5)q.grow[t]+=.02})]};
 Object.assign(UP,DUO);
+// Noms affichés (les clés servent d'identifiant, elles ne changent pas)
+Object.assign(FR,{'Pacte d’or':'Pacte d’or','Pierres partagées':'Pierres partagées','Soins partagés':'Soins partagés','Cri de guerre':'Cri de guerre','Mur commun':'Mur commun','Cadence commune':'Cadence commune','Cible désignée':'Cible désignée','Boucliers jumeaux':'Boucliers jumeaux','Main tendue':'Main tendue','Relève rapide':'Relève rapide','Dernier rempart':'Dernier rempart','Serment de victoire':'Serment de victoire','Hache fraternelle':'Hache fraternelle','Flèches jumelles':'Flèches jumelles','Arc de liaison':'Arc de liaison','Canon à deux mèches':'Canon à deux mèches','Pacte du chaos':'Pacte du chaos'});
 const DUOIC={'Hache fraternelle':'Seeker Axe','Flèches jumelles':'Ballista','Arc de liaison':'Lightning Generator','Canon à deux mèches':'Mortar Launcher','Pacte du chaos':'Chaos Heart',
 'Pacte d’or':'Golden Ring','Pierres partagées':'Improved Masonry','Soins partagés':'Healing Hand','Cri de guerre':'Command Aura','Mur commun':'Mastercrafted Masonry','Cadence commune':'Rapidfire','Cible désignée':'Focusfire','Boucliers jumeaux':'Energy Shield','Main tendue':'Renew','Relève rapide':'Ankh of Reconstruction','Dernier rempart':'Unbreakable Armor','Serment de victoire':'Orb of Power'};
 if(typeof module!=='undefined')Object.assign(globalThis,{DUO,DUOIC,both});

@@ -27,12 +27,12 @@ const M8=480,SKINS=[
  {n:'Autel du survivant',c:'Tenir 15 minutes, puis vaincre Bidibula',pt:200,win:1,ok:S=>S.won}
 ];
 // Skins premium (apparence seule) : cases 15 et suivantes de tours.webp ; prix affichés à titre d'exemple
-const PREMIUM=[{id:'dragon',n:"Dragon d'or",g:500},{id:'glace',n:'Citadelle de givre',g:300},{id:'sakura',n:'Pagode sakura',g:300},{id:'volcan',n:'Forge du volcan',g:300},{id:'celeste',n:'Observatoire céleste',g:400},{id:'hante',n:'Tour hantée',g:200},{id:'moissons',n:'Tour des moissons',niv:30},{id:'horloger',n:'Tour de l’horloger',niv:60},{id:'roi',n:'Trône du roi cristal',niv:90}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass
+const PREMIUM=[{id:'dragon',n:"Dragon d'or",g:500},{id:'glace',n:'Citadelle de givre',g:300},{id:'sakura',n:'Pagode sakura',g:300},{id:'volcan',n:'Forge du volcan',g:300},{id:'celeste',n:'Observatoire céleste',g:400},{id:'hante',n:'Tour hantée',g:200},{id:'moissons',n:'Tour des moissons',niv:30},{id:'horloger',n:'Tour de l’horloger',niv:60},{id:'roi',n:'Trône du roi cristal',niv:90},{id:'neiges',n:'Donjon des neiges',sz:1},{id:'rubis',n:'Cœur de rubis',sz:2},{id:'printemps',n:'Arbre du printemps',sz:3},{id:'orage',n:'Tour de l’orage',sz:4},{id:'roses',n:'Palais des roses',sz:5},{id:'lucioles',n:'Phare aux lucioles',sz:6}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass ; sz : réservée au 1er du classement de cette saison
 // Planches
 const IMG={},TINT={white:{},ice:{},pois:{}},ICO={};
 function loadArt(){
  // icones.webp : 5 lignes d'armes (N,P,M,S,C dans l'ordre de weapons.js) puis les améliorations dans l'ordre de upgrades.js
- return Promise.all(['ile','anim','divers','boss','tours','icones','monde','region','cadre','village','brume','cadres','place','tirs','effets','boutik'].map(n=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src='img/'+n+'.webp';IMG[n]=i}))).then(()=>{
+ return Promise.all(['ile','anim','divers','boss','tours','icones','monde','region','cadre','village','brume','cadres','place','tirs','effets','boutik','blform','blemb'].map(n=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src='img/'+n+'.webp';IMG[n]=i}))).then(()=>{
   for(const [k,c] of[['white','#fff'],['ice','#7fdcff'],['pois','#6fe02a']])for(const n of['anim','divers','boss']){const t=document.createElement('canvas');t.width=IMG[n].width>>1;t.height=IMG[n].height>>1;const q=t.getContext('2d');q.drawImage(IMG[n],0,0,t.width,t.height);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,t.width,t.height);TINT[k][n]=t}})
 }
 {const n={};for(const w of WEAPONS){if(w.co)continue;const r=T5.indexOf(w.t);n[r]=n[r]||0;ICO[w.n]=[r,n[r]++]}Object.keys(UP).forEach((u,i)=>ICO[u]=[5+Math.floor(i/20),i%20]);
@@ -100,6 +100,23 @@ function premFx(g,i,x,y,h,T,front){
    add();for(const [dx,up,o] of[[.11,.24,0],[.0,.32,2],[.02,.72,4]])gl(dx,up,.06,'#ffb04a',.35+.25*Math.sin(T*5+o));nor()}
  }else if(k===8){ // roi cristal : couronne qui rayonne, éclats qui montent
   add();if(!front)gl(0,.93,.2,'#8fd8ff',.45+.25*Math.sin(T*2));else{for(const [dx,up,o] of[[-.15,.16,0],[.15,.16,2],[.1,.07,3],[0,.6,1],[0,.4,5]])gl(dx,up,.075,'#7fd0ff',.35+.35*Math.sin(T*2.4+o));for(let j=0;j<14;j++){const q=PF(T*.3+j*.0731,1);gl(((j*.618)%1-.5)*.6,q,.016,j%4?'#bfeaff':'#ffe08a',Math.sin(q*3.14))}gl(Math.cos(T*1.6)*.07,.93+Math.sin(T*3.2)*.015,.03,'#fff6c8',.8)}nor()
+ }else if(k===9){ // neiges : flocon d'or qui rayonne, lanternes, neige
+  if(!front){add();gl(0,.86,.2+.02*Math.sin(T*2),'#ffc46a',.5+.2*Math.sin(T*2));nor()}else{add();for(const [dx,up,o] of[[-.13,.71,0],[.13,.71,1],[-.15,.58,2],[.14,.56,3],[0,.24,4],[-.2,.4,5],[.19,.4,6]])gl(dx,up,.05,'#ffb04a',.4+.25*Math.sin(T*5+o*2));nor();
+   g.fillStyle='#fff';for(let j=0;j<24;j++){const q=PF(T*.17+j*.137,1),[X,Y]=P(((j*.618)%1-.5)*.85+Math.sin(T*.8+j)*.04,1-q);g.globalAlpha=Math.sin(q*3.14)*.95;g.beginPath();g.arc(X,Y,h*(.005+.004*(j%3)),0,7);g.fill()}}
+ }else if(k===10){ // rubis : le cœur bat, braises rouges
+  const b=Math.pow(Math.max(0,Math.sin(T*3.4)),6)+.6*Math.pow(Math.max(0,Math.sin(T*3.4-.7)),6);add();if(!front)gl(.05,.84,.24+.06*b,'#ff2a4a',.4+.5*b);else{gl(.05,.84,.1+.05*b,'#ff8fa0',.25+.5*b);for(const [dx,up,o] of[[-.01,.25,0],[.12,.45,2]])gl(dx,up,.08,'#ff4a3a',.3+.25*Math.sin(T*3+o));
+   for(let j=0;j<15;j++){const q=PF(T*.35+j*.0731,1);gl(.03+((j*.618)%1-.5)*.6+Math.sin(T*2+j)*.03,.05+q,.017,j%3?'#ff4a5e':'#ffb0a0',(1-q)*1.1)}}nor()
+ }else if(k===11){ // printemps : émeraude, feuilles et pétales qui tombent
+  if(front){add();gl(0,.82,.11,'#4aff8a',.4+.3*Math.sin(T*2.2));nor()}
+  for(let j=0;j<16;j++){if(!!front!==(j%3>0))continue;const q=PF(T*.15+j*.0917,1),[X,Y]=P(Math.sin(T+j*1.7)*.1+((j*.618)%1-.5)*.6,.9-q*.9);g.save();g.translate(X,Y);g.rotate(T*1.8+j);g.globalAlpha=Math.min(1,Math.sin(q*3.14)*1.6);g.fillStyle=['#fff4f8','#9fe05a','#ffd0e0'][j%3];g.beginPath();g.ellipse(0,0,h*.016,h*.009*(.4+.6*Math.abs(Math.sin(T*3+j))),0,0,7);g.fill();g.restore()}
+ }else if(k===12){ // orage : pluie, éclairs autour du nuage
+  const c=PF(T,2.6),f=c<.12||c>.2&&c<.34?1:0;if(!front){add();gl(0,.86,.3,'#6fa8ff',.22+.6*f);nor()}else{g.strokeStyle='#a8d4ff';g.lineWidth=Math.max(1,h*.004);for(let j=0;j<18;j++){const q=PF(T*1.1+j*.137,1),[X,Y]=P(((j*.618)%1-.5)*.48,.8-q*.75);g.globalAlpha=.55*Math.sin(q*3.14);g.beginPath();g.moveTo(X,Y);g.lineTo(X-h*.006,Y+h*.035);g.stroke()}
+   if(f){const n=Math.floor(T/2.6),d=n%2?1:-1;g.globalAlpha=1;g.lineJoin='round';for(const [l,co] of[[.016,'#ffb04a'],[.007,'#fffbe0']]){g.strokeStyle=co;g.lineWidth=h*l;g.beginPath();for(let j=0;j<6;j++)g.lineTo(...P(d*(.2+.03*Math.sin(j*2.7+n)),.84-j*.09));g.stroke()}add();gl(d*.2,.4,.12,'#ffd27a',.9);nor()}}
+ }else if(k===13){ // roses : rose de cristal qui brille, pétales
+  add();if(!front)gl(.02,.86,.24,'#ff7ab8',.4+.2*Math.sin(T*2));else for(let j=0;j<6;j++){const a=Math.sin(T*2.2+j*1.9);if(a>0)gl(.02+Math.cos(j*2.4)*.11,.86+.07*Math.sin(j*1.7),.035*a,'#fff0f8',a)}nor();
+  for(let j=0;j<20;j++){if(!!front!==(j%3>0))continue;const q=PF(T*.16+j*.0917,1),[X,Y]=P(Math.sin(T*.9+j*1.7)*.12+((j*.618)%1-.5)*.75,1-q);g.save();g.translate(X,Y);g.rotate(T*2+j);g.globalAlpha=Math.min(1,Math.sin(q*3.14)*1.6);g.fillStyle=j%2?'#ff8fbe':'#f0609a';g.beginPath();g.ellipse(0,0,h*.017,h*.01*(.4+.6*Math.abs(Math.sin(T*3+j))),0,0,7);g.fill();g.restore()}
+ }else if(k===14){ // lucioles : lanterne qui respire, lucioles qui volent
+  add();if(!front)gl(-.01,.77,.28,'#b8ff3a',.35+.2*Math.sin(T*1.8));else gl(-.01,.76,.1,'#d8ff6a',.3+.25*Math.sin(T*1.8));for(let j=0;j<14;j++){const a=T*(.5+.06*(j%5))+j*2.1;if((Math.sin(a)>0)!==!!front)continue;const r=.16+.022*(j%8);gl(Math.cos(a)*r+.02*Math.sin(T*3+j),.3+.045*j+.05*Math.sin(T*1.3+j*2),.028,'#e4ff6a',.35+.65*Math.abs(Math.sin(T*2.2+j*1.4)))}nor()
  }
  g.restore()
 }

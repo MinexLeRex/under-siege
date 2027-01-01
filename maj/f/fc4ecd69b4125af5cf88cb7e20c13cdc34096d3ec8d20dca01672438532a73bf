@@ -1,6 +1,6 @@
 // Mode META : solo, sans fin, avec un arbre d'atouts permanents payés en éclats. Rien ici ne touche au classement classique.
 // Petits atouts : [texte, effet au début de la partie]. Les valeurs d'un même atout s'additionnent.
-const pct=v=>String(Math.round(v*1000)/10).replace('.',',');
+const pct=v=>(typeof LG==='undefined'?String:LG.dec)(Math.round(v*1000)/10);
 const MFX={
  A:[v=>`+${pct(v)} % de dégâts, tous types confondus`,(S,v)=>all5(S,v)],
  G:[v=>`+${pct(v)} % de dégâts de tous types à chaque vague`,(S,v)=>{for(const t of T5)S.grow[t]+=v}],

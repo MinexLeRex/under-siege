@@ -20,6 +20,6 @@ function relPrend(S,i){if(!S.relq||!relOffre(S).includes(i))return false;S.relq-
 const miniE=S=>S.E.find(e=>e.mini&&e.hp>0);
 function miniIn(S){
  const m=S.em,w=S.mn[0],k=MINI.indexOf(w),a=R()*TAU,th=ARMY[ri(0,armies(Math.min(w,S.wave))-1)],role=2+k%2;
- S.E.push(mk(S,{mini:w,role,th,arm:'d',rng:128,x:DM.cos(a)*SPAWN,y:DM.sin(a)*SPAWN,hp:m.hp*600*MINI_HP[k]*(S.rap?.5:1),dmg:Math.floor(m.d*9*MINI_D*(S.rap?.6:1)),spd:45*m.sp,cd:1.2,b0:20,bounty:400*(k+1)*S.bty}));
+ S.E.push(mk(S,{mini:w,role,th,arm:'d',rng:128,x:DM.cos(a)*SPAWN,y:DM.sin(a)*SPAWN,hp:m.hp*600*MINI_HP[k]*(S.rap?.5:1),dmg:Math.floor(m.d*9*MINI_D*(S.rap?.6:1)),spd:45*m.sp,cd:1.2,b0:(300+Math.floor(R()*201))*(k+1)}));
 }
 const MINI_HP=[12,7,5],MINI_D=1.5;

@@ -9,6 +9,7 @@
   "PROJET": "tower-survivor-691c7",
   "CLES": "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
   "COMPTES": "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyDyC3DGcEv9Os5tA176zaqOWrnC2NHWm8A", // clé publique du jeu, la même que dans config.js
+  "CLASSEMENT": "https://tower-survivor-691c7-default-rtdb.europe-west1.firebasedatabase.app/docs/ladder.json",
   "DEBUT": "2027-01-20T00:00:00Z" // un compte créé après cette date commence à zéro, sans reprise
  }
 }

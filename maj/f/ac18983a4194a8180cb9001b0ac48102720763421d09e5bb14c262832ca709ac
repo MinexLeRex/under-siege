@@ -17,6 +17,8 @@ const WAVES=[
  ['Bandits','m128','s225','l128','h440'],['Humains','m128','s225','l440','h128'],['Nagas','m128','s440','l225','h128'],
  ['Morts-vivants','m128','s440','l128','h225'],['Orcs','m128','s128','l225','h440'],['Elfes de la nuit','m440','s440','l225','h440'],
  ['Orcs corrompus','m128','s225','l128','h225'],['Esprits de la forêt','m225','s440','l128','h128']];
+// Or lâché par un ennemi : tiré au hasard entre deux bornes (corps à corps, à distance, Mine d'or), puis augmenté par les primes (S.bty) au moment où il meurt
+const PRIME=[[3,13],[8,24],[35,95]],prime=(S,t)=>PRIME[t][0]+Math.floor(R()*(PRIME[t][1]-PRIME[t][0]+1));
 // Arrivée des armées : Bandits seuls, puis une nouvelle toutes les 3 vagues, mélangée aux précédentes
 const ARMY=[0,1,4,3,2,7,6,5],ARMY_EVERY=3,armies=w=>Math.min(ARMY.length,1+Math.floor((w-1)/ARMY_EVERY));
 const isGold=w=>w===13||w===25,newArmy=w=>!isGold(w)&&armies(w)>armies(isGold(w-1)?w-2:w-1)?ARMY[armies(w)-1]:-1;
@@ -33,14 +35,15 @@ const RAP=3,vg=S=>S.rap?Math.ceil(S.wave/RAP):S.wave;
 const income=S=>(Math.floor(S.incM*S.inc)+S.base)*(S.rap?RAP:1);
 
 // Mode facile : croissance des ennemis réduite par rapport à la carte
-const EZ={g:.35,d:.45,x:1.15,bh:1e6,bd:400};
+const OR_S=40,OR_V=4; // revenu de départ par seconde, et ce qu'il gagne à chaque vague
+const EZ={g:.27,d:.36,x:1.14,bh:9e5,bd:380};
 function newGame(diff,seed=0){
  const S={v:1,diff,seed,time:-PREP,clock:0,wave:1,theme:0,over:0,endless:0,gold:5000,kills:0,spent:0,
   hpG:1500,hpM:1,hp:1500,reg:0,regM:1,regGrow:0,hpGrow:0,arm:0,manaG:0,mana:0,manaR:1,manaGrow:0,manaDR:1,broken:0,
   bon:{N:1,P:1,M:1,S:1,C:1},grow:{N:0,P:0,M:0,S:0,C:0},per:{N:0,P:0,M:0,S:0,C:0},mode:{single:1,splash:1,wave:1},
   far:1,near:1,eng:1,aoe:1,multi:1,as:0,crit:0,critP:2.5,pow:1,powGrow:0,mast:0,mastK:1,arc:0,arcK:1,ring:0,ringK:1,reinc:1,
   bash:1,corr:1,pois:1,shat:1,cold:0,fire:1,ignite:0,stunM:1,healM:1,
-  inc:0,incM:1,incGrow:0,base:50,deliv:0,bty:1,trans:0,medal:0,medalN:0,chest:null,
+  inc:0,incM:1,incGrow:0,base:OR_S,deliv:0,bty:1,trans:0,medal:0,medalN:0,chest:null,
   spk:0,spkN:0,spkM:1,spkA:0,spkHit:0,spkHeal:0,spkGrow:0,bleed:0,regHit:0,plate:0,plateN:0,hpHit:0,molten:0,spkPois:0,punct:0,carDR:1,carRef:0,gnash:0,barr:0,barrArm:0,
   killHeal:0,killMana:0,wood:0,woodT:0,ankh:0,defl:0,unb:0,unbK:1,frostArm:0,dodge:1,poisArm:0,armGrow:0,react:0,reactN:0,petal:0,petalT:0,pulse:0,
   gems:0,dup:0,market:0,clear:1,rrCost:250,rrLeft:5,rrFree:1,blp:{i:0,u:0,d:0},chU:70,chR:30,chE:0,chX:0,
@@ -151,6 +154,8 @@ function hurt(S,e,v,src,col,big){
  if(v>=1)num(S,e,v,col,big);
  if(e.hp<=0)kill(S,e);
 }
+// Bonus de dégâts commun à tous les types. La brûlure ne suit que lui, les dégâts de feu et la puissance : ni le bonus du type de l'arme, ni les critiques
+const gTypes=S=>Math.min(S.bon.N,S.bon.P,S.bon.M,S.bon.S,S.bon.C);
 // Une arme touche un ennemi
 function hit(S,e,w,dmg,crit){
  if(e.hp<=0)return;
@@ -163,7 +168,7 @@ function hit(S,e,w,dmg,crit){
  if(w.frost)frost(S,e,w.frost);
  if(w.vuln)e.vu[w.vuln[0]]=w.vuln[1];
  if(w.poison)poison(S,e,d*(e.boss?5:1));
- if(w.fire){e.fire+=.05*d}
+ if(w.fire)e.fire+=.05*dmg/(crit?critPow(S):1)*gTypes(S)/S.bon[w.t]*(e.vu.Fire>0?1.2:1);
  if(w.heal)heal(S,w.heal,crit);
  switch(w.n){
   case'Soulstealer':S.manaG+=3;S.mana+=3;maxGain(S,3,0);break;
@@ -192,7 +197,7 @@ const cible=(S,e)=>{if(!S.co)return S;const [a,b]=S.co.t;return a.down?b:b.down?
 function gain(S,v){let g=Math.round(v)*(S.rap?RAP:1);if(!g)return;if(S.trans&&R()<.1)g*=1+S.trans;S.gold+=g;S.killG=(S.killG||0)+g;return g}
 function kill(S,e){
  e.dead=1;S.kills++;
- if(S.co){for(const q of S.co.t){const g=gain(q,e.b0*.5*q.bty);if(g)num(q,e,g,'#ffd23e',0,1)}}else if(e.bounty)num(S,e,gain(S,e.bounty),'#ffd23e',0,1)
+ if(S.co){for(const q of S.co.t){const g=gain(q,e.b0*.5*q.bty);if(g)num(q,e,g,'#ffd23e',0,1)}}else if(e.b0)num(S,e,gain(S,e.b0*S.bty),'#ffd23e',0,1)
  if(S.killHeal)heal(S,S.killHeal);if(S.killMana&&S.manaG){extraMana(S,S.killMana*S.manaR);S.mana=Math.min(maxMana(S),S.mana+S.killMana*S.manaR)}
  if(S.medal&&++S.medalN>=500/S.medal){S.medalN=0;S.bty+=.5}
  if(S.ignite&&e.fire>0){const o=around(S,e.x,e.y,600).filter(o=>o!==e);if(o.length)pick(o).fire2+=(e.fire)*S.ignite}
@@ -298,13 +303,13 @@ function spawn(S){
  const m=S.em,nw=newArmy(S.wave),th=gold?14:nw>=0&&R()<.5?nw:ARMY[ri(0,armies(S.wave)-1)],f=gold?null:WAVES[th][role+1]; // l'armée qui arrive fournit au moins la moitié de sa première vague
  for(let i=0;i<n;i++){
   const hp0=gold?400:role?600:300,d0=gold?0:role?9:4,h=m.hp>1?m.hp*hp0+1:hp0;
-  S.E.push(mk(S,{x:DM.cos(a)*SPAWN+(i%2?45:0)*i,y:DM.sin(a)*SPAWN+(i%2?0:45)*i,role,th,arm:gold?'d':f[0],rng:gold?128:+f.slice(1),hp:h,dmg:m.d>1?Math.floor(m.d*d0+1):d0,spd:(gold?75:50)*m.sp,cd:1,b0:gold?100:role?20:10,bounty:(gold?100:role?20:10)*S.bty,life:gold?18:0}));
+  S.E.push(mk(S,{x:DM.cos(a)*SPAWN+(i%2?45:0)*i,y:DM.sin(a)*SPAWN+(i%2?0:45)*i,role,th,arm:gold?'d':f[0],rng:gold?128:+f.slice(1),hp:h,dmg:m.d>1?Math.floor(m.d*d0+1):d0,spd:(gold?75:50)*m.sp,cd:1,b0:prime(S,gold?2:role?1:0),life:gold?18:0}));
  }
 }
 function mk(S,o){return Object.assign({id:S.nid++,max:o.hp,stun:0,frz:0,fr:0,frT:0,froz:0,pois:0,poisD:0,fire:0,fire2:0,bleed:0,pun:0,par:0,weak:0,miss:0,slowA:0,hits:0,t:R()*.5,fl:0,vu:{},tch:{},mk:[0,0],ph:R()*6},o)}
 function bossIn(S){
  const a=R()*TAU;S.E=S.E.filter(e=>e.mini);S.boss=1;
- S.E.push(mk(S,{boss:1,role:9,th:15,x:DM.cos(a)*SPAWN,y:DM.sin(a)*SPAWN,arm:'d',rng:128,hp:S.diff?2e7:EZ.bh,dmg:S.diff?25000:EZ.bd,spd:200,cd:.5,bounty:0}));
+ S.E.push(mk(S,{boss:1,role:9,th:15,x:DM.cos(a)*SPAWN,y:DM.sin(a)*SPAWN,arm:'d',rng:128,hp:S.diff?2e7:EZ.bh,dmg:S.diff?25000:EZ.bd,spd:200,cd:.5,b0:0}));
 }
 function struck(S,e){ // un ennemi frappe la tour
  if(e.miss>0&&R()<.25)return;
@@ -348,7 +353,7 @@ function stepE(S,dt,sec,half){
   if(e.pa>0)T.hp=Math.min(maxHp(T),T.hp+T.poisArm*T.pois*T.regM*dt);
   if(half){
    if(e.pois>0){hurt(O,e,e.poisD/4*(stunned(e)?O.bash:1),'Poison',COL.T)}
-   if(e.fire+e.fire2>0)hurt(O,e,(e.fire+e.fire2)*(e.vu.Fire>0?1.2:1),'Feu',COL.F);
+   if(e.fire+e.fire2>0)hurt(O,e,e.fire+e.fire2,'Feu',COL.F);
    if(e.bleed)hurt(O,e,e.bleed*O.G*(O.spkM+O.spkA),'Épines',COL.K);
   }
   if(sec&&e.par){hurt(O,e,e.par,'Parasite',COL.C);heal(O,50*Math.min(20,e.par/1200/O.G))}
@@ -380,7 +385,7 @@ function nextRound(S){
  if(S.wave>20){m.sp+=.05;S.rrCost+=100;m.g+=m.x*g;m.x*=S.diff?1.5:EZ.x;m.dg+=m.da*g;m.da+=.25+(1-m.tk)*3;m.cc=m.cc<=.06?.05:m.cc-.02;m.tk*=.9}
  if(S.wave<=21){S.chR++;S.chU++}if(S.wave>=6&&S.wave<=20){S.chE++;S.chX+=2}
  if(S.wave>=FINAL){m.g+=m.x*g;m.x*=1.13;m.dg+=m.da*g;m.da+=15+(1-m.tk)*7.5;m.hit+=.05}
- S.base+=5;S.gold+=Math.floor(S.incM*S.deliv);S.inc+=S.incGrow;S.pow+=S.powGrow;S.spk+=S.spkGrow;S.arm+=S.armGrow;S.spkA=0;S.reactN=0;
+ S.base+=OR_V;S.gold+=Math.floor(S.incM*S.deliv);S.inc+=S.incGrow;S.pow+=S.powGrow;S.spk+=S.spkGrow;S.arm+=S.armGrow;S.spkA=0;S.reactN=0;
  for(const t of T5)S.bon[t]+=S.grow[t];
  S.stormT=15*(1+S.as);S.rrFree=S.wave-1+(S.rrX||0);rollShop(S);
  if(S.wave===FINAL&&!S.endless)bossIn(S);

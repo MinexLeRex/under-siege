@@ -16,9 +16,14 @@ export class Banque extends DurableObject{
   let B=await s.get('B'),imp=0;if(B?.x)return{s:410,o:{e:'efface'}};
   if(!B){const r=await fetch(this.env.COMPTES,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({idToken:j})});if(!r.ok)return{s:r.status===400?401:503,o:{e:'compte'}};
    const c=Number((await r.json()).users?.[0]?.createdAt);if(!c)return{s:503,o:{e:'compte'}};B=await s.get('B')||neuve(t,c);if(!B.gem&&c<Date.parse(this.env.DEBUT)&&d.i){importer(B,d.i,t);imp=1}}
+  for(const o of[...(d.f||[]),...(d.ops||[])])if(o&&typeof o==='object'){delete o.fin;if(o.o==='saison'&&Number.isInteger(o.s)&&o.s>0&&o.s<clSais(t))o.fin=await this.finale(u,j,o.s)}
   const av=JSON.stringify(B);if(!imp)for(const o of d.f||[])appliquer(B,o,t,alea); // file d'attente : gains déjà montrés au joueur
   const r=(d.ops||[]).map(o=>appliquer(B,o,t,alea));if(imp||JSON.stringify(B)!==av||!await s.get('B'))await s.put('B',B);
   const{cr,...o}=B;return{s:200,o:{B:o,r}}}
+ // RR et place d'un joueur à la fin de la saison s. La 1re place n'est donnée qu'une fois : le premier compte confirmé la garde
+ async finale(u,j,s){const r=await fetch(`${this.env.CLASSEMENT}?auth=${encodeURIComponent(j)}&orderBy=%22o%22&limitToLast=300`);if(!r.ok)throw Error('classement');const l=Object.entries(await r.json()||{}).map(([id,v])=>{try{return{...JSON.parse(v.j),id}}catch{return{id}}}),f=clFinal(l,s),i=f.findIndex(x=>x.id===u);if(i<0)return null;
+  return[f[i].rr,i===0&&await this.env.BANQUE.get(this.env.BANQUE.idFromName('saison:'+s)).premier(u)!==u?2:i+1]}
+ async premier(u){let p=await this.ctx.storage.get('P');if(!p)await this.ctx.storage.put('P',p=u);return p}
  // Compte effacé : tout part, et une marque vide reste deux jours pour que l'ancien jeton ne rouvre rien
  async effacer(){await this.ctx.storage.put('B',{x:1});await this.ctx.storage.setAlarm(Date.now()+2*864e5);return{s:200,o:{ok:1}}}
  async alarm(){if((await this.ctx.storage.get('B'))?.x)await this.ctx.storage.deleteAll()}}
@@ -39,16 +44,28 @@ const TIT_G=['Compagnon d’armes','Bras droit du chef','Légende de la guilde']
 // Objets de saison : une aura et un titre par mois, vendus ensemble pendant le mois, de retour l'année suivante. Auras 10 à 21, titres 300 à 311
 const PRIX_S=250,SAIS=[['Neige du Nouvel An','#bfe8ff','flocon','Premier flocon'],['Cœurs ardents','#ff6f91','coeur','Cœur vaillant'],['Bourgeons','#b6e86a','fleur','Semeur de printemps'],['Pluie d’avril','#6fc4ff','goutte','Danseur de pluie'],['Fleurs de mai','#ff9ecb','fleur','Jardinier royal'],['Lucioles','#d8ff6a','feu','Ami des lucioles'],['Étoiles d’été','#ffe45a','etoile','Cueilleur d’étoiles'],['Canicule','#ffb03a','feu','Enfant du soleil'],['Tournesols','#f2b632','fleur','Moissonneur'],['Citrouilles','#ff8a2a','citrouille','Roi des citrouilles'],['Brume de novembre','#b9a8e0','brume','Marcheur des brumes'],['Étoiles de fête','#ff7a5a','etoile','Étoile de fête']];
 // Offres : pack de départ (argent réel, une seule fois) et essai du VIP (gratuit, une seule fois, jamais suivi d'un paiement)
-const PACK_D={id:'pack_depart',p:'1,99 €',gem:300,au:1,vip:3},ESSAI_J=3,META_L=15; // META_L : atouts META actifs sans VIP
+const PACK_D={id:'pack_depart',p:'1,99 €',gem:300,au:1,vip:3},ESSAI_J=3;
 // Auras : nom, prix en gemmes (0 = pas à vendre), couleur, motif
 const AURAS=[['Ronde d’automne',200,'#ff9a3a','feuille'],['Braises',200,'#ff6a2a','feu'],['Cristaux de givre',250,'#7fd6ff','cristal'],['Cercle de runes',300,'#b98aff','rune'],['Brume toxique',250,'#8fe03a','brume'],['Tempête',350,'#9fd0ff','foudre'],['Couronne royale',0,'#ffd76a','royal'],['Étendard de guilde',0,'#ff8fb0','guilde'],['Runes du serment',0,'#ff5f6e','rune'],['Cristaux du trésor',0,'#ffc63a','cristal'],...SAIS.map(s=>[s[0],0,s[1],s[2]])],AU_S=10,AU_VIP=6,AU_G=7;
-const titreN=i=>i>=300?SAIS[i-300]?.[3]||'':i>=200?TIT_G[i-200]||'':i>=100?`Vétéran de la saison ${i-100}`:TITRES[i]||'';
+// Blasons de guilde : formes B_FL à B_NF-1 et emblèmes B_ML à B_NM-1 premium ; changer un blason coûte PRIX_BL
+const B_FL=8,B_ML=32,B_NF=16,B_NM=48,PRIX_BF=200,PRIX_BM=150,PRIX_BL=100;
+// Saison classée : un mois, à la même heure pour tout le monde (UTC). Chaque rang donne sa récompense et toutes celles d'en dessous ; le VIP et la tour de la saison sont pour le 1er seulement.
+const CL_MIN=5,CL_NOM=['Bronze','Argent','Or','Platine','Diamant','Maître','Légende','Champion'],CL_GAIN=[[['cb',1]],[['en',40],['cb',1]],[['gem',30],['cb',1]],[['gem',40],['cb',2]],[['gem',60],['ti',4]],[['gem',80],['ti',5]],[['gem',120],['ti',6]]],CL_TOURS=6;
+const clSais=(t=Date.now())=>{const d=new Date(t);return Math.max(1,(d.getUTCFullYear()-2027)*12+d.getUTCMonth()+1)},clFin=s=>Date.UTC(2027,s,1),clRang=rr=>Math.min(6,Math.floor(Math.max(0,rr)/330)),clRep=(rr,n)=>{while(n-->0)rr=Math.floor(rr/2);return rr},clTour=s=>s<=CL_TOURS?8+s:-1;
+const clUn=s=>[['vip',VIP_J],...(clTour(s)>=0?[['to',clTour(s)]]:[]),['ti',407+s*10]];
+// Tout ce que reçoit un joueur : t = rang atteint, pl = place finale
+function clTout(t,s,pl){const n={gem:0,en:0,cb:0},ti=[];for(const l of CL_GAIN.slice(0,t+1))for(const[k,v]of l)if(k==='ti')ti.unshift(['ti',400+s*10+v]);else n[k]+=v;return[...(pl===1?clUn(s):[]),...ti,...Object.entries(n).filter(x=>x[1])]}
+// Classement final de la saison s. Une fiche dit où en est le joueur (s saison, rr, sg parties, sw victoires) et garde ses saisons passées dans h
+function clFinal(l,s){return l.map(r=>{const q=(Number(r.s)||1)===s?[r.rr,r.s?r.sg:r.g,r.s?r.sw:r.w]:r.h?.[s]||[];return{id:r.id,rr:Number(q[0])||0,g:Number(q[1])||0,w:Number(q[2])||0}}).filter(r=>r.g>=CL_MIN).sort((a,b)=>b.rr-a.rr||b.w-a.w||(a.id<b.id?-1:1))}
+// Départ de la saison suivante : la moitié de ses RR ; le 1er repart avec la moyenne des départs des places 1 à 5. Renvoie [joueur, RR]
+const clDepart=(l,s)=>{const f=clFinal(l,s).slice(0,5);return f.length?[f[0].id,Math.floor(f.reduce((a,r)=>a+r.rr,0)/f.length/2)]:['',0]};
+const titreN=i=>i>=400?(i%10>3&&i%10<8?`${CL_NOM[i%10]}, saison ${Math.floor((i-400)/10)}`:''):i>=300?SAIS[i-300]?.[3]||'':i>=200?TIT_G[i-200]||'':i>=100?`Vétéran de la saison ${i-100}`:TITRES[i]||'';
 const CADRES=['Cadre de bois','Cadre de pierre','Cadre des moissons','Cadre d’engrenages','Cadre royal'],EFFETS=['Feuilles mortes','Fumée lilas','Éclats de cristal','Citrouilles','Pluie d’engrenages'];
 const CURS=[['Curseur d’automne','#ff9a2e','Automne'],['Curseur arcanique','#b36bff','Arcanique'],['Curseur de vapeur','#e8eef8','Vapeur'],['Curseur de cristal','#4ab8ff','Cristal']];
 const PRIX_C=100,PRIX_T=100,PRIX_CO=100,PRIX_PASS=500,PITIE=50;
 const VIP_PRIX='4,99 €',NOAD_PRIX='3,99 €',VIP_J=30;
 // chances en % ; la somme fait 100. Elles sont affichées telles quelles au joueur.
-const COFFRES={cb:{n:'Coffre en bois',l:[[45,'en',10],[25,'en',25],[20,'gem',10],[7,'gem',25],[3,'cos']]},co:{n:'Coffre d’or',l:[[35,'en',60],[25,'gem',40],[25,'cos'],[10,'vip',1],[5,'to']]}};
+const COFFRES={cb:{n:'Coffre en bois',l:[[45,'en',10],[25,'en',25],[20,'gem',10],[7,'gem',25],[3,'cos']]},co:{n:'Coffre d’or',l:[[40,'en',60],[29,'gem',40],[29,'cos'],[1,'vip',3],[1,'to']]}};
 const tirage=(l,x=Math.random()*100)=>{for(const g of l)if((x-=g[0])<0)return g;return l[l.length-1]};
 // Pubs récompensées : combien par jour, gain, nom, précision
 const PUBS={cb:[3,['cb',1],'Coffre en bois','1 pub = 1 coffre'],en:[3,['en',20],'+20 énergies','1 pub = 4 parties'],gem:[3,['gem',3],'+3 gemmes','1 pub = 3 gemmes']},VIP_GEM=20,PUB_TOUS=3; // partie gratuite proposée toutes les 3 parties
@@ -67,7 +84,7 @@ function missions(k){let x=k>>>0;const r=n=>(x=(Math.imul(x^x>>>15,2246822519)+1
 // Vendeur : à remplir par le créateur avant d'ouvrir les ventes (statut, médiateur). Tant qu'un champ est vide, aucun achat n'est possible.
 const VENDEUR={nom:'',adresse:'',mail:'',siret:'',mediateur:''},venteOk=()=>Object.values(VENDEUR).every(Boolean);
 const ABO_LIEN='https://play.google.com/store/account/subscriptions?sku=vip_mois&package=fr.minexlerex.undersiege';
-const PREMIUM=[{id:'dragon',n:"Dragon d'or",g:500},{id:'glace',n:'Citadelle de givre',g:300},{id:'sakura',n:'Pagode sakura',g:300},{id:'volcan',n:'Forge du volcan',g:300},{id:'celeste',n:'Observatoire céleste',g:400},{id:'hante',n:'Tour hantée',g:200},{id:'moissons',n:'Tour des moissons',niv:30},{id:'horloger',n:'Tour de l’horloger',niv:60},{id:'roi',n:'Trône du roi cristal',niv:90}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass
+const PREMIUM=[{id:'dragon',n:"Dragon d'or",g:500},{id:'glace',n:'Citadelle de givre',g:300},{id:'sakura',n:'Pagode sakura',g:300},{id:'volcan',n:'Forge du volcan',g:300},{id:'celeste',n:'Observatoire céleste',g:400},{id:'hante',n:'Tour hantée',g:200},{id:'moissons',n:'Tour des moissons',niv:30},{id:'horloger',n:'Tour de l’horloger',niv:60},{id:'roi',n:'Trône du roi cristal',niv:90},{id:'neiges',n:'Donjon des neiges',sz:1},{id:'rubis',n:'Cœur de rubis',sz:2},{id:'printemps',n:'Arbre du printemps',sz:3},{id:'orage',n:'Tour de l’orage',sz:4},{id:'roses',n:'Palais des roses',sz:5},{id:'lucioles',n:'Phare aux lucioles',sz:6}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass ; sz : réservée au 1er du classement de cette saison
 const G_SEUIL=[0,300,1200,4000,10000,25000,60000],G_PLACES=[10,12,14,16,18,20,25],G_XP=[0,0,5,5,10,10,15];
 const gBonus=r=>({places:G_PLACES[r],ecl:5*r,xp:G_XP[r],att:3+(r>2?1:0)+(r>4?1:0),gem:10+5*r,ge:200+100*r,co:r>1?1:0,cb:1+(r>3?1:0),aura:r>2});
 const semaine=(t=Date.now())=>Math.floor((Math.floor(t/864e5)+3)/7),finSem=(t=Date.now())=>((semaine(t)+1)*7-3)*864e5-t;
@@ -78,21 +95,21 @@ const G_BOU=[['+25 énergies','vite',150,['en',25],0,3,'5 parties'],['Coffre en 
 // ---- règles ----
 // Règles des gemmes, côté serveur. Les prix et les gains viennent des tables du jeu (boutique.js, guilde.js, art.js), ajoutées par construire.sh.
 // B = la banque d'un joueur : ce qu'il possède vraiment. Le téléphone n'en a qu'une copie.
-const PRIX_NOM=100,PRIX_PLACE=150,PLACES=3,ENERGIES=[25,100],JR=864e5;
+const PRIX_NOM=100,PRIX_GUILDE=500,PRIX_PLACE=150,PLACES=3,ENERGIES=[25,100],JR=864e5;
 const PUB_VERIF=false; // passera à vrai quand les vraies pubs seront branchées et vérifiées ; d'ici là, ces cadeaux sont réservés au VIP
 const XP_JOUR=5000,IMPORT_GEM=1500;
 class Refus extends Error{} const non=c=>{throw new Refus(c)};
-const neuve=(t,cree)=>({v:1,cr:Math.min(cree||t,t),gem:0,vip:0,en:0,cb:0,co:0,pit:0,bd:0,sp:0,es:0,pd:0,au:[],to:[],c:[0],ti:[0],ca:[],ef:[],cu:[],day:{k:0},pass:{s:0,xp:0,pr:0,f:[],p:[],b:0},pv:null,g:{w:0,f:{}}});
+const neuve=(t,cree)=>({v:1,cr:Math.min(cree||t,t),gem:0,vip:0,en:0,cb:0,co:0,pit:0,bd:0,sp:0,es:0,pd:0,sr:[],bf:[],bm:[],au:[],to:[],c:[0],ti:[0],ca:[],ef:[],cu:[],day:{k:0},pass:{s:0,xp:0,pr:0,f:[],p:[],b:0},pv:null,g:{w:0,f:{}}});
 const ent=(x,max,min=0)=>{x=Math.floor(Number(x));return Number.isFinite(x)?Math.max(min,Math.min(max,x)):min},entier=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b;
-const EXISTE={au:i=>i!==AU_VIP&&i!==AU_G&&!!AURAS[i],to:i=>!!PREMIUM[i],c:i=>!!COUL[i]&&i!==COUL_VIP,ti:i=>i===0||!!titreN(i),ca:i=>!!CADRES[i],ef:i=>!!EFFETS[i],cu:i=>!!CURS[i]};
-const LISTES=Object.keys(EXISTE),liste=(l,f)=>[...new Set(Array.isArray(l)?l.slice(0,300):[])].filter(i=>entier(i,0,399)&&f(i));
+const EXISTE={au:i=>i!==AU_VIP&&i!==AU_G&&!!AURAS[i],to:i=>!!PREMIUM[i],c:i=>!!COUL[i]&&i!==COUL_VIP,ti:i=>i===0||!!titreN(i),ca:i=>!!CADRES[i],ef:i=>!!EFFETS[i],cu:i=>!!CURS[i],bf:i=>i>=B_FL&&i<B_NF,bm:i=>i>=B_ML&&i<B_NM};
+const LISTES=Object.keys(EXISTE),liste=(l,f)=>[...new Set(Array.isArray(l)?l.slice(0,300):[])].filter(i=>entier(i,0,1999)&&f(i));
 const passNet=(q,s)=>({s,xp:ent(q?.xp,1e6),pr:q?.pr?1:0,f:liste(q?.f,i=>i>0&&i<=P_NIV),p:liste(q?.p,i=>i>0&&i<=P_NIV),b:ent(q?.b,1e4)});
 const saisons=t=>[saison(new Date(t-JR)).n,saison(new Date(t+JR)).n];
 const jourCle=t=>{const d=new Date(t);return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate()};
 // Première fois : reprend ce que le joueur avait déjà sur son téléphone, avec des plafonds. Une seule fois par compte.
 function importer(B,i,t){
  const m=i&&typeof i.mo==='object'&&i.mo||{};B.gem=ent(i?.gem,IMPORT_GEM);B.vip=ent(m.vip,t+30*JR);for(const[k,x]of[['cb',50],['co',20],['pit',PITIE-1],['bd',PLACES],['sp',1],['es',1],['pd',1]])B[k]=ent(m[k],x);
- for(const k of LISTES)B[k]=[...new Set([...B[k],...liste(m[k],EXISTE[k])])];
+ for(const k of LISTES)B[k]=[...new Set([...B[k],...liste(m[k],EXISTE[k])])];B.to=B.to.filter(i=>!PREMIUM[i].sz);
  const s=m.pass?.s;if(saisons(t).includes(s))B.pass=passNet(m.pass,s);const d=m.day;if(entier(d?.k,jourCle(t-JR),jourCle(t+JR)))B.day={k:d.k,cb:ent(d.cb,9),en:ent(d.en,9),gem:ent(d.gem,9),vip:ent(d.vip,1)};return B}
 // Donne un gain ; un objet déjà possédé devient des gemmes, comme dans le jeu. veux : couleur ou titre tiré au sort par le téléphone (pass seulement, sans valeur)
 function gagner(B,[k,v],t,al,veux){
@@ -112,6 +129,9 @@ const ACHATS={
  bd:B=>{if(B.bd>=PLACES)non('deja');payer(B,PRIX_PLACE);B.bd++;return['bd',1]},
  en:(B,n)=>{if(!ENERGIES.includes(n))non('inconnu');payer(B,n);B.en+=n;return['en',n]},
  nom:B=>{payer(B,PRIX_NOM);return['nom',1]},
+ guilde:B=>{payer(B,PRIX_GUILDE);return['guilde',1]},
+ blason:B=>{payer(B,PRIX_BL);return['blason',1]},
+ bf:(B,n)=>objet(B,'bf',n,PRIX_BF),bm:(B,n)=>objet(B,'bm',n,PRIX_BM),
  pass:(B,n,t)=>{const q=passDe(B,n,t);if(q!==B.pass)non('saison');if(q.pr)non('deja');payer(B,PRIX_PASS);q.pr=1;return['pass',1]}};
 // Le pass de la saison s. La saison suivante ne s'ouvre qu'à sa vraie date ; la précédente reste à prendre.
 function passDe(B,s,t){if(s===B.pass.s&&s)return B.pass;if(B.pv&&s===B.pv.s)return B.pv;if(!saisons(t).includes(s)||s<B.pass.s)non('saison');if(B.pass.s)B.pv=B.pass;return B.pass=passNet({},s)}
@@ -121,6 +141,8 @@ function xpMax(B,s,t){const deb=Date.UTC(2027,s-1,1),fin=Date.UTC(2027,s,1);retu
 function semaineUne(B,k,n,max,t){const w=semaine(t);if(B.g.w!==w)B.g={w,f:{}};const f=B.g.f,a=f[k]||0;if(!entier(n,1,max))non('limite');if(n<=a)non('deja');f[k]=a+1}
 const OPS={
  etat:()=>null,
+ // Fin de saison classée : o.fin = [RR, place] est lu dans le classement par le serveur, jamais dans la demande. Une seule fois par saison
+ saison:(B,o,t,al)=>{const{s,fin}=o;if(!Number.isInteger(s)||s<1||s>=clSais(t)||s<clSais(t)-12)non('saison');if(B.sr.includes(s))non('deja');if(!fin)non('rang');B.sr.push(s);return clTout(clRang(fin[0]),s,fin[1]).map(g=>gagner(B,g,t,al))},
  achat:(B,o,t)=>(Object.hasOwn(ACHATS,o.a)?ACHATS[o.a]:non('inconnu'))(B,o.n,t),
  coffre:(B,o,t,al)=>{const k=o.k;if(k!=='cb'&&k!=='co')non('inconnu');if(B[k]<1)non('vide');B[k]--;let g=tirage(COFFRES[k].l,al()*100).slice(1);if(k==='co'&&++B.pit>=PITIE)g=['to'];if(g[0]==='to')B.pit=0;return{b:g[0],g:gagner(B,g,t,al)}},
  essai:(B,o,t,al)=>{if(B.es||B.vip>t)non('deja');B.es=1;return gagner(B,['vip',ESSAI_J],t,al)},

@@ -1,5 +1,6 @@
 // Guildes : tables et calculs (l'écran est dans ui.js). Les améliorations de guilde n'agissent qu'en mode META et contre le boss de guilde.
 // Chaque joueur n'écrit que sa propre fiche ; le rang, les améliorations et la vie du boss sont les sommes des fiches des membres.
+const gDec=x=>typeof LG==='undefined'?String(x).replace('.',','):LG.dec(x);
 const G_SEUIL=[0,300,1200,4000,10000,25000,60000],G_PLACES=[10,12,14,16,18,20,25],G_XP=[0,0,5,5,10,10,15];
 const gRang=pt=>{let r=0;while(r<6&&pt>=G_SEUIL[r+1])r++;return r};
 const gBonus=r=>({places:G_PLACES[r],ecl:5*r,xp:G_XP[r],att:3+(r>2?1:0)+(r>4?1:0),gem:10+5*r,ge:200+100*r,co:r>1?1:0,cb:1+(r>3?1:0),aura:r>2});
@@ -13,10 +14,10 @@ const G_UP=[
  ['s','Savoir partagé','Magic Gemstone',l=>`+${2*l} % d’éclats de guilde gagnés`,()=>{}],
  ['a','Garde d’acier','Tower Armor',l=>`+${l} armure`,(S,l)=>{S.arm+=l},1],
  ['v','Source de vie','Renew',l=>`+${5*l} régénération de vie`,(S,l)=>{S.reg+=5*l},1],
- ['x','Œil du maître','Critical Strike',l=>`+${String(l/2).replace('.',',')} % de chance de coup critique`,(S,l)=>{S.crit+=.005*l},2],
+ ['x','Œil du maître','Critical Strike',l=>`+${gDec(l/2)} % de chance de coup critique`,(S,l)=>{S.crit+=.005*l},2],
  ['p','Butin partagé','Bounty Hunter',l=>`+${3*l} % d’or par ennemi tué`,(S,l)=>{S.bty+=.03*l},2],
  ['z','Grandes explosions','Bombs',l=>`+${l} % de zone d’effet`,(S,l)=>{S.aoe+=.01*l},3],
- ['g','Puissance du bastion','Power Generator',l=>`+${String(l/10).replace('.',',')} % de dégâts de plus à chaque vague`,(S,l)=>{S.powGrow+=.001*l},3]];
+ ['g','Puissance du bastion','Power Generator',l=>`+${gDec(l/10)} % de dégâts de plus à chaque vague`,(S,l)=>{S.powGrow+=.001*l},3]];
 const GE_VAG=10,GE_ATT=100; // éclats de guilde : par vague tenue (tous les modes qui comptent) et par attaque du boss ; la récompense du boss en donne aussi
 const G_MAX=20,gCout=l=>200*l,G_DON=[50,250,1000];
 const gNiv=don=>{let l=0,d=Math.floor(don)||0;while(l<G_MAX&&d>=gCout(l+1))d-=gCout(++l);return{l,d,c:l<G_MAX?gCout(l+1):0}};
@@ -29,6 +30,8 @@ const gPouvoir=(S,i)=>{if(i===0)S.regM*=.5;if(i===1)S.as-=.1;if(i===2)S.arm-=10;
 // Réglages d'une guilde : x message du chef, mo 0 ouverte, 1 sur demande, 2 fermée, rr rang minimum, of officiers, ex retirés, ok demandes acceptées, mu joueurs muets
 const gReg0=()=>({x:'',mo:0,rr:0,of:[],ex:[],ok:[],mu:[]}),G_MIN=[[0,'Tous'],[330,'Argent'],[660,'Or'],[990,'Platine']];
 const G_PHR=['Salut tout le monde !','Merci !','Bravo !','On tape le boss !','Qui vient en coop ?','Donnez pour la Forge !','Donnez pour les Remparts !','Bien joué l’équipe','J’arrive','À demain !','Il manque peu !','GG'];
+// Les phrases toutes prêtes partent toujours en français ; chaque téléphone les affiche dans sa langue.
+const G_PHRF=String.raw`Salut tout le monde !|Merci !|Bravo !|On tape le boss !|Qui vient en coop ?|Donnez pour la Forge !|Donnez pour les Remparts !|Bien joué l’équipe|J’arrive|À demain !|Il manque peu !|GG`.split('|'),gPhr=x=>{const i=G_PHRF.indexOf(x);return i<0?x:G_PHR[i]};
 // Texte libre : insultes, liens, adresses et numéros sont remplacés par des étoiles, à l'envoi et à l'affichage
 const G_TXT=120,G_MOTS='connard|connards|connasse|conasse|salope|salopes|salaud|pute|putes|putain|encule|encules|enculer|batard|batards|fdp|ntm|pd|pede|pedes|tapette|negre|negres|bougnoule|bougnoules|youpin|youpins|bamboula|nique|niquer|nazi|nazis|suicide toi|va mourir|bitch|fuck|fucking|nigger|nigga|faggot|whore|cunt|kys'.split('|');
 const gPlat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/@/g,'a').replace(/\$/g,'s');
