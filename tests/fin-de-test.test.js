@@ -189,3 +189,13 @@ test('nouveau téléphone, ou jeu réinstallé, après la phase', async (x) => {
   assert.equal(m.eclats, 500 + 90 * 91);
   await x.test('BUG 5 : il doit retrouver le vrai arbre et le vrai record', bug, () => assert.deepEqual([m.atouts, m.record], [avant.meta.atouts, 21]));
 });
+
+test('cadeaux du pass premium gratuit pris avant la correction du jeu', async (x) => {
+  const p = JSON.parse(NEUF().ts_prog);
+  p.mo = { to: [6], ca: [2], pass: { s: 2, xp: 80 * 30, pr: 1, f: suite(1, 30), p: suite(1, 30), b: 0 }, tst: { vip: 0, sp: 0, bd: 0, pr: 2, l: [] } };
+  const t = new Telephone({ ...NEUF(), ts_prog: JSON.stringify(p) });
+  await t.ouvrir('apres', J1);
+  const b = await t.bilan(); await t.fermer();
+  assert.equal(b.pass.pr, 0);
+  await x.test('BUG 1 ter : la tour et les objets déjà pris doivent repartir', bug, () => rienDePayant(b));
+});
