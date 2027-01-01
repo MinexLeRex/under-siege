@@ -73,7 +73,7 @@ function draw(){
  }
  g.globalAlpha=1;
  for(const Q of qs)for(const p of Q.P)if(p.k==='mine'){extra(g,3,X(p.x),Y(p.y)+9,26);if(Math.sin(T*9)>0)glow(X(p.x),Y(p.y)-9,8,'#ff5a4a')}
- const L=S.E.slice().sort((a,b)=>a.y-b.y);let tw=0;
+ const L=S.E.slice().sort((a,b)=>a.y-b.y),cv0=cibVue();let tw=0;
  // épines achetées : couronne de piques au pied et sur les flancs, plus longues avec les dégâts
  const spikes=(front,S,cx)=>{const v=S.spk*(S.spkM+S.spkA);if(!(v>0))return;const len=th*Math.min(.34,.18+.035*Math.log10(1+v/20)),n=Math.min(18,8+2*Math.floor(Math.log2(1+v/40))),u=S.ups,c=u['Molten Spikes']?'#ff7a1e':u['Poisonous Spikes']?'#8fe03a':'';
   for(const [ey,er,el] of[[.1,.36,1],[.36,.2,.62]])for(let i=0;i<n;i++){const a=(i+(ey>.2?.5:0))*TAU/n+.1,f=Math.sin(a)>=0;if(f!==!!front)continue;
@@ -96,6 +96,8 @@ function draw(){
   const put=v=>foe(g,e.th,e.boss?4:e.role,fr,0,0,s,v);
   put(IMG);if(e.frz>0||e.fr>8){g.globalAlpha=e.frz>0?.72:.34;put(TINT.ice)}else if(e.pois>0){g.globalAlpha=.25;put(TINT.pois)}if(e.fl>0){g.globalAlpha=.55;put(TINT.white)}
   g.restore();g.globalAlpha=1;
+  if(e.bou>0){const r=s*.64,Y0=y-s*.42,q=g.createRadialGradient(x,Y0,r*.4,x,Y0,r);q.addColorStop(0,'rgba(255,190,60,.05)');q.addColorStop(.8,'rgba(255,190,60,.33)');q.addColorStop(1,'rgba(255,236,170,.95)');g.globalAlpha=Math.min(1,e.bou*2)*(.85+.15*Math.sin(T*6));g.fillStyle=q;g.beginPath();g.arc(x,Y0,r,0,7);g.fill();g.strokeStyle='#fff0b8';g.lineWidth=1.6;g.stroke();g.globalAlpha=1}
+  if(e===cv0){const r=s*(e.boss?.5:.62),Y0=y-s*.42;g.globalAlpha=.9;g.strokeStyle='#ffd23e';g.lineWidth=2;for(let i=0;i<4;i++){const a=i*1.5708;g.beginPath();g.arc(x,Y0,r,a+.3,a+1.27);g.stroke();g.beginPath();g.moveTo(x+Math.cos(a)*r*.82,Y0+Math.sin(a)*r*.82);g.lineTo(x+Math.cos(a)*r*1.2,Y0+Math.sin(a)*r*1.2);g.stroke()}g.globalAlpha=1}
   if(e.fire+e.fire2>e.max*.002){g.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const q=(T*1.7+i*.25+e.ph)%1;g.globalAlpha=(1-q)*.8;glow(x+Math.sin(i*2.6+T*4)*s*.16,y-s*.15-q*s*.6,s*.16*(1.1-q),i%2?'#ff7a1e':'#ffc23a')}g.globalCompositeOperation='source-over';g.globalAlpha=1}
   if(e.pois>0){g.fillStyle='#a4ee4c';for(let i=0;i<3;i++){const q=(T*.9+i*.33+e.ph)%1;g.globalAlpha=1-q;g.beginPath();g.arc(x+Math.sin(i*3+e.ph)*s*.2,y-s*.25-q*s*.5,2.6,0,7);g.fill()}g.globalAlpha=1}
   if(e.stun>0)for(let i=0;i<3;i++){const a=T*5+i*2.1;glow(x+Math.cos(a)*s*.2,y-s*.93+Math.sin(a)*s*.06,5.5,'#ffe14a')}
@@ -103,7 +105,7 @@ function draw(){
  }
  if(!tw)tower();
  for(const Q of qs)for(const p of Q.P){const x=X(p.x),y=Y(p.y);
-  if(p.k==='s')tr.vol(p,WEAPONS[p.W].n,x,y-Math.max(.12,1-Math.hypot(p.x-(p.ox||0),p.y)/620)*th*.55,y);
+  if(p.k==='s')tr.vol(p,WEAPONS[p.W].n,x,y,th*.55);
   else if(p.k==='inf'){g.globalAlpha=.3;disc(x,y,300*sc);g.fillStyle='#3ee05a';g.fill();g.globalAlpha=1;extra(g,1,x,y+6+Math.sin(T*5)*2,us*1.25)}
   else if(p.k==='mage')extra(g,2,x,y+4+Math.sin(T*4+p.x)*1.5,us*.8)
  }
@@ -173,6 +175,8 @@ function tick(){
  const first=(prep||S.wave===1)&&!S.gb;set('bRoll',pic('_roll')+(first?(S.rrLeft? ` ${$T(1797,[S.rrLeft])}`:' '+$M( $T(102))):S.rrFree>0? ` <span>${fmt(S.rrCost)}<small>${$T(103,[S.rrFree])}</small></span>`:' '+$M( $T(102))));$('bRoll').disabled=stop?true:first?!S.rrLeft:!S.rrFree||S.gold<S.rrCost;
  const ch=$('bChest');ch.hidden=demo||!S.chest;if(S.chest)set('bChest',pic('_coffre')+' '+fmt(S.chest.g));
  dps();
+ {const b=$('bCib'),v=cibOk();if(b.hidden===v)b.hidden=!v;if(v){set('bCib',pic('Focusfire'));b.classList.toggle('a',!!opts.cib)}else if(!$('cibm').hidden)cibMenu(0)}
+ if(S.pvn){const[p]=S.pvn;S.pvn=0;if(!(alT>0)){snd('alerte');p==='r'?banner( $T(1849), $T(1850),2.2):banner( $T(1851), $T(1852),2.2)}}
  set('bonus',demo?'':[['Multiplication Gems',S.gems],['Duplicator',S.dup],['Ankh of Reconstruction',S.ankh]].filter(x=>x[1]).map(([n,k])=>`<span data-t="${n}">${pic(n)}×${k}</span>`).join('')+(S.rel?.length?`<span class="rlb">${S.rel.map(i=>`<i data-t="${i}">${pic(RELS[i][1])}</i>`).join('')}</span>`:'')+(S.fur>S.clock?`<span>${pic('Critical Strike')}${Math.ceil(S.fur-S.clock)} s</span>`:''));{const b=$('bPub'),v=cadOk();if(b.hidden===v)b.hidden=!v;if(v)set('bPub',pic(cadK()[3])+(vip()?'':bk('tv',20)))}
  if(S.co)coTick();
  if(S.note){const a=S.note==='ankh';S.note=0;if(!demo)banner(a? $T(104): $T(105),a? $T(106,[S.ankh]): $T(107),4)}
@@ -197,6 +201,14 @@ function dps(){
  if(opts.dps)set('dps','<section>'+DT.map(([k,n],i)=>k in el||own[k]||b[1][k]||S.bon[k]>1?`<div style="--k:${COL[k]}"><span style="color:${COL[k]}">${n}</span><b>${fmt(v[i])}/s</b>${bo(k)}</div>`:'').join('')+ `<div style="--k:#ff8a70"><span class="neg">${$T(135)}</span><b>${fmt(rec)}/s</b></div></section>`)
 }
 // Toucher la bande : petite (sans bonus), normale, grande, puis de nouveau petite. « dégâts/s » la cache ou la rouvre.
+// Cible de la tour : réglage gardé d'une partie à l'autre, permis dans tous les modes sauf le tutoriel. En coop, c'est un ordre comme les autres
+const CIBT=[ $T(158), $T(1853), $T(1854), $T(1855)],cibOk=()=>!demo&&!S.over&&S.kind!=='tuto';
+const cibVue=()=>{if(!S.cib||S.down||S.time<0&&!S.E.length)return;let r=0;for(const a of S.w)r=Math.max(r,WEAPONS[a.i].g<9e3?WEAPONS[a.i].g:0);const T=r?inR(S,r):[];if(S.cib===3)return T.find(e=>e.boss||e.mini);let b=0;for(const e of T)if(!b||cibK(S,e)<cibK(S,b))b=e;return b};
+function cibMenu(v){const d=$('cibm');d.hidden=!v;if(v)d.innerHTML= `<b>${$T(1856)}</b>`+CIBT.map((t,i)=>`<button data-c="${i}" aria-pressed="${i===(opts.cib||0)}" class="${i===(opts.cib||0)?'a':''}">${t}</button>`).join('')}
+function cibMet(){const c=opts.cib||0;if(S.kind==='tuto')S.cib=0;else if(!S.co)S.cib=c;else if((S.cib||0)!==c)co.L.cmd('t',c)}
+$('bCib').onclick=()=>{if(stop)return enPause();cibMenu($('cibm').hidden)};
+$('cibm').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(stop)return enPause();opts.cib=+b.dataset.c;store.set('opts',opts);cibMet();cibMenu(0);snd('buy');tick()};
+$('cv').addEventListener('pointerdown',()=>cibMenu(0));
 $('bDps').onclick=()=>{opts.dps=opts.dps?0:1;store.set('opts',opts);tick()};
 if(!opts.dv){opts.dv=1;opts.dz=1;store.set('opts',opts)} // trois tailles : petite (d'office), moyenne, grande
 $('dps').onclick=()=>{opts.dz=opts.dz%3+1;store.set('opts',opts);tick()};
@@ -405,7 +417,7 @@ async function cptActs(a,b){
 }
 function help(){
  const from=mode;mode='help';
- modal( `<h2>${$T(323)}</h2><p>${$T(324)}</p>\n <p>${$T(325)}</p>\n <p>${$T(326)}</p>\n <p>${$T(327)}</p>\n <p>${$T(328)}</p>\n ${['N','P','M','S'].map(t=>[t,ARM[WEAK[t]]]).map(([t,d])=>`<p><b style="color:${COL[t]}">● ${TN[t]}</b> : ${d}</p>`).join('')}\n <p>${$T(329,[COL.C])}</p>\n <p>${$T(330)}</p>\n <p>${$T(331)}</p>\n <p>${$T(332)}</p>\n <p>${$T(1728)}</p><button class="big" data-a="${from==='pause'?'back':'close'}">${$T(333)}</button>`)
+ modal( `<h2>${$T(323)}</h2><p>${$T(324)}</p>\n <p>${$T(325)}</p>\n <p>${$T(326)}</p>\n <p>${$T(327)}</p>\n <p>${$T(328)}</p>\n ${['N','P','M','S'].map(t=>[t,ARM[WEAK[t]]]).map(([t,d])=>`<p><b style="color:${COL[t]}">● ${TN[t]}</b> : ${d}</p>`).join('')}\n <p>${$T(329,[COL.C])}</p>\n <p>${$T(330)}</p>\n <p>${$T(1857)}</p>\n <p>${$T(1858)}</p>\n <p>${$T(332)}</p>\n <p>${$T(1728)}</p><button class="big" data-a="${from==='pause'?'back':'close'}">${$T(333)}</button>`)
 }
 // ---- tutoriel : une courte partie classique guidée, hors classement ----
 // z = zone entourée, t = consigne, hold = le jeu attend, ok = condition pour passer à la suite (sinon bouton Suivant), fin = effet en quittant l'étape
@@ -647,9 +659,10 @@ function multiActs(a,e){
 }
 // ---- mode META ----
 META.fmt=fmt;META.test=()=>!!window.TS_TEST&&!venteOk();META.init(store);META.snd=snd;META.onSave=()=>{if(META.data().g)NET.saveMeta(metaRow())};
-const metaRow=()=>{const m=META.data();return{...moi(),n:prog.name,bw:m.bw,t:m.t,g:m.g,e:m.e,k:m.k.join(','),l:Object.entries(m.lv).map(q=>q.join(':')).join(',')}};
+// Le serveur reçoit toujours le vrai arbre et le vrai record (m.tst), jamais ceux de la phase de test
+const metaRow=()=>{const m=META.data(),q=m.tst||m;return{...moi(),n:prog.name,bw:q.bw,t:q.t,g:m.g,e:m.e,k:q.k.join(','),l:Object.entries(q.lv).map(q=>q.join(':')).join(',')}};
 // À l'ouverture : l'arbre le plus avancé gagne, en ligne ou sur l'appareil
-function metaNet(v){const m=META.data();if(v&&(Number(v.g)||0)>m.g){META.take(v);if(META.on)META.open()}else if(m.g&&(!v||v.g!==m.g||v.k!==m.k.join(',')||(v.l||'')!==metaRow().l||v.n!==prog.name))NET.saveMeta(metaRow())}
+function metaNet(v){const m=META.data();if(v&&(Number(v.g)||0)>m.g){META.take(v);if(META.on)META.open()}else if(m.g){const r=metaRow();if(!v||['g','k','l','bw','t','n'].some(c=>(v[c]??'')!==r[c]))NET.saveMeta(r)}}
 function openMeta(vol){if(!metaOk())return;$('menu').hidden=true;enLine();META.open(vol===1)}
 function closeMeta(){META.close();$('menu').hidden=false}
 // Énergie : chaque nouvelle partie META, classée ou solo en coûte EN_C, reprendre est gratuit. Si l'heure du téléphone recule, le compte repart de maintenant.
@@ -709,7 +722,8 @@ const gTx=([k,v])=>({en: $T(541,[v]),gem: $T(187,[nb(v||0)]),cb: $T(542),co: $T(
 const test=()=>!!window.TS_TEST&&!venteOk(),gOk=n=>test()||prog.gem>=n,gPaie=n=>{if(!test())prog.gem-=n},gSolde=()=>test()?'∞':nb(prog.gem);
 let grOn=0;function gratis(f){ // fait f et note les objets reçus
  if(!test()||grOn)return f();grOn=1;const t=mo.tst||(mo.tst={vip:mo.vip,sp:mo.sp,bd:mo.bd,pr:0,l:[]}),a={};for(const k of BQL)a[k]=mo[k].slice();const r=f();grOn=0;for(const k of BQL)for(const v of mo[k])if(!a[k].includes(v))t.l.push([k,v]);sauve();return r}
-function finTest(){const t=mo.tst;if(!t||test())return;for(const[k,v]of t.l)mo[k]=mo[k].filter(x=>x!==v);mo.vip=t.vip;mo.sp=t.sp;mo.bd=t.bd;if(t.pr===mo.pass.s)mo.pass.pr=0;delete mo.tst;if(!mo.ti.includes(mo.ut))mo.ut=0;if(!mo.c.includes(mo.uc))mo.uc=0;if(!mo.au.includes(mo.uau))mo.uau=-1;for(const k of['ca','ef','cu'])if(!mo[k].includes(mo['u'+k]))mo['u'+k]=-1;if(!mayUse(opts.skin)){opts.skin=0;store.set('opts',opts)}sauve()}
+// Fin de la phase : reprend les objets, le pass prêté et ses cadeaux, l'énergie gratuite (t.en) ; annule la partie META en pause, commencée avec l'arbre gratuit
+function finTest(){const t=mo.tst;if(!t||test())return;for(const[k,v]of t.l)mo[k]=mo[k].filter(x=>x!==v);mo.vip=t.vip;mo.sp=t.sp;mo.bd=t.bd;if(t.pr===mo.pass.s){for(const n of mo.pass.p){const[k,v]=passGain(n,1,t.pr);if(BQL.includes(k))mo[k]=mo[k].filter(x=>x!==v)}mo.pass.pr=0;mo.pass.p=[]}store.set('mrun',null);{const x=Math.min(t.en||0,energie().n-EN_MAX);if(x>0)energie(0,-x)}delete mo.tst;if(!mo.ti.includes(mo.ut))mo.ut=0;if(!mo.c.includes(mo.uc))mo.uc=0;if(!mo.au.includes(mo.uau))mo.uau=-1;for(const k of['ca','ef','cu'])if(!mo[k].includes(mo['u'+k]))mo['u'+k]=-1;if(!mayUse(opts.skin)){opts.skin=0;store.set('opts',opts)}sauve()}
 const bq={on:!!(window.TS_BANQUE&&window.TSCompte)&&!window.TS_TEST,p:Promise.resolve(),vol:0,t:0,ok:0,rep:0},BQL=['au','to','c','ti','ca','ef','cu','bf','bm'],BQN=['cb','co','pit','bd','sp','es','pd'];
 function bqApp(B){ // recopie les comptes du serveur
  prog.gem=B.gem;mo.vip=B.vip;for(const k of BQL)mo[k]=B[k]||[];for(const k of BQN)mo[k]=B[k];
@@ -1166,7 +1180,8 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==
 function passe0(){const q=mo.pass,s=saison().n;if(!(q.s>=s)){if(q.s)for(const [n,p] of passDu(q))passPrend(n,p,q);mo.pass={s,xp:0,pr:0,f:[],p:[],b:0};sauve()}return mo.pass} // nouvelle saison : ce qui restait à prendre est donné
 const passNiv=q=>Math.min(P_NIV,Math.floor(q.xp/P_XP)),passBon=q=>Math.max(0,Math.floor((q.xp-P_NIV*P_XP)/P_BON)-(q.b||0));
 function passDu(q=passe0()){const l=[];for(let n=1;n<=passNiv(q);n++){if(!q.f.includes(n))l.push([n,0]);if(q.pr&&!q.p.includes(n))l.push([n,1])}for(let i=passBon(q);i-->0;)l.push([P_NIV+1,0]);return l}
-function passPrend(n,p,q=passe0()){const dit=i=>bqF({o:'pass',s:q.s,xp:q.xp,l:[[n,p?1:0,i]]});if(n>P_NIV){q.b=(q.b||0)+1;dit(q.b);return donner(['cb',1])}(p?q.p:q.f).push(n);const w=passGain(n,p,q.s),g=donner(w);dit(w[1]===undefined&&g[0]===w[0]?g[1]:undefined);return g}
+// Pass premium prêté pendant la phase de test : ses cadeaux sont montrés mais pas donnés (tout est déjà débloqué)
+function passPrend(n,p,q=passe0()){const dit=i=>bqF({o:'pass',s:q.s,xp:q.xp,l:[[n,p?1:0,i]]});if(n>P_NIV){q.b=(q.b||0)+1;dit(q.b);return donner(['cb',1])}(p?q.p:q.f).push(n);const w=passGain(n,p,q.s);if(p&&test()&&mo.tst?.pr===q.s){sauve();return w}const g=donner(w);dit(w[1]===undefined&&g[0]===w[0]?g[1]:undefined);return g}
 const misDu=()=>{const d=jour();return missions(d.k).filter(([t,c],i)=>!d.r[i]&&d.m[t]>=c&&(i<2||vip())).length};
 // XP des vagues tenues et missions, mises à jour à chaque vague puis à la fin. px, ms : ce qui est déjà compté pour cette partie.
 function passXp(s,fini=1){if(!compte(s))return 0;const w=Math.floor(vg(s))-(fini?0:1),x=Math.max(0,w-(s.px||0)),q=s.ms||(s.ms={k:0,a:0}),m=jour().m;
@@ -1216,7 +1231,7 @@ function gemActs(a){
  const k=a[0]==='r'?+a.slice(1):0;
  if(k){if(!RECH.includes(k))return;if(!gOk(k)){snd('no');gAsk='';bRet=1;gemShop( $T(989,[nb(k-prog.gem),k-prog.gem>1?'s':'']));return}
   if(gAsk!==a){gAsk=a;document.querySelectorAll('.gr button').forEach(b=>{const q=+b.dataset.g.slice(1);b.innerHTML=b.dataset.g===a? `${$T(233)}<small>${$T(990,[q,eur(q)])}</small>`: `+${q} ${enPic()}<small>${$T(537,[q,eur(q)])}</small>`});return}
-  gAsk='';const f=()=>{snd('buy');enInfo();$('gmsg').textContent= $T(991,[k]);$('gmsg').className='ct pos'};if(bq.on){bqDir({o:'achat',a:'en',n:k}).then(g=>g?f():mode==='energie'&&enInfo());return}if(!test())gemAdd(-k);energie(0,k);f();return}
+  gAsk='';const f=()=>{snd('buy');enInfo();$('gmsg').textContent= $T(991,[k]);$('gmsg').className='ct pos'};if(bq.on){bqDir({o:'achat',a:'en',n:k}).then(g=>g?f():mode==='energie'&&enInfo());return}if(!test())gemAdd(-k);else if(mo.tst){mo.tst.en=(mo.tst.en||0)+k;sauve()}energie(0,k);f();return}
  const g=GEMS.find(q=>q[0]===a);if(!g)return;if(boutique()){TSStore.buy(g[0]);return}if(test()){snd('buy');gemShop( `<b class="pos">${$T(1810)}</b>`);return}if(NET.dev){gemAdd(g[1]);gOffre();snd('buy');gemShop( `<b class="pos">${$T(409,[nb(g[1])])}</b>`)}
 }
 // Chaque achat payé n'est crédité qu'une fois, même si le jeu est fermé avant la fin
@@ -1284,7 +1299,7 @@ function coBot(){
 function coRun(me,sk,l){
  const C=co.C;C.t[me].skin=mySkin();C.t[1-me].skin=sk;if(l)for(const q of C.t)q.time-=VS*co.v;co.solo0=-1;
  co.count=()=>!co.train&&(co.solo0<0||co.solo0>=5); // quitté par son ami avant la vague 5 : la partie ne compte pas
- coLien(me);closeM();start(C.t[me]);save();coBar();if(l)vsOpen(l,2)
+ coLien(me);closeM();start(C.t[me]);cibMet();save();coBar();if(l)vsOpen(l,2)
 }
 function coLien(me){
  const C=co.C;co.L.onCmd=coCmd;co.L.onSolo=()=>{co.solo0=C.t[me].wave;co.L.lag=0;$('wait').hidden=true;banner( $T(1038,[esc(co.name)]), $T(1039),4)}
@@ -1464,7 +1479,7 @@ function checkSkins(){if(['try','sim','meta','tuto','coop','gb','rap'].includes(
 function snap(){return Object.assign({},S,{E:[],P:[],F:[],N:[],boss:0,time:S.boss?(FINAL-1)*ROUND-3:S.time,wave:S.boss?FINAL-1:S.wave})}
 function save(del){if(demo)return;if(S.co){if(co.run&&!S.over){const q=co.run;q.t=Date.now();q.w=S.time>0?S.wave:0;q.x={px:S.px,pxx:S.pxx,ms:S.ms,ach:S.ach,gex:S.gex};store.set('corun',q)}if(co.count())store.set('duorun',del||S.over||S.time<=0?null:{time:S.time,wave:S.wave,p:co.name});return}if(S.kind==='meta'){store.set('mrun',del||S.over?null:snap());return}if(S.kind)return;store.set('crun',del||S.over?null:snap())}
 function start(s){S=s;$('race').className='';s.ox??=0;$('wait').hidden=$('bGift').hidden=true;$('bSpeed').disabled=!!s.co;if(s.dealt.Pointes){s.dealt['Épines']=s.dealt.Pointes;delete s.dealt.Pointes} // parties d'avant la 1.17
- S.G=1;demo=0;paused=0;mode='';sel=-1;speed=1;$('bSpeed').textContent='×'+(s.co?co.v:1);$('menu').hidden=true;$('panel').hidden=false;$('hud').hidden=false;renderShop();tuShow();arret(0);resize();document.querySelector('nav [data-t=shop]').click();if(S.time<0)banner( $T(1115), $T(1116))}
+ S.G=1;demo=0;paused=0;mode='';sel=-1;speed=1;$('bSpeed').textContent='×'+(s.co?co.v:1);$('menu').hidden=true;$('panel').hidden=false;$('hud').hidden=false;if(!s.co)cibMet();cibMenu(0);renderShop();tuShow();arret(0);resize();document.querySelector('nav [data-t=shop]').click();if(S.time<0)banner( $T(1115), $T(1116))}
 function menu(){
  demo=1;paused=1;mode='';S=newGame(0);arret(0);clTourne();
  $('menu').hidden=false;$('hud').hidden=$('panel').hidden=true;$('banner').classList.remove('on');

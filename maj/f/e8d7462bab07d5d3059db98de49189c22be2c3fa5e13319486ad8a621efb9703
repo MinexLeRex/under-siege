@@ -37,6 +37,7 @@ function coopCmd(C,id,op,x){
   if(op==='n'){if(!(C.choix>0))return false;C.non[id]=1;return true}
   if(op==='v'){if(!(C.choix>0))return false;C.choix=0;S.clear=1;clearAll(S);for(const q of C.t){q.down=0;q.clear=0;q.hp=maxHp(q);q.mana=maxMana(q);q.broken=0;q.inv=1}return true}
   if(C.choix>0)return false;
+  if(op==='t'){if(!Number.isInteger(x)||x<0||x>=CIBN)return false;S.cib=x;return true}
   if(op==='c')return openChest(S);
   if(op==='g'){if(!(S.gold>=GIFT))return false;S.gold-=GIFT;S.al.gold+=GIFT;S.gave=(S.gave||0)+GIFT;S.al.note2=GIFT;return true}
   if(op==='m'){const u=typeof x==='string'&&POOL.spk[1].includes(x),w=WTIER[1].includes(x);if(!S.market||!u&&!w)return false;marketBuy(S,u?{u:x}:{w:x});return true}
