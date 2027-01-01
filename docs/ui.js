@@ -646,7 +646,7 @@ function multiActs(a,e){
  if(a==='rank'){if(NET.race)rkLeave();closeM();menu();ladder('rank')}if(a==='lsolo'){closeM();menu();ladder('solo')}if(a==='skins'){sTab='tours';boutq('sty','')}if(a==='try')tryGame(prv);if(a==='equip'){if(mayUse(prv)){opts.skin=prv;store.set('opts',opts);preview(prv)}else achTour(prv-15)}
 }
 // ---- mode META ----
-META.test=()=>!!window.TS_TEST&&!venteOk();META.init(store);META.snd=snd;META.onSave=()=>{if(META.data().g)NET.saveMeta(metaRow())};
+META.fmt=fmt;META.test=()=>!!window.TS_TEST&&!venteOk();META.init(store);META.snd=snd;META.onSave=()=>{if(META.data().g)NET.saveMeta(metaRow())};
 const metaRow=()=>{const m=META.data();return{...moi(),n:prog.name,bw:m.bw,t:m.t,g:m.g,e:m.e,k:m.k.join(','),l:Object.entries(m.lv).map(q=>q.join(':')).join(',')}};
 // À l'ouverture : l'arbre le plus avancé gagne, en ligne ou sur l'appareil
 function metaNet(v){const m=META.data();if(v&&(Number(v.g)||0)>m.g){META.take(v);if(META.on)META.open()}else if(m.g&&(!v||v.g!==m.g||v.k!==m.k.join(',')||(v.l||'')!==metaRow().l||v.n!==prog.name))NET.saveMeta(metaRow())}
