@@ -1,0 +1,14 @@
+{
+ "name": "under-siege-gemmes",
+ "main": "serveur.js",
+ "compatibility_date": "2026-09-01",
+ "workers_dev": true,
+ "durable_objects": { "bindings": [{ "name": "BANQUE", "class_name": "Banque" }] },
+ "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Banque"] }],
+ "vars": {
+  "PROJET": "tower-survivor-691c7",
+  "CLES": "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+  "COMPTES": "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyDyC3DGcEv9Os5tA176zaqOWrnC2NHWm8A", // clé publique du jeu, la même que dans config.js
+  "DEBUT": "2027-01-20T00:00:00Z" // un compte créé après cette date commence à zéro, sans reprise
+ }
+}
