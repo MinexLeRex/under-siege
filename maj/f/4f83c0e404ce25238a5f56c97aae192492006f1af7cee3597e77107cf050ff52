@@ -22,4 +22,13 @@ function miniIn(S){
  const m=S.em,w=S.mn[0],k=MINI.indexOf(w),a=R()*TAU,th=ARMY[ri(0,armies(Math.min(w,S.wave))-1)],role=2+k%2;
  S.E.push(mk(S,{mini:w,role,th,arm:'d',rng:128,x:DM.cos(a)*SPAWN,y:DM.sin(a)*SPAWN,hp:m.hp*600*MINI_HP[k]*(S.rap?.5:1),dmg:Math.floor(m.d*9*MINI_D*(S.rap?.6:1)),spd:45*m.sp,cd:1.2,b0:(300+Math.floor(R()*201))*(k+1)}));
 }
+// Pouvoirs des mini boss, à 70 % puis à 35 % de leur vie : r = 3 soldats de son armée arrivent derrière lui, b = armure levée, moitié moins de dégâts pendant 5 s
+const POUV={10:'rr',20:'bb',30:'rb'},SEUIL=[.7,.35],ARMURE=5;
+function pouvoir(S,e){
+ const k=e.pv||0;if(k>1||e.hp>e.max*SEUIL[k])return;e.pv=k+1;const p=POUV[e.mini][k];S.pvn=[p,e.mini];
+ if(p==='b'){e.bou=ARMURE;fx(S,{k:'ring',x:e.x,y:e.y,r:200,d:.5,c:'#ffd76a'});return}
+ const m=S.em,a=DM.atan2(e.y,e.x),r=Math.min(SPAWN,DM.hypot(e.x,e.y)+220);
+ for(const i of[-1,0,1]){const b=a+i*.3,x=DM.cos(b)*r,y=DM.sin(b)*r,hp=m.hp*300+1;
+  S.E.push(mk(S,{role:0,th:e.th,arm:WAVES[e.th][1][0],rng:128,x,y,hp,dmg:Math.floor(m.d*4+1),spd:50*m.sp,cd:1,b0:prime(S,0)}));fx(S,{k:'ring',x,y,r:120,d:.9,c:'#b45cff'})}
+}
 const MINI_HP=[12,7,5],MINI_D=1.5;

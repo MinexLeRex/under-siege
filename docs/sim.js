@@ -150,7 +150,7 @@ const stunned=e=>e.stun>0||e.frz>0;
 function heal(S,v,crit){if(S.down)return;S.hp=Math.min(maxHp(S),S.hp+v*S.healM*(crit?critPow(S):1))}
 const critPow=S=>S.critP+Math.max(0,S.crit-1);
 function hurt(S,e,v,src,col,big){
- if(e.hp<=0)return;v*=S.em.tk;const d=Math.min(v,e.hp);S.dealt[src]=(S.dealt[src]||0)+d;e.hp-=v;e.fl=.08;
+ if(e.hp<=0)return;v*=S.em.tk;if(e.bou>0)v*=.5;const d=Math.min(v,e.hp);S.dealt[src]=(S.dealt[src]||0)+d;e.hp-=v;e.fl=.08;
  if(v>=1)num(S,e,v,col,big);
  if(e.hp<=0)kill(S,e);
 }
@@ -207,6 +207,19 @@ function kill(S,e){
  if(e.boss){S.boss=0;S.over=2;S.won=1}
 }
 // ---- armes ----
+// Cible choisie par le joueur (S.cib) : 0 au hasard, 1 le plus proche, 2 le plus faible, 3 le boss ou le mini boss (au hasard s'il n'y en a pas à portée)
+// Le plus proche et le plus faible ne valent que pour les armes à une cible : les zones, rebonds et salves restent au hasard, sinon la tour tient nettement moins longtemps
+// pr : dégâts déjà en vol vers l'ennemi. Un ennemi qui va mourir passe en dernier, pour ne pas gaspiller les tirs
+const CIBN=4,cibK=(S,e)=>S.cib===1?(e.x-S.ox)**2+e.y*e.y:e.hp;
+function envol(S){for(const e of S.E)e.pr=0;for(const p of S.P)if(p.k==='s'&&p.e)p.e.pr=(p.e.pr||0)+p.d*(WEAK[WEAPONS[p.W].t]===p.e.arm?2:1)}
+function vise(S,T){
+ if(!S.cib)return pick(T);if(S.cib===3)return T.find(e=>e.boss||e.mini)||pick(T);
+ let b,bv=1/0;for(const e of T){const v=cibK(S,e)+(e.pr>=e.hp?1e15:0);if(v<bv){bv=v;b=e}}return b||T[0]
+}
+// Salve : n ennemis différents, le boss d'abord s'il est choisi
+function salve(S,T,n){
+ if(S.cib!==3)return melange(T,n);const b=vise(S,T);return[b,...melange(T.filter(e=>e!==b),n-1)]
+}
 const HAND=new Set(['Ice Generator','Storm Generator','Spinning Glaive','Flamecaster',"Necromancer's Tome",'Goblin Land Mines','Healthstone','Manastone','Ice Beam','Immolation','Phoenix Claw']);
 function fire(S,W,w,dt){
  const spd=1+S.as,n=W.n,M=wMult(S,w,n);
@@ -233,7 +246,7 @@ function fire(S,W,w,dt){
   W.tg2=W.tg2||[];const k=Math.min(n,6);W.t-=dt*spd;const f=W.t<=0;if(f)W.t+=w.c;
   for(let q=0;q<k;q++){
    let e=S.E.find(e=>e.id===W.tg2[q]&&e.hp>0);
-   if(!e){const o=inR(S,w.g);if(!o.length){W.tg2[q]=0;continue}e=pick(o);W.tg2[q]=e.id}
+   if(!e){const o=inR(S,w.g);if(!o.length){W.tg2[q]=0;continue}e=vise(S,o);W.tg2[q]=e.id}
    if(f){const c=roll();hit(S,e,w,w.d*M*c*n/k,c>1)}
    if(w.n[0]==='H')heal(S,40*dt*n/k);if(w.n[0]==='M'&&S.manaG){const v=80*S.manaR*dt*n/k;extraMana(S,v);S.mana=Math.min(maxMana(S),S.mana+v)}
   }return}
@@ -247,7 +260,7 @@ function fire(S,W,w,dt){
  W.t+=w.c;if(W.t<0)W.t=0;
  const k=Math.min(n,6),dm=w.d*M*n/k;
  for(let q=0;q<k;q++){
-  const e=pick(T),c=roll(),d=dm*c,cr=c>1;
+  const e=w.m==='single'||S.cib===3?vise(S,T):pick(T),c=roll(),d=dm*c,cr=c>1;
   if(w.m==='area'){
    if(!w.k||w.n==='Blight Aura'){const r=(w.k||w.g)*S.aoe;fx(S,{k:'ring',x:S.ox,y:0,r,d:.5,c:COL[w.t],n:w.n});for(const o of inR(S,r))hit(S,o,w,d,cr)}
    else{const r=w.k*(w.n==='Cluster Rockets'?1:S.aoe);boom(S,e.x,e.y,r,w,d,cr);
@@ -258,8 +271,8 @@ function fire(S,W,w,dt){
    const len=w.g+w.k;fx(S,{k:'wave',n:w.n,x:S.ox,y:0,a,r:len,d:.48,c:w.fire?COL.F:w.frost?'#a8ecff':COL[w.t]});
    cone(S,a,len,/breather/.test(w.n)?.45:.3,o=>hit(S,o,w,d,cr));
   }else if(w.m==='barrage'){
-   const cnt=Math.max(1,Math.round(w.k*S.multi)),o=melange(T,cnt);for(const o1 of o)shot(S,W.i,o1,d,cr,0);
-   if(w.co&&S.al)for(const o1 of melange(T,cnt))shot(S,W.i,o1,d,cr,0,S.al.ox);
+   const cnt=Math.max(1,Math.round(w.k*S.multi)),o=salve(S,T,cnt);for(const o1 of o)shot(S,W.i,o1,d,cr,0);
+   if(w.co&&S.al)for(const o1 of salve(S,T,cnt))shot(S,W.i,o1,d,cr,0,S.al.ox);
   }else if(/Shocker|Holy|Flame Pillar|Lightning Gen|Chain|Tesla|Steam|Parasite|Arc de/.test(w.n)){ // instantané
    if(w.m==='bounce'){let cur=e,px=S.ox,py=0,o1=1;const seen=[];for(let b=Math.round(w.k*S.multi);b-->0&&cur;){fx(S,{k:'zap',o:o1,x:px,y:py,x2:cur.x,y2:cur.y,n:w.n,d:w.heal?.35:.2,c:w.t==='N'?'#ffe9a0':'#8fd0ff'});hit(S,cur,w,d,cr);seen.push(cur);px=cur.x;py=cur.y;o1=0;cur=around(S,px,py,500).find(o=>!seen.includes(o))}}
    else{fx(S,{k:'zap',o:1,x:S.ox,y:0,x2:e.x,y2:e.y,n:w.n,d:/Steam|Para/.test(w.n)?.34:.18,c:COL[w.t]});hit(S,e,w,d,cr)}
@@ -269,7 +282,7 @@ function fire(S,W,w,dt){
 const melange=(T,n)=>{const o=T.slice();for(let i=0;i<n&&i<o.length;i++){const j=i+Math.floor(R()*(o.length-i)),x=o[i];o[i]=o[j];o[j]=x}return o.slice(0,n)};
 function cone(S,a,len,half,f){for(const e of inR(S,len)){let d=DM.atan2(e.y,e.x-S.ox)-a;d-=Math.round(d/TAU)*TAU;const r=DM.hypot(e.x-S.ox,e.y);if(Math.abs(d)<half||Math.abs(d)<1.4&&Math.abs(DM.sin(d))*r<80)f(e)}}
 function boom(S,x,y,r,w,d,cr){fx(S,{k:'boom',n:w.n,x,y,r,d:w.m==='area'&&w.n!=='Goblin Land Mines'?.6:.34,c:w.fire?COL.F:w.frost?'#a8ecff':COL[w.t]});for(const o of around(S,x,y,r))hit(S,o,w,d,cr)}
-function shot(S,i,e,d,cr,b,ox=S.ox){if(S.P.length<420)S.P.push({k:'s',ox,x:ox,y:0,z:1,e,W:i,d,cr,b,seen:b?[e]:0,tx:e.x,ty:e.y})}
+function shot(S,i,e,d,cr,b,ox=S.ox){if(S.P.length<420&&(e.pr=(e.pr||0)+d*(WEAK[WEAPONS[i].t]===e.arm?2:1),1))S.P.push({k:'s',ox,x:ox,y:0,z:1,e,W:i,d,cr,b,seen:b?[e]:0,tx:e.x,ty:e.y})}
 function stepP(S,dt){
  for(const p of S.P){
   if(p.k==='s'){
@@ -347,7 +360,7 @@ function stepE(S,dt,sec,half){
  const cc=S.em.cc;
  for(const e of S.E){
   if(e.hp<=0)continue;const O=e.ow||S,T=cible(S,e); // O : tour qui l'a touché en dernier, T : tour visée
-  if(e.fl>0)e.fl-=dt;for(const k of['stun','frz','weak','miss','slowA','pa'])if(e[k]>0)e[k]-=dt;for(const k in e.vu)e.vu[k]-=dt;
+  if(e.fl>0)e.fl-=dt;for(const k of['stun','frz','weak','miss','slowA','pa','bou'])if(e[k]>0)e[k]-=dt;for(const k in e.vu)e.vu[k]-=dt;
   if(e.frT>0){e.frT-=dt;if(e.frT<=0)e.fr=0}
   if(sec&&!e.boss&&!e.mini)e.dmg=Math.floor(S.em.sec*e.dmg);
   if(e.pa>0)T.hp=Math.min(maxHp(T),T.hp+T.poisArm*T.pois*T.regM*dt);
@@ -366,6 +379,7 @@ function stepE(S,dt,sec,half){
   else{e.mv=0;e.t-=dt*slow*(e.slowA>0?.75:1);if(e.t<=0){e.t=e.cd;e.at=e.boss?.5:.32;if(e.rng>130)fx(S,{k:'eshot',tx:T.ox,x:e.x,y:e.y,d:.2,c:'#ffb35c'});struck(T,e);if(T.hp<=0)die(T)}}
   if(e.at>0)e.at-=dt;
  }
+ for(const e of S.E)if(e.mini&&e.hp>0)pouvoir(S,e);
  S.E=S.E.filter(e=>!e.dead);if(S.co)S.al.E=S.E;
 }
 function die(S){
@@ -415,7 +429,7 @@ function act(S,dt){
  if(S.manaG){S.mana=Math.min(S.manaG,S.mana+S.manaG*.05*S.manaR*dt);if(S.broken&&S.mana>=S.manaG*.1)S.broken=0}
  if(S.wood){if(S.hp<maxHp(S)*.35)S.woodT=10;if(S.woodT>0){S.woodT-=dt;S.hp=Math.min(maxHp(S),S.hp+S.wood*.1*S.hpM*S.healM*dt)}}
  if(S.egg>0)S.egg-=dt;if(S.stormT>0)S.stormT-=dt;
- for(const W of S.w)fire(S,W,WEAPONS[W.i],dt);
+ if(S.cib===1||S.cib===2)envol(S);for(const W of S.w)fire(S,W,WEAPONS[W.i],dt);
 }
 function step(S,dt){
  tic(S,dt);if(S.over)return;
