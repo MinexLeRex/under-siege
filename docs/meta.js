@@ -48,7 +48,7 @@ const MT={cœur:{id:'cœur',c:'A',x:0,y:0,big:1,cost:10,t:5,e:['A',.01],n: $T(12
  MBR.forEach(([c,small,keys],b)=>{const s=MSH[b%3],a=-Math.PI/2+b*TAU/9,ca=Math.cos(a),sa=Math.sin(a);let k=0,q=0;
   s.p.forEach(([u,v,big],j)=>{const r=(u+.35)*U,w=v*U,o=MT[c+j]={id:c+j,c,u,x:ca*r-sa*w,y:sa*r+ca*w,big,l:[],cost:j?Math.round((5+5*u)*(big?3:1)/5)*5:10};if(!j){o.e=small[0];o.n=MINF[c]}else if(big)Object.assign(o,keys[k++]);else{const [f,a]=small[q++%small.length];o.t=MPAL[f];o.e=[f,+(a/o.t).toFixed(5)]}});
   // Les deux premiers atouts d'une branche sont au choix : l'un ou l'autre
-  const D=(j,f,a,t)=>Object.assign(MT[c+j],{t,e:[f,+(a/t).toFixed(5)]});const [x,y]={K:[['spkM',.03],['spk',10]],B:[['manaR',.09],['mana',400]],V:[['reg',9],['hp',200]],O:[['or',3],['dep',250]]}[c]||[[c,.03],['d'+c,15]];D(1,...x,3);D(2,...y,5); // mêmes paliers partout, 3 et 5 ; chaque atout complet vaut environ 200 or aux prix de la boutique
+  const D=(j,f,a,t)=>Object.assign(MT[c+j],{t,e:[f,+(a/t).toFixed(5)]});const [x,y]={K:[['spkM',.05],['spk',10]],B:[['manaR',.1],['mana',250]],V:[['reg',10],['hp',150]],O:[['bty',.05],['dep',250]]}[c]||[[c,.05],['d'+c,10]];D(1,...x,5);D(2,...y,5); // 5 paliers partout ; valeurs comparées en faisant jouer l'ordinateur (% et dégâts fixes se valent)
   link('cœur',c+1);link('cœur',c+2);s.l.forEach(([x,y])=>link(c+x,c+y))});
  // ponts : relient les bouts de deux branches voisines
  MBR.forEach(([c],b)=>{const d=MBR[(b+1)%9][0],a=-Math.PI/2+(b+.5)*TAU/9,r=9*U,id='p'+b;
