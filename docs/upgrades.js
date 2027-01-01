@@ -267,7 +267,7 @@ const UP={
 'Mastercrafted Masonry':[10000,3,'tower',"+5000 vie max. +1 % de dégâts par tranche de 1000 vie max",S=>{hp(S,5000);S.mast+=S.mastK*1e-5;S.mastK/=2}],
 'Blessed Steel':leg('N','Throwing Axes'),'Enchanted Moon Arrow':leg('P','Bow'),'Magic Gemstone':leg('M','Magic Missile'),'Refined Explosives':leg('S','Boulder'),'Chaos Legion':leg('C','Chaos Orb'),
 'Arcane Mark':[10000,3,'eye',"+10000 bouclier de mana. Tant qu’il tient, +1 % de dégâts par tranche de 2000 bouclier",S=>{mana(S,10000);S.arc+=S.arcK*5e-6;S.arcK/=2}],
-'Orb of Power':[10000,3,'orb',"+30 % de dégâts, et encore +30 % contre les ennemis étourdis. Poison, givre et feu : +15 %",S=>{all5(S,.3);S.spkM+=.3;S.bash+=.3;S.pois+=.15;S.cold+=.15;S.fire+=.15}],
+'Orb of Power':[10000,3,'orb',"+30 % de dégâts contre les ennemis étourdis. Poison, givre et feu : +15 %",S=>{S.bash+=.3;S.pois+=.15;S.cold+=.15;S.fire+=.15}],
 'Unbreakable Armor':[10000,3,'shield',"+25 armure. Chaque point d’armure bloque aussi 1 dégât par coup",S=>{S.arm+=25;S.unb+=S.unbK;S.unbK/=2}],
 'Spiked Barricades':[500,0,'spikes',"Inflige 20 dégâts d’épines à chaque ennemi qui frappe la tour",S=>{spk(S,20);S.barr++;S.arm+=S.barrArm},'K'],
 'Shredding Spikes':[2000,1,'spikes',"+40 dégâts d’épines, puis augmente tes épines de 10 %",S=>{spk(S,40);S.spkM+=.1},'K'],

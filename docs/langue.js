@@ -1,4 +1,4 @@
-window.TS_VER='1.67'; // affichée en bas du menu ; la même que dans AndroidManifest.xml
+window.TS_VER='1.68'; // affichée en bas du menu ; la même que dans AndroidManifest.xml
 // Langue du jeu : celle du téléphone, ou celle choisie dans Mon compte > Réglages (ts_lang).
 // Le code reste écrit en français. La fabrication (langues/fabriquer.js) remplace chaque texte par $T(numéro, [valeurs]) et écrit un fichier l/xx.js par langue.
 const LG=(()=>{
