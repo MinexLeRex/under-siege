@@ -1842,4 +1842,7 @@ LG.t=["Tienda",
 "Tienes la otra. Si cambias, recuperas sus fragmentos.",
 "A elegir: solo una de las dos primeras ventajas de la rama.",
 "<b>¡Te quedan {0} {1} por invertir!<\/b>Puedes comprar {2} en el mapa. Toca una antes de irte.",
-"Elegiste la otra. Para cambiar, reinicia el árbol."];LG.dom();
+"Elegiste la otra. Para cambiar, reinicia el árbol.",
+"Primero sube al máximo una de las ventajas que parpadean.",
+"Primero sube al máximo la ventaja que parpadea.",
+"Súbela al máximo para continuar."];LG.dom();

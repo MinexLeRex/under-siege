@@ -1842,4 +1842,7 @@ LG.t=["Winkel",
 "Je hebt het andere genomen. Als je wisselt, krijg je de scherven terug.",
 "Kies er één: maar een van de eerste twee talenten van de tak.",
 "<b>Je hebt nog {0} {1} te besteden!<\/b>Je kunt {2} op de kaart kopen. Tik er een aan voor je gaat.",
-"Je hebt het andere gekozen. Reset de boom om te wisselen."];LG.dom();
+"Je hebt het andere gekozen. Reset de boom om te wisselen.",
+"Breng eerst een van de knipperende talenten naar het maximum.",
+"Breng eerst het knipperende talent naar het maximum.",
+"Breng het naar het maximum om verder te gaan."];LG.dom();

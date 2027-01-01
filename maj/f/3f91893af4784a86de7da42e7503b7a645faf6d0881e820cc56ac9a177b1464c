@@ -1842,4 +1842,7 @@ LG.t=["Negozio",
 "Hai preso l’altro. Se cambi, riavrai i suoi frammenti.",
 "A scelta: solo uno dei primi due talenti del ramo.",
 "<b>Hai ancora {0} {1} da investire!<\/b>Sulla mappa puoi comprare {2}. Toccane uno prima di partire.",
-"Hai scelto l’altro. Per cambiare, azzera l’albero."];LG.dom();
+"Hai scelto l’altro. Per cambiare, azzera l’albero.",
+"Prima porta al massimo uno dei talenti che lampeggiano.",
+"Prima porta al massimo il talento che lampeggia.",
+"Portalo al massimo per proseguire."];LG.dom();

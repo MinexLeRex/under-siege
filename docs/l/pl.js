@@ -1842,4 +1842,7 @@ LG.t=["Sklep",
 "Masz już ten drugi. Po zmianie odzyskasz jego odłamki.",
 "Do wyboru: tylko jeden z dwóch pierwszych atutów gałęzi.",
 "<b>Masz jeszcze {0} {1} do wydania!<\/b>Na mapie możesz kupić {2}. Dotknij jednego przed wyjściem.",
-"Wybrano ten drugi. Aby zmienić, zresetuj drzewko."];LG.dom();
+"Wybrano ten drugi. Aby zmienić, zresetuj drzewko.",
+"Najpierw ulepsz do maksimum jeden z migających atutów.",
+"Najpierw ulepsz do maksimum migający atut.",
+"Ulepsz do maksimum, aby iść dalej."];LG.dom();

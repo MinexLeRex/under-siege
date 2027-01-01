@@ -1842,4 +1842,7 @@ LG.t=["Shop",
 "Du hast das andere. Beim Wechsel bekommst du seine Splitter zurück.",
 "Zur Wahl: nur eines der ersten beiden Talente des Zweigs.",
 "<b>Du kannst noch {0} {1} einsetzen!<\/b>Auf der Karte kannst du {2} kaufen. Tippe auf eines, bevor du gehst.",
-"Du hast das andere gewählt. Zum Wechseln setze den Baum zurück."];LG.dom();
+"Du hast das andere gewählt. Zum Wechseln setze den Baum zurück.",
+"Bringe zuerst eines der blinkenden Talente auf die höchste Stufe.",
+"Bringe zuerst das blinkende Talent auf die höchste Stufe.",
+"Bringe es auf die höchste Stufe, um weiterzukommen."];LG.dom();

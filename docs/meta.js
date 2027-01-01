@@ -1,6 +1,7 @@
 // Mode META : solo, sans fin, avec un arbre d'atouts permanents payés en éclats. Rien ici ne touche au classement classique.
 // Petits atouts : [texte, effet au début de la partie]. Les valeurs d'un même atout s'additionnent.
 const pct=v=>(typeof LG==='undefined'?String:LG.dec)(Math.round(v*1000)/10);
+const dec1=v=>(typeof LG==='undefined'?String:LG.dec)(v);
 const MFX={
  A:[v=> $T(1265,[pct(v)]),(S,v)=>all5(S,v)],
  G:[v=> $T(1266,[pct(v)]),(S,v)=>{for(const t of T5)S.grow[t]+=v}],
@@ -12,8 +13,8 @@ const MFX={
  manaR:[v=> $T(1269,[pct(v)]),(S,v)=>S.manaR+=v],
  hp:[v=> $T(1203,[v]),(S,v)=>hp(S,v)],
  reg:[v=> $T(1215,[v]),(S,v)=>S.reg+=v],
- arm:[v=> $T(1213,[v]),(S,v)=>S.arm+=v],
- or:[v=> $T(1270,[v]),(S,v)=>S.inc+=v],
+ arm:[v=> $T(1213,[dec1(v)]),(S,v)=>S.arm+=v],
+ or:[v=> $T(1270,[dec1(v)]),(S,v)=>S.inc+=v],
  dep:[v=> $T(1271,[v]),(S,v)=>S.gold+=v],
  bty:[v=> $T(1219,[pct(v)]),(S,v)=>S.bty+=v]};
 for(const t of T5){MFX[t]=[v=> $T(1272,[pct(v),TD[t]]),(S,v)=>S.bon[t]+=v];MFX['d'+t]=[v=> $T(1837,[v,TD[t]]),(S,v)=>{(S.plat=S.plat||{N:0,P:0,M:0,S:0,C:0})[t]+=v}];MFX['g'+t]=[v=> $T(1273,[pct(v),TD[t]]),(S,v)=>S.grow[t]+=v]}
@@ -29,10 +30,10 @@ const MBR=[ // branche : lettre, petits atouts à tour de rôle, 3 gros atouts
  ['M',[['M',.05],['M',.05],['as',.01]],[arme('Magic Missile'),up('Rapidfire'),up('Magic Gemstone')]],
  ['S',[['S',.05],['S',.05],['gS',.005]],[arme('Boulder'),up('Splashfire'),up('Refined Explosives')]],
  ['C',[['C',.05],['C',.05],['gC',.005]],[arme('Chaos Orb'),up('Power Generator'),up('Chaos Legion')]],
- ['K',[['spk',15],['spkM',.05],['arm',2]],[up('Spiked Barricades'),up('Bloody Spikes'),up('Gnashing Teeth')]],
+ ['K',[['spk',50],['spkM',.1],['arm',5]],[up('Spiked Barricades'),up('Hungering Maw'),up('Unbreakable Armor')]],
  ['B',[['mana',500],['manaR',.12],['mana',500]],[up('Mana Shield'),up('Energy Pulse'),up('Energy Shield')]],
  ['V',[['hp',250],['reg',8],['arm',2]],[up('Repair Crew'),up('Living Wood'),up('Ankh of Reconstruction')]],
- ['O',[['or',2],['dep',250],['bty',.05]],[up('Magic Coin'),{n: $T(1276),i:'Black Market',d: $T(1277),f:S=>{S.rrX=(S.rrX||0)+1;S.rrLeft+=2}},up('Golden Ring')]]];
+ ['O',[['or',2],['dep',250],['bty',.05]],[up('Magic Coin'),up('Bounty Hunter'),{n: $T(1276),i:'Black Market',d: $T(1277),f:S=>{S.rrX=(S.rrX||0)+1;S.rrLeft+=2}}]]];
 // Le point 0 est l'atout sans limite, tout au bout de la branche.
 // Trois formes de branche, points [distance, côté, 1 si gros atout] et liens. Chaque étape ouvre au moins deux chemins.
 const MSH=[
@@ -47,21 +48,24 @@ const MT={cœur:{id:'cœur',c:'A',x:0,y:0,big:1,cost:10,t:5,e:['A',.01],n: $T(12
 {const link=(a,b)=>{MT[a].l.push(b);MT[b].l.push(a)},U=118;
  MBR.forEach(([c,small,keys],b)=>{const s=MSH[b%3],a=-Math.PI/2+b*TAU/9,ca=Math.cos(a),sa=Math.sin(a);let k=0,q=0;
   s.p.forEach(([u,v,big],j)=>{const r=(u+.35)*U,w=v*U,o=MT[c+j]={id:c+j,c,u,x:ca*r-sa*w,y:sa*r+ca*w,big,l:[],cost:j?Math.round((5+5*u)*(big?3:1)/5)*5:10};if(!j){o.e=small[0];o.n=MINF[c]}else if(big)Object.assign(o,keys[k++]);else{const [f,a]=small[q++%small.length];o.t=MPAL[f];o.e=[f,+(a/o.t).toFixed(5)]}});
-  // Les deux premiers atouts d'une branche sont au choix : l'un ou l'autre
   const D=(j,f,a,t)=>Object.assign(MT[c+j],{t,e:[f,+(a/t).toFixed(5)]});const [x,y]={K:[['spkM',.05],['spk',10]],B:[['manaR',.1],['mana',250]],V:[['reg',10],['hp',150]],O:[['bty',.05],['dep',250]]}[c]||[[c,.05],['d'+c,10]];D(1,...x,5);D(2,...y,5); // 5 paliers partout ; valeurs comparées en faisant jouer l'ordinateur (% et dégâts fixes se valent)
   link('cœur',c+1);link('cœur',c+2);s.l.forEach(([x,y])=>link(c+x,c+y))});
  // ponts : relient les bouts de deux branches voisines
  MBR.forEach(([c],b)=>{const d=MBR[(b+1)%9][0],a=-Math.PI/2+(b+.5)*TAU/9,r=9*U,id='p'+b;
   const far=(c,sg)=>Object.values(MT).filter(n=>n.c===c&&!n.big).sort((m,n)=>Math.hypot(m.x-Math.cos(a)*r,m.y-Math.sin(a)*r)-Math.hypot(n.x-Math.cos(a)*r,n.y-Math.sin(a)*r))[0].id;
   MT[id]={id,c:'A',c2:[c,d],x:Math.cos(a)*r,y:Math.sin(a)*r,cost:60,t:b%2?2:4,e:b%2?['G',.001]:['A',.01],l:[]};link(id,far(c));link(id,far(d))})}
-const MN=Object.keys(MT).length-MBR.length; // un seul des deux premiers atouts par branche
+const MN=Object.keys(MT).length;
 const mText=n=>n.d||MFX[n.e[0]][0](n.e[1])+'.';
 // Éclats : chaque vague tenue rapporte plus que la précédente
 const shards=w=>w*(w+1);
-// Un gros atout demande au moins 1 point dans chaque amélioration reliée juste avant lui, sur sa branche
 const avant=i=>MT[i].big&&i!=='cœur'?MT[i].l.filter(b=>MT[b].c===MT[i].c&&MT[b].u<MT[i].u):[];
+// Verrous : les petits atouts juste avant un gros (GR : verrou -> son groupe). Ils ont 5 paliers ; tant que l'un n'est pas au maximum, il n'ouvre rien et bloque les autres du groupe
+const GR={};for(const i in MT){const g=avant(i).filter(b=>!MT[b].big);for(const b of g){GR[b]=g;const n=MT[b];if(n.t!==5){const[f]=n.e;n.e=[f,(c=>({arm:c==='K'?1:.5,or:.5,reg:2})[f])(n.c)||+(n.e[1]*n.t/5).toFixed(5)];n.t=5}}}
 const rival=i=>/^[A-Z][12]$/.test(i)?i[0]+(3-i[1]):'';
-const permis=(i,has)=>avant(i).every(b=>has(b)||!!rival(b)&&has(rival(b)));
+const plein=(i,lv)=>lvOf(i,lv)>=maxLv(i);
+const ouvre=(i,has,lv)=>has(i)&&(!GR[i]||plein(i,lv));
+const gene=(i,has,lv)=>(GR[i]||[]).filter(b=>b!==i&&has(b)&&!plein(b,lv)); // verrous du groupe commencés mais pas finis
+const permis=(i,has,lv)=>(!avant(i).length||avant(i).some(b=>has(b)&&plein(b,lv)))&&!gene(i,has,lv).length;
 // Atout au bout de chaque branche : sans limite, chaque palier coûte 30 % de plus que le précédent. Les autres : +25 % du prix de départ à chaque palier
 const isInf=i=>/^[NPMSCKBVO]0$/.test(i),INFK=1.3;
 const maxLv=i=>isInf(i)?500:MT[i].t||1;
@@ -69,9 +73,13 @@ const lvCost=(i,l)=>l<2?MT[i].cost:Math.ceil(MT[i].cost*(isInf(i)?Math.pow(INFK,
 const lvOf=(i,lv)=>Math.max(1,lv?.[i]||1);
 const mCost=(k,lv)=>k.reduce((a,i)=>{for(let l=lvOf(i,lv);l>0;l--)a+=lvCost(i,l);return a},0);
 // Ne garde que des atouts connus, reliés au cœur et payés
-function mClean(k,e,lv={}){const s=new Set(k.filter(i=>MT[i])),o=[];if(s.has('cœur')){o.push('cœur');for(let j=0;j<o.length;j++)for(const n of MT[o[j]].l)if(s.has(n)&&!o.includes(n)&&!o.includes(rival(n))&&permis(n,b=>s.has(b)))o.push(n)}
+function mTri(k,lv){const s=new Set(k),o=[];if(s.has('cœur')){o.push('cœur');for(let j=0;j<o.length;j++)if(ouvre(o[j],()=>1,lv))for(const n of MT[o[j]].l)if(s.has(n)&&!o.includes(n)&&(!avant(n).length||avant(n).some(b=>s.has(b)&&plein(b,lv)))&&(plein(n,lv)||!gene(n,b=>o.includes(b),lv).length))o.push(n)}return o}
+function mClean(k,e,lv={}){k=[...new Set(k)].filter(i=>MT[i]);let o=mTri(k,lv);
+ // arbre d'avant la règle des verrous : on les complète si les éclats suffisent, sinon le surplus est rendu
+ if(o.length<k.length){const l={...lv};for(const i of k)if(GR[i])l[i]=maxLv(i);const q=mTri(k,l);if(q.length>o.length&&mCost(q,l)<=e){o=q;Object.assign(lv,l)}}
+ let bas=0;
  for(const i in lv)if(!o.includes(i))delete lv[i];else lv[i]=Math.min(maxLv(i),Math.max(1,Math.floor(lv[i])||1));
- while(mCost(o,lv)>e){const i=Object.keys(lv).filter(i=>lv[i]>1).sort((a,b)=>lv[b]-lv[a])[0];if(i)lv[i]--;else if(o.length)o.pop();else break}return o}
+ while(mCost(o,lv)>e){const i=Object.keys(lv).filter(i=>lv[i]>1).sort((a,b)=>lv[b]-lv[a])[0];bas=1;if(i)lv[i]--;else if(o.length)o.pop();else break}return bas&&o.length?mClean(o,e,lv):o}
 function metaGame(k,lv){
  const S=newGame(1);S.kind='meta';S.endless=1;S.atouts=k.length;
  const sum={};for(const i of k){const n=MT[i];if(n.e)sum[n.e[0]]=(sum[n.e[0]]||0)+n.e[1]*lvOf(i,lv)}

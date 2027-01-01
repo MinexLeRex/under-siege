@@ -1842,4 +1842,7 @@ LG.t=["Shop",
 "You took the other one. If you switch, you get its shards back.",
 "Your choice: only one of the branch’s first two perks.",
 "<b>You still have {0} {1} to invest!<\/b>You can buy {2} on the map. Tap one before you go.",
-"You chose the other one. To change, reset the tree."];LG.dom();
+"You chose the other one. To change, reset the tree.",
+"First max out one of the flashing perks.",
+"First max out the flashing perk.",
+"Max it out to go further."];LG.dom();

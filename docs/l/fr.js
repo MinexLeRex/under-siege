@@ -1842,4 +1842,7 @@ LG.t=["Boutique",
 "Tu as pris l’autre. Si tu changes, ses éclats te sont rendus.",
 "Au choix : un seul des deux premiers atouts de la branche.",
 "<b>Il te reste {0} {1} à investir !<\/b>Tu peux acheter {2} sur la carte. Touche-en un avant de partir.",
-"Tu as choisi l’autre. Pour changer, réinitialise l’arbre."];LG.dom();
+"Tu as choisi l’autre. Pour changer, réinitialise l’arbre.",
+"Mets d’abord au maximum un des atouts qui clignotent.",
+"Mets d’abord au maximum l’atout qui clignote.",
+"À mettre au maximum pour continuer."];LG.dom();

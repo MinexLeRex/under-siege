@@ -1842,4 +1842,7 @@ LG.t=["Loja",
 "Você pegou o outro. Se trocar, recebe os fragmentos dele de volta.",
 "À escolha: só um dos dois primeiros talentos do ramo.",
 "<b>Você ainda tem {0} {1} para investir!<\/b>Dá para comprar {2} no mapa. Toque em um antes de ir.",
-"Você escolheu o outro. Para mudar, redefina a árvore."];LG.dom();
+"Você escolheu o outro. Para mudar, redefina a árvore.",
+"Primeiro leve ao máximo um dos talentos que piscam.",
+"Primeiro leve ao máximo o talento que pisca.",
+"Leve ao máximo para continuar."];LG.dom();
