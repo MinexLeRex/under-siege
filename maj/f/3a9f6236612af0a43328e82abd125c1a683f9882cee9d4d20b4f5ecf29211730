@@ -20,6 +20,8 @@ let muet=0;function snd(k){if(muet)return;
  if(k==='porte'){n(95,38,.5,'triangle',.3);n(60,30,.7,'sine',.3,.04);n(140,90,.8,'sawtooth',.03,.85)}
  if(k==='eclair'){n(1800,90,.35,'sawtooth',.09);n(70,35,.8,'triangle',.22,.1);[0,.25,.5,.75].forEach(w=>n(1200,1100,.05,'square',.02,.35+w))}
  if(k==='portail'){n(110,880,1.300,'sine',.12);n(165,1320,1.300,'triangle',.05,.1)}
+ if(k==='alerte'){n(196,185,.4,'sawtooth',.07);n(196,185,.5,'sawtooth',.07,.5)}
+ if(k==='boss'){[0,.7,1.4].forEach(w=>{n(98,92,.6,'sawtooth',.12,w);n(147,139,.6,'sawtooth',.06,w);n(70,34,.5,'triangle',.3,w)});n(55,40,1.4,'sawtooth',.12,2.1)}
  if(k==='clear')n(900,60,.7,'sawtooth',.12);
  if(k==='end'){n(300,70,1,'sawtooth',.12)}
  if(k==='win')[523,659,784,1046].forEach((f,i)=>n(f,f,.35,'triangle',.13,i*.15))}catch{}
@@ -134,6 +136,16 @@ const bon=c=>{const k=c.done||S.time===undefined?0:copies(S,c);return k?` <b cla
 const info=c=>{if(c.u){const u=UP[c.u];return{n:nm(c.u),r:u[1],i:picF(c.u),d:u[3]+'.'}}const w=WEAPONS[c.w];return{n:nm(w.n),r:w.r,i:picF(w.n),d:wDesc(w)}};
 // ---- interface ----
 const poss=c=>(c.u?S.ups[c.u]:S.w.find(x=>x.i===c.w)?.n)||0; // exemplaires déjà possédés dans la partie
+// Bulle des bonus et reliques affichés en haut à droite : au passage de la souris, ou en touchant l'icône
+let blT=0,hudY=0;
+function bulle(e,garde){
+ const b=e&&e.target.closest('[data-t]'),d=$('bulle');clearTimeout(blT);if(!b||garde&&!d.hidden&&d._t===b.dataset.t){d.hidden=true;return}
+ const t=b.dataset.t,r=/^\d+$/.test(t)?RELS[t]:0,f=r?{n:r[0],d:r[2]}:info({u:t});d._t=t;d.innerHTML=`<b>${f.n}</b>${r?'<i>Relique</i>':''}<span>${f.d}</span>`;
+ const q=b.getBoundingClientRect(),z=$('field').getBoundingClientRect();d.style.right='';d.style.top=q.bottom-z.top+6+'px';d.hidden=false;if(q.bottom+6+d.offsetHeight>z.bottom){d.style.right=z.right-$('bonus').getBoundingClientRect().left+6+'px';d.style.top=Math.min(q.top-z.top,z.height-d.offsetHeight-6)+'px'}if(garde)blT=setTimeout(()=>d.hidden=true,5000)}
+$('bonus').addEventListener('pointerover',e=>{if(e.pointerType==='mouse')bulle(e)});
+$('bonus').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('bulle').hidden=true});
+let blS=0;$('bonus').addEventListener('pointerdown',e=>{blS=e.pointerType==='mouse'});
+$('bonus').addEventListener('click',e=>{if(!blS)bulle(e,1)});
 function renderShop(){
  $('grid').innerHTML=S.shop.map((c,i)=>{const f=info(c);return`<button class="card r${f.r}${bdOk(c)?' bld':''}${c.done?' done':''}${sel===i?' sel':''}" id="c${i}" data-i="${i}">${!c.done&&copies(S,c)?`<em class="bx">×${copies(S,c)}</em>`:''}${c.u?DUO[c.u]?'<em class="du">Duo</em>':'':WEAPONS[c.w].co?'<em class="du">Duo</em>':''}${f.i}<em class="nb" id="n${i}" hidden></em><span class="nm">${f.n}</span><span class="pr">${c.done?'Acheté':c.pend?'…':prix(c)}</span></button>`}).join('');renderDet();tick()
 }
@@ -161,13 +173,14 @@ function tick(){
  const first=(prep||S.wave===1)&&!S.gb;set('bRoll',pic('_roll')+(first?(S.rrLeft?` ${S.rrLeft} gratuits`:' '+$M('épuisé')):S.rrFree>0?` <span>${fmt(S.rrCost)}<small>reste ${S.rrFree}</small></span>`:' '+$M('épuisé')));$('bRoll').disabled=stop?true:first?!S.rrLeft:!S.rrFree||S.gold<S.rrCost;
  const ch=$('bChest');ch.hidden=demo||!S.chest;if(S.chest)set('bChest',pic('_coffre')+' '+fmt(S.chest.g));
  dps();
- set('bonus',demo?'':[['Multiplication Gems',S.gems],['Duplicator',S.dup],['Ankh of Reconstruction',S.ankh]].filter(x=>x[1]).map(([n,k])=>`<span>${pic(n)}×${k}</span>`).join('')+(S.rel?.length?`<span class="rlb">${S.rel.map(i=>pic(RELS[i][1])).join('')}</span>`:'')+(S.fur>S.clock?`<span>${pic('Critical Strike')}${Math.ceil(S.fur-S.clock)} s</span>`:''));{const b=$('bPub'),v=cadOk();if(b.hidden===v)b.hidden=!v;if(v)set('bPub',pic(cadK()[3])+(vip()?'':bk('tv',20)))}
+ set('bonus',demo?'':[['Multiplication Gems',S.gems],['Duplicator',S.dup],['Ankh of Reconstruction',S.ankh]].filter(x=>x[1]).map(([n,k])=>`<span data-t="${n}">${pic(n)}×${k}</span>`).join('')+(S.rel?.length?`<span class="rlb">${S.rel.map(i=>`<i data-t="${i}">${pic(RELS[i][1])}</i>`).join('')}</span>`:'')+(S.fur>S.clock?`<span>${pic('Critical Strike')}${Math.ceil(S.fur-S.clock)} s</span>`:''));{const b=$('bPub'),v=cadOk();if(b.hidden===v)b.hidden=!v;if(v)set('bPub',pic(cadK()[3])+(vip()?'':bk('tv',20)))}
  if(S.co)coTick();
  if(S.note){const a=S.note==='ankh';S.note=0;if(!demo)banner(a?'Ankh utilisé !':'Phénix utilisé !',a?`La tour renaît avec toute sa vie. Il t’en reste ${S.ankh}`:'Il sauve ta tour de la mort, puis se recharge',4)}
  if(tab==='arms'){const T=Object.values(S.dealt).reduce((a,b)=>a+b,0)||1,row=(ic,n,c,d,col)=>`<div class="it">${ic}<span>${n}${c>1?` ×${c}`:''}</span><b>${fmt(d)}</b><div class="d"><i style="width:${d/T*100}%;background:${col}"></i></div></div>`;
   const l=S.w.map(a=>{const w=WEAPONS[a.i];return[S.dealt[w.n]||0,row(picF(w.n),`<span class="${RC[w.r]}">${nm(w.n)}</span>`,a.n,S.dealt[w.n]||0,COL[w.t])]});for(const [k,i,c] of[['Épines','Sharpened Spikes',COL.K],['Feu','Ignite',COL.F],['Poison','Potent Poison',COL.T]])if(S.dealt[k])l.push([S.dealt[k],row(picF(i),k,1,S.dealt[k],c)]);
   set('arms',l.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')||'<p>Aucune arme pour l’instant.</p>')}
- if(tab==='stats'){const pc=v=>'+'+Math.round(v*100)+LG.pc,gs=(n,v)=>v>.05?[[n,'+'+(v<10?LG.dec(Math.round(v*10)/10):fmt(v))]]:[],a=[['Vie max',fmt(mh)],...gs('Vie max par s',S.hpGrow*S.hpM+hGain),['Régénération',fmt(r)+'/s'],...(S.manaG?[['Bouclier max',fmt(S.manaG)],['Recharge bouclier','+'+fmt(shieldRate(S))+'/s'],...gs('Bouclier rendu par s',mExtra),...gs('Bouclier max par s',S.manaGrow+mGain)]:[]),['Armure',Math.round(armor(S)*10)/10],['Esquive',Math.round((1-S.dodge)*100)+LG.pc],...T5.split('').map(t=>[TN[t],pc(S.bon[t]*glob(S)-1)]),...Object.entries(elem(S)).map(([k,v])=>[{F:'Feu',T:'Poison',G:'Givre'}[k],pc(v)]),['Épines',fmt(S.spk*(S.spkM+S.spkA)*glob(S))],["Vitesse d'attaque",pc(S.as)],['Critique',Math.round(S.crit*100)+LG.pc],['Ennemis tués',fmt(S.kills)],['Or par vague','+'+fmt(orV(S))],['Gain par vague','+'+(5+Math.floor(S.incM*S.incGrow))+'/s'],...(S.deliv?[['Or livré','+'+fmt(Math.floor(S.incM*S.deliv))]]:[]),...(S.kgV===undefined?[]:[['Or des ennemis','+'+fmt(S.kgV)]]),['Or par petit ennemi',fmt(10*S.bty)],['Or par autre ennemi',fmt(20*S.bty)],['Or par chariot',fmt(100*S.bty)],['Or des ennemis',fmt(S.killG||0)],["Prime d'or",pc(S.bty-1)],['Zone',pc(S.aoe-1)],['Dégâts étourdis',pc(S.bash-1)],['Ankh',S.ankh]];
+ {const m=$('mpb').hidden?$('hpb'):$('mpb'),y=m.offsetTop+m.offsetHeight+8;if(y!==hudY&&m.offsetHeight)$('field').style.setProperty('--hb',(hudY=y)+'px')}
+ if(tab==='stats'){const pc=v=>'+'+Math.round(v*100)+LG.pc,gs=(n,v)=>v>.05?[[n,'+'+(v<10?LG.dec(Math.round(v*10)/10):fmt(v))]]:[],a=[['Vie max',fmt(mh)],...gs('Vie max par s',S.hpGrow*S.hpM+hGain),['Régénération',fmt(r)+'/s'],...(S.manaG?[['Bouclier max',fmt(S.manaG)],['Recharge bouclier','+'+fmt(shieldRate(S))+'/s'],...gs('Bouclier rendu par s',mExtra),...gs('Bouclier max par s',S.manaGrow+mGain)]:[]),['Armure',Math.round(armor(S)*10)/10],['Esquive',Math.round((1-S.dodge)*100)+LG.pc],...T5.split('').map(t=>[TN[t],pc(S.bon[t]*glob(S)-1)]),...Object.entries(elem(S)).map(([k,v])=>[{F:'Feu',T:'Poison',G:'Givre'}[k],pc(v)]),['Épines',fmt(S.spk*(S.spkM+S.spkA)*glob(S))],["Vitesse d'attaque",pc(S.as)],['Critique',Math.round(S.crit*100)+LG.pc],['Ennemis tués',fmt(S.kills)],['Or par vague','+'+fmt(orV(S))],['Gain par vague','+'+(5+Math.floor(S.incM*S.incGrow))+'/s'],...(S.deliv?[['Or livré','+'+fmt(Math.floor(S.incM*S.deliv))]]:[]),...(S.kgV===undefined?[]:[['Or des ennemis, vague','+'+fmt(S.kgV)]]),...['Or au corps à corps','Or à distance','Or par chariot'].map((n,i)=>[n,fmt(PRIME[i][0]*S.bty)+' à '+fmt(PRIME[i][1]*S.bty)]),['Or des ennemis, total',fmt(S.killG||0)],["Prime d'or",pc(S.bty-1)],['Zone',pc(S.aoe-1)],['Dégâts étourdis',pc(S.bash-1)],['Ankh',S.ankh]];
   set('stats','<div class="st">'+a.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')+'</div>'+(S.rel?.length?S.rel.map(i=>`<div class="wk">${pic(RELS[i][1])}<b class="gold2">${RELS[i][0]}<i>relique</i></b><small>${RELS[i][2]}</small></div>`).join(''):'')+(Object.keys(S.ups).length?'<p>'+Object.entries(S.ups).map(([k,v])=>nm(k)+(v>1?' ×'+v:'')).join(', ')+'</p>':''))}
 }
 // ---- fenêtre des dégâts par seconde et par type (moyenne des 5 dernières secondes de jeu) ----
@@ -1448,14 +1461,26 @@ window.tsBack=()=>{if(mode==='lance')return true;if(deb()===1||mode==='pseudo'&&
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 window.addEventListener('pagehide',()=>{if(mode==='chance'&&!S.co&&!pubK)finish();else save()});window.addEventListener('resize',()=>{resize();META.resize()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')tsBack();if(!demo&&!mode&&/^[1-8]$/.test(e.key))doBuy(+e.key-1)});
-function roundUI(){S.kgV=(S.killG||0)-(S.kg0||0);S.kg0=S.killG||0;passXp(S,0);sel=-1;renderShop();save();checkSkins();snd('round');S.boss?banner('Bidibula arrive !','Dernier combat',4):banner('Vague '+vg(S),S.theme===14?'Chariots d’or : détruis-les avant qu’ils partent':newArmy(S.wave)>0?`${WAVES[newArmy(S.wave)][0]} : nouvelle armée !`:armies(S.wave)<3?ARMY.slice(0,armies(S.wave)).map(i=>WAVES[i][0]).join(' et '):`${armies(S.wave)} armées mélangées`);const mi=S.mn?.[0]>S.wave-(S.rap?RAP:1);if(mi)banner(MINI_N[S.mn[0]]+' !','Mini boss : bats-le pour choisir une relique',4)}
+// Alerte du boss : annonce 10 secondes avant, puis grand bandeau rouge, son grave et Bidibula qui surgit. Plus petite pour un mini boss.
+let alV='',alT=0;
+function alerte(dt){
+ if(alT>0&&(alT-=dt)<=0)$('alerte').hidden=true;
+ if(demo||S.gb||S.over){if(alT>0){alT=0;$('alerte').hidden=true}if(demo)alV='';return}
+ const e=S.E.find(e=>e.boss)||S.E.find(e=>e.mini),k=e?e.boss?'b':'m'+e.mini:'',r=S.endless||S.boss?99:(FINAL-1)/(S.rap?RAP:1)*ROUND-S.time;
+ if(!e&&r>0&&r<=10){if(alV!=='a'){alV='a';snd('alerte');banner('Bidibula approche !','Il arrive dans 10 secondes',3)}return}
+ if(!k||k===alV){if(!k&&alV!=='a')alV='';return}
+ alV=k;alT=e.boss?4.5:3.2;banT=0;$('banner').classList.remove('on');const d=$('alerte');
+ d.innerHTML=`<i class="al"></i><div><canvas width="360" height="320"></canvas><p><small>${e.boss?'Dernier combat':'Mini boss'}</small><b>${e.boss?'Bidibula arrive !':MINI_N[e.mini]}</b><span>${e.boss?'Bats-le pour gagner la partie':'Bats-le pour choisir une relique'}</span></p></div>`;
+ d.className=e.boss?'gros':'';d.hidden=true;void d.offsetWidth;d.hidden=false;
+ const c=d.querySelector('canvas').getContext('2d');foe(c,e.th,e.boss?4:e.role,3,e.boss?165:180,306,e.boss?278:262);snd(e.boss?'boss':'alerte')}
+function roundUI(){S.kgV=(S.killG||0)-(S.kg0||0);S.kg0=S.killG||0;passXp(S,0);sel=-1;renderShop();save();checkSkins();snd('round');S.boss||banner('Vague '+vg(S),S.theme===14?'Chariots d’or : détruis-les avant qu’ils partent':newArmy(S.wave)>0?`${WAVES[newArmy(S.wave)][0]} : nouvelle armée !`:armies(S.wave)<3?ARMY.slice(0,armies(S.wave)).map(i=>WAVES[i][0]).join(' et '):`${armies(S.wave)} armées mélangées`);const mi=S.mn?.[0]>S.wave-(S.rap?RAP:1);if(mi)banner('')}
 function frame(t){
  const dt=Math.min(.1,(t-last)/1000||0);last=t;
  tuTick();if(S.co&&!demo)coFrame(dt);else if(S.kind==='rank'&&!demo)rkFrame();else if(!paused&&!stop&&!tuHold()){acc+=dt*(demo?1:speed);let n=0;while(acc>=1/30&&n<14){step(S,1/30);acc-=1/30;n++;if(S.newRound){S.newRound=0;if(!demo)roundUI();if(paused)break}if(S.relq)break}
   if(n>=14)acc=0;if(S.hurtT>0)snd('hit');
   if(S.over&&!demo&&mode!=='end')chOk()?chance():finish()}
  if(S.relq&&!demo&&!S.over&&!mode)relique();
- chTick(dt);cursDraw();
+ chTick(dt);if(!paused&&!stop||S.co||S.kind==='rank')alerte(dt);cursDraw();
  if(NET.sim&&(S.kind!=='rank'||S.over))NET.simStep(mode==='end'?dt*6:paused?0:dt*speed);
  if(banT>0&&(banT-=dt)<=0)$('banner').classList.remove('on');
  slow+=dt;if(slow>.15&&!demo){slow=0;tick()}
