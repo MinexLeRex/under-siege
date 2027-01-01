@@ -67,7 +67,7 @@ function node(n){
  g.drawImage(IMG.cadres,256*(has?2:n.big?permis(n.id,b=>own.has(b))?1:0:on?1:0),n.big?256:0,256,256,x-F,y-F,2*F,2*F);
  const rim=(R,w,col,o=1)=>{g.globalAlpha=o;g.lineWidth=w*s;g.strokeStyle=col;g.beginPath();g.roundRect(x-R,y-R,2*R,2*R,R*.2);g.stroke();g.globalAlpha=1};
  if(av&&!inP)rim(r*(n.big?1.14:1.16),3,c,.5+.45*Math.sin(T*3));if(inP||need.includes(n.id)&&selN)rim(r*1.18,need.length?4:3,'#fff',need.length?.55+.45*Math.sin(T*5):1);
- if(isInf(n.id)||has&&s>.55&&maxLv(n.id)>1){const v=lvOf(n.id,m.lv),M=maxLv(n.id),l=isInf(n.id)?has?String(v):'∞':v+'/'+M,full=!isInf(n.id)&&v===M,h=Math.max(10,13*s),bx=x+r*.9,by=y-r*.95,w0=(g.font=`800 ${h}px Aleg,sans-serif`,g.measureText(l).width),w=Math.max(h*1.3,w0+h*.6);tags.push(()=>{g.font=`800 ${h}px Aleg,sans-serif`;g.textAlign='center';g.textBaseline='middle';box2(bx,by,w+3,h*1.3+3,'#000');box2(bx,by,w,h*1.3,full?'#8fe07a':'#ffd23e');g.fillStyle='#221404';g.fillText(l,bx,by+h*.05);g.textBaseline='alphabetic'})}
+ if(isInf(n.id)||has&&s>.55&&maxLv(n.id)>1){const v=lvOf(n.id,m.lv),M=maxLv(n.id),l=isInf(n.id)?has?String(v):'∞':v+'/'+M,full=!isInf(n.id)&&v===M,h=Math.max(10,13*s),bx=x+(MT[rival(n.id)]?.x>n.x?-1:1)*r*.9,by=y-r*.95,w0=(g.font=`800 ${h}px Aleg,sans-serif`,g.measureText(l).width),w=Math.max(h*1.3,w0+h*.6);tags.push(()=>{g.font=`800 ${h}px Aleg,sans-serif`;g.textAlign='center';g.textBaseline='middle';box2(bx,by,w+3,h*1.3+3,'#000');box2(bx,by,w,h*1.3,full?'#8fe07a':'#ffd23e');g.fillStyle='#221404';g.fillText(l,bx,by+h*.05);g.textBaseline='alphabetic'})}
  if(selN===n.id)rim(r*1.28,3.5,'#ffd23e')
 }
 // « ou » entre les deux premiers atouts d'une branche : on n'en prend qu'un

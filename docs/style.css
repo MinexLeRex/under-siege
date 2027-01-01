@@ -470,3 +470,4 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 @media(max-width:340px){#bulle{max-width:190px;font-size:14px}}
 
 .car b,.car h3,.car small{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}:root:lang(fr) .car b,:root:lang(fr) .car h3,:root:lang(fr) .car small{-webkit-hyphens:manual;hyphens:manual}
+.pr .neg{white-space:nowrap}@media(max-width:350px){.card .pr .neg{font-size:12px;letter-spacing:-.02em}}

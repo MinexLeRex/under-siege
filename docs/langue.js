@@ -1,5 +1,5 @@
-window.TS_LANGUES=["fr","en","es","pt","de"];
-window.TS_VER='1.73'; // affichée en bas du menu ; la même que dans AndroidManifest.xml
+window.TS_LANGUES=["fr","en","es","pt","de","it","nl","pl"];
+window.TS_VER='1.74'; // affichée en bas du menu ; la même que dans AndroidManifest.xml
 window.TS_TEST=1; // phase de test : boutique gratuite et gemmes illimitées pour tous, jusqu'à l'ouverture des ventes. Jamais d'or en plus en partie
 // Langue du jeu : celle du téléphone, ou celle choisie dans Mon compte > Réglages (ts_lang).
 // Le code reste écrit en français. La fabrication (langues/fabriquer.js) remplace chaque texte par $T(numéro, [valeurs]) et écrit un fichier l/xx.js par langue.
