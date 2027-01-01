@@ -1,0 +1,30 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      strict:
+        description: Contrôle avant l'ouverture des ventes (les bugs connus bloquent aussi)
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  fin-de-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm test
+        env:
+          STRICT: ${{ inputs.strict && '1' || '0' }}
