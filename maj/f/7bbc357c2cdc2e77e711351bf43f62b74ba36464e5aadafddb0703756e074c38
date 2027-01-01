@@ -190,12 +190,16 @@ $('dps').onclick=()=>{opts.dz=opts.dz%3+1;store.set('opts',opts);tick()};
 function banner(t,s,d=2.4){$('banner').innerHTML=t+(s?`<small>${s}</small>`:'');$('banner').classList.add('on');banT=d}
 $('bChest').onclick=()=>{if(S.co){co.L.cmd('c');snd('buy');return}if(openChest(S)){snd('buy');tick()}};
 $('bSpeed').onclick=()=>{if(S.co)return;speed=speed%(vip()?4:2)+1;$('bSpeed').textContent='×'+speed};
-$('bPause').innerHTML=icon('pause');$('bPause').onclick=()=>pause();
+$('bPause').innerHTML=icon('roue');$('bPause').onclick=()=>pause();
+// Pause sans menu, pour lire tranquillement : seulement en solo et en META
+let stop=0;const stopOk=()=>!demo&&!S.co&&(S.kind==='meta'||!!S.cas&&!S.rap&&S.kind!=='rank');
+function arret(v){stop=v&&stopOk()?1:0;const b=$('bStop');b.hidden=!stopOk();b.innerHTML=icon(stop?'jouer':'pause');b.setAttribute('aria-label',stop?'Reprendre':'Pause');b.classList.toggle('on',!!stop);$('enp').hidden=!stop}
+$('bStop').onclick=()=>{if(S.over)return;snd('tap');arret(!stop);if(stop)save()};
 function modal(h,c=''){$('modal').className='over '+c;$('mbox').innerHTML=h;$('mbox')._h=0;$('modal').hidden=false;$('mbox').scrollTop=0;paused=1}
 function closeM(){$('modal').hidden=true;mode='';if(!demo)paused=0}
 function pause(){
  if(demo||S.over||mode)return;save();mode='pause';
- modal(`<h2>Pause</h2>${S.co&&!co.L.solo?'<p>Ton ami joue toujours : le combat continue pendant ce temps.</p>':S.kind==='rank'?`<p><b class="gold2">Le combat continue.</b> Si tu quittes, ta tour s’arrête là : ${signe(RRP[rkPlace().hi-1])} RR au minimum pour l’instant.</p>`:''}<button class="big" data-a="close">Reprendre</button><div class="two" style="margin-top:8px"><button data-a="snd">${icon(opts.snd?'snd':'mute')} Son ${opts.snd?$M('oui'):$M('non')}</button><button data-a="num">Dégâts affichés : ${opts.num?$M('oui'):$M('non')}</button><button data-a="cer">Cercles sous les monstres : ${opts.cer!==0?$M('oui'):$M('non')}</button><button data-a="bld">Build : ${bdActif()?esc(bdActif().n):$M('aucun')}</button><button data-a="help">Aide</button><button data-a="quit">Menu principal</button></div>${S.kind==='sim'?'<button class="big alt" data-a="simend">Voir l’écran de fin (dev)</button>':''}`)
+ modal(`<h2>Options</h2>${S.co&&!co.L.solo?'<p>Ton ami joue toujours : le combat continue pendant ce temps.</p>':S.kind==='rank'?`<p><b class="gold2">Le combat continue.</b> Si tu quittes, ta tour s’arrête là : ${signe(RRP[rkPlace().hi-1])} RR au minimum pour l’instant.</p>`:''}<button class="big" data-a="close">Reprendre</button><div class="two" style="margin-top:8px"><button data-a="snd">${icon(opts.snd?'snd':'mute')} Son ${opts.snd?$M('oui'):$M('non')}</button><button data-a="num">Dégâts affichés : ${opts.num?$M('oui'):$M('non')}</button><button data-a="cer">Cercles sous les monstres : ${opts.cer!==0?$M('oui'):$M('non')}</button><button data-a="bld">Build : ${bdActif()?esc(bdActif().n):$M('aucun')}</button><button data-a="help">Aide</button><button data-a="quit">Menu principal</button></div>${S.kind==='sim'?'<button class="big alt" data-a="simend">Voir l’écran de fin (dev)</button>':''}`)
 }
 function market(){
  let k='N';mode='market';
@@ -1426,9 +1430,9 @@ function checkSkins(){if(['try','sim','meta','tuto','coop','gb','rap'].includes(
 function snap(){return Object.assign({},S,{E:[],P:[],F:[],N:[],boss:0,time:S.boss?(FINAL-1)*ROUND-3:S.time,wave:S.boss?FINAL-1:S.wave})}
 function save(del){if(demo)return;if(S.co){if(co.count())store.set('duorun',del||S.over||S.time<=0?null:{time:S.time,wave:S.wave,p:co.name});return}if(S.kind==='meta'){store.set('mrun',del||S.over?null:snap());return}if(S.kind)return;store.set('crun',del||S.over?null:snap())}
 function start(s){S=s;$('race').className='';s.ox??=0;$('wait').hidden=$('bGift').hidden=true;$('bSpeed').disabled=!!s.co;if(s.dealt.Pointes){s.dealt['Épines']=s.dealt.Pointes;delete s.dealt.Pointes} // parties d'avant la 1.17
- S.G=1;demo=0;paused=0;mode='';sel=-1;speed=1;$('bSpeed').textContent='×'+(s.co?co.v:1);$('menu').hidden=true;$('panel').hidden=false;$('hud').hidden=false;renderShop();tuShow();resize();document.querySelector('nav [data-t=shop]').click();if(S.time<0)banner('Prépare ta défense','Achète tes premières armes')}
+ S.G=1;demo=0;paused=0;mode='';sel=-1;speed=1;$('bSpeed').textContent='×'+(s.co?co.v:1);$('menu').hidden=true;$('panel').hidden=false;$('hud').hidden=false;renderShop();tuShow();arret(0);resize();document.querySelector('nav [data-t=shop]').click();if(S.time<0)banner('Prépare ta défense','Achète tes premières armes')}
 function menu(){
- demo=1;paused=1;mode='';S=newGame(0);clTourne();
+ demo=1;paused=1;mode='';S=newGame(0);arret(0);clTourne();
  $('menu').hidden=false;$('hud').hidden=$('panel').hidden=true;$('banner').classList.remove('on');
  const c=store.get('crun',null);$('bResumeC').hidden=$('bAband').hidden=!c;if(c)$('bResumeC').innerHTML=`Reprendre<small>partie solo, vague ${Number(c.wave)||1}</small>`;
  qLine();$('bMeta').innerHTML=`META${store.get('mrun',null)?'<small>en cours</small>':''}`;$('bMeta')._k=0;rankLine();enLine();pub('menu');$('race').hidden=true;etapes();tick();invite()
@@ -1446,7 +1450,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')tsBack();if(!demo&&!mo
 function roundUI(){S.kgV=(S.killG||0)-(S.kg0||0);S.kg0=S.killG||0;passXp(S,0);sel=-1;renderShop();save();checkSkins();snd('round');S.boss?banner('Bidibula arrive !','Dernier combat',4):banner('Vague '+vg(S),S.theme===14?'Chariots d’or : détruis-les avant qu’ils partent':newArmy(S.wave)>0?`${WAVES[newArmy(S.wave)][0]} : nouvelle armée !`:armies(S.wave)<3?ARMY.slice(0,armies(S.wave)).map(i=>WAVES[i][0]).join(' et '):`${armies(S.wave)} armées mélangées`);const mi=S.mn?.[0]>S.wave-(S.rap?RAP:1);if(mi)banner(MINI_N[S.mn[0]]+' !','Mini boss : bats-le pour choisir une relique',4)}
 function frame(t){
  const dt=Math.min(.1,(t-last)/1000||0);last=t;
- tuTick();if(S.co&&!demo)coFrame(dt);else if(S.kind==='rank'&&!demo)rkFrame();else if(!paused&&!tuHold()){acc+=dt*(demo?1:speed);let n=0;while(acc>=1/30&&n<14){step(S,1/30);acc-=1/30;n++;if(S.newRound){S.newRound=0;if(!demo)roundUI();if(paused)break}if(S.relq)break}
+ tuTick();if(S.co&&!demo)coFrame(dt);else if(S.kind==='rank'&&!demo)rkFrame();else if(!paused&&!stop&&!tuHold()){acc+=dt*(demo?1:speed);let n=0;while(acc>=1/30&&n<14){step(S,1/30);acc-=1/30;n++;if(S.newRound){S.newRound=0;if(!demo)roundUI();if(paused)break}if(S.relq)break}
   if(n>=14)acc=0;if(S.hurtT>0)snd('hit');
   if(S.over&&!demo&&mode!=='end')chOk()?chance():finish()}
  if(S.relq&&!demo&&!S.over&&!mode)relique();

@@ -1,6 +1,6 @@
 // Images : planches générées puis découpées par ../art-source/make.py ; petits symboles en SVG.
 const IC={
- pause:"M5 3h5v18H5zM14 3h5v18h-5z",
+ roue:'M19.2 10.1L22.4 10.2L22.4 13.8L19.2 13.9L18.4 15.7L20.7 18.1L18.1 20.7L15.7 18.4L13.9 19.2L13.8 22.4L10.2 22.4L10.1 19.2L8.3 18.4L5.9 20.7L3.3 18.1L5.6 15.7L4.8 13.9L1.6 13.8L1.6 10.2L4.8 10.1L5.6 8.3L3.3 5.9L5.9 3.3L8.3 5.6L10.1 4.8L10.2 1.6L13.8 1.6L13.9 4.8L15.7 5.6L18.1 3.3L20.7 5.9L18.4 8.3ZM12 8.4a3.6 3.6 0 1 0 0 7.2a3.6 3.6 0 1 0 0 -7.2Z',jouer:'M7 4L20 12L7 20Z',pause:"M5 3h5v18H5zM14 3h5v18h-5z",
  play:"M5 2l16 10L5 22z",
  snd:"M3 8h5l6-6v20l-6-6H3zM17 7c3 3 3 7 0 10z",
  mute:"M3 8h5l6-6v20l-6-6H3z",

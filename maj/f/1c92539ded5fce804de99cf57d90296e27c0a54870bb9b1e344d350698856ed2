@@ -12,9 +12,10 @@
  <section id="field">
   <canvas id="cv" aria-label="Champ de bataille"></canvas>
   <div id="hud">
-   <div class="row"><b id="gold" class="gold"></b><span id="inc"></span><b id="round"></b><button id="bSpeed" class="sq" aria-label="Vitesse du jeu">×1</button><button id="bPause" class="sq" aria-label="Pause"></button></div>
+   <div class="row"><b id="gold" class="gold"></b><span id="inc"></span><b id="round"></b><button id="bSpeed" class="sq" aria-label="Vitesse du jeu">×1</button><button id="bStop" class="sq" hidden aria-label="Pause"></button><button id="bPause" class="sq" aria-label="Options"></button></div>
    <div class="bar" id="hpb"><i></i><span></span></div>
    <div class="bar mana" id="mpb" hidden><i></i><span></span></div>
+   <div id="enp" role="status" hidden>En pause</div>
    <div id="tuto" role="status" hidden></div>
   </div>
   <div id="race" hidden></div>
