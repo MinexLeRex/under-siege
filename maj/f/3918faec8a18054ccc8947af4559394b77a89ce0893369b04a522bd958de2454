@@ -1864,4 +1864,7 @@ LG.t=["Toko",
 "Lihat pulau lain",
 "Ketuk tombol di kanan bawah, atau cubit dengan dua jari",
 "<b>Pulau lain<\/b>: di mode peringkat, tombol di kanan bawah arena (atau cubitan dua jari) menampilkan pertarungan pemain lain. Ketuk sebuah pulau untuk melihatnya dari dekat. Menaramu tetap bertarung.",
-"Ciutkan daftar"];LG.dom();
+"Ciutkan daftar",
+"Mati",
+"Efek suara",
+"Musik"];LG.dom();

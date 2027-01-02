@@ -1864,4 +1864,7 @@ LG.t=["Shop",
 "Sieh dir die anderen Inseln an",
 "Tippe unten rechts auf die Taste oder zieh zwei Finger zusammen",
 "<b>Die anderen Inseln<\/b>: In Ranglistenspielen zeigt die Taste unten rechts im Feld (oder zwei zusammengezogene Finger) die Kämpfe der anderen Spieler. Tippe auf eine Insel, um sie aus der Nähe zu sehen. Dein Turm kämpft weiter.",
-"Liste verkleinern"];LG.dom();
+"Liste verkleinern",
+"Aus",
+"Soundeffekte",
+"Musik"];LG.dom();

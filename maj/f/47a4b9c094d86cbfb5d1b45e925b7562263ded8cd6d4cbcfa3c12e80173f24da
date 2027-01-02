@@ -9,25 +9,48 @@ if(!prog.name)prog.name=(LG.fr?String.raw`Joueur `:String.raw`Player `)+(1000+Ma
 let W=0,H=0,dpr=1,sc=.2,cx=0,cy=0,ground=null,last=0,acc=0,slow=0,banT=0,mode='';
 
 // ---- son ----
-let ac=null,lastS=0;
-let muet=0;function snd(k){if(muet)return;
- if(!opts.snd||demo&&!lanA)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime;
- const n=(f,f2,d,ty,v,w=0)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+w);o.frequency.exponentialRampToValueAtTime(f2,t+w+d);a.gain.setValueAtTime(v,t+w);a.gain.exponentialRampToValueAtTime(.0008,t+w+d);o.connect(a).connect(ac.destination);o.start(t+w);o.stop(t+w+d)};
- if(k==='hit'){if(t-lastS<.12)return;lastS=t;n(130,50,.1,'triangle',.1)}
- if(k==='buy'){n(660,880,.08,'triangle',.12);n(990,1320,.12,'triangle',.1,.07)}
- if(k==='no')n(170,120,.14,'square',.05);
- if(k==='round'){n(392,392,.14,'triangle',.12);n(523,523,.14,'triangle',.12,.12);n(784,784,.3,'triangle',.12,.24)}
- if(k==='porte'){n(95,38,.5,'triangle',.3);n(60,30,.7,'sine',.3,.04);n(140,90,.8,'sawtooth',.03,.85)}
- if(k==='eclair'){n(1800,90,.35,'sawtooth',.09);n(70,35,.8,'triangle',.22,.1);[0,.25,.5,.75].forEach(w=>n(1200,1100,.05,'square',.02,.35+w))}
- if(k==='portail'){n(110,880,1.300,'sine',.12);n(165,1320,1.300,'triangle',.05,.1)}
- if(k==='alerte'){n(196,185,.4,'sawtooth',.07);n(196,185,.5,'sawtooth',.07,.5)}
- if(k==='boss'){[0,.7,1.4].forEach(w=>{n(98,92,.6,'sawtooth',.12,w);n(147,139,.6,'sawtooth',.06,w);n(70,34,.5,'triangle',.3,w)});n(55,40,1.4,'sawtooth',.12,2.1)}
- if(k==='clear')n(900,60,.7,'sawtooth',.12);
- if(k==='end'){n(300,70,1,'sawtooth',.12)}
- if(k==='win')[523,659,784,1046].forEach((f,i)=>n(f,f,.35,'triangle',.13,i*.15))}catch{}
-}
+// Le lecteur est dans son.js. Ici : les volumes, le bruit des boutons, et ce qui se passe dans la partie.
+let muet=0;function snd(k,v){if(!muet)SON.jouer(k,v)}
+const volN=k=>k==='mus'?(opts.mus??opts.snd)?opts.vm??60:0:opts.snd?opts.ve??80:0,volNiv=()=>SON.volume(volN('snd'),volN('mus'));volNiv();
+const VOI={snd:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8a5 5 0 010 8M18.500 5a9 9 0 010 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',mus:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4v10.300A3.700 3.700 0 1011 17.500V8l8-1.800v6.100a3.700 3.700 0 102 3.200V2z"/></svg>'};
+const volL=(k,n)=>{const v=volN(k);return`<div class="vl${v?'':' z'}"><button data-vol="${k}" aria-label="${n}" aria-pressed="${!!v}">${VOI[k]}</button><b>${n}</b><em>${v?v+' %':$M( $T(1867))}</em><input type="range" min="0" max="100" step="5" value="${v}" style="--p:${v}%" data-vol="${k}" aria-label="${n}"></div>`},volH=()=>`<div class="vol">${volL('snd', $T(1868))}${volL('mus', $T(1869))}</div>`;
+function volMaj(k){store.set('opts',opts);volNiv();const d=document.querySelector(`.vol input[data-vol=${k}]`)?.parentNode,v=volN(k);if(!d)return;d.classList.toggle('z',!v);d.firstChild.setAttribute('aria-pressed',!!v);d.querySelector('em').textContent=v?v+' %':$M( $T(1867));const i=d.lastChild;if(+i.value!==v)i.value=v;i.style.setProperty('--p',v+'%')}
+$('mbox').addEventListener('input',e=>{const k=e.target.dataset.vol;if(!k)return;const v=+e.target.value;if(k==='mus'){if(v)opts.vm=v;opts.mus=v?1:0}else{if(v)opts.ve=v;opts.snd=v?1:0}volMaj(k)});
+$('mbox').addEventListener('change',e=>{if(e.target.dataset.vol==='snd')snd('achat-boutique')});
+$('mbox').addEventListener('click',e=>{const k=e.target.closest('button[data-vol]')?.dataset.vol;if(k){opts[k]=volN(k)?0:1;volMaj(k)}});
+// Chaque bouton fait un bruit, sauf si l'action en a déjà un (le coffre en partie reste muet : choix du créateur)
+window.addEventListener('click',e=>{const b=e.target.closest?.('button,a,.card,[data-a],[data-b]');if(!b||b.disabled||b.id==='bChest'||!b.closest('#menu,#modal,#game,#panel,#hud,#meta,#visite'))return;
+ const ouv=()=>!$('modal').hidden||META.on,o=ouv(),m=mode,t=performance.now(),g=!!b.closest('.ong,.tabs,nav,#grid');
+ setTimeout(()=>{if(SON.dernier>=t)return;const p=ouv();snd(m!=='pause'&&mode==='pause'?'pause':m==='pause'&&!mode&&!demo?'reprise':!o&&p?'ouvrir':o&&!p?'fermer':g?'onglet':'clic')},0)},true);
+// À chaque image : musique du moment, puis ce qui est nouveau depuis la dernière fois (tirs, effets, coups reçus). On ne fait que lire la partie.
+const sVu=new WeakSet(),sEt=new WeakMap(),sT=new WeakMap();let sS=null,sBr=0,sHp=0,sAch=0,sIm=0,sFin=0;
+const sSil=n=>{const w=sSil.m??=new Map(WEAPONS.filter(w=>w.s&&w.m!=='area'&&w.n!=='Goblin Land Mines').map(w=>[w.n,1]));return w.has(n)}; // ceux-là ont déjà fait leur bruit au départ du tir
+function sonTour(dt){
+ SON.taire(!!pubK);
+ const file=mode==='file'&&(NET.room||NET.off)&&!NET.qState()?.m||mode==='cfile'&&NET.room&&!NET.cqState()?.m;SON.boucle('recherche-boucle',file?.7:0);
+ if(mode==='end')sFin+=dt;else sFin=0;
+ SON.musique(file&&volN('snd')?'':demo||sFin>7?'menu':S.over||mode==='end'?'':S.E.some(e=>e.boss&&e.hp>0)?'boss':'jeu');
+ const act=!demo&&!S.over&&S.time>=0&&(!paused&&!stop||S.co||S.kind==='rank'),A=new Set(),neuf=S!==sS;let gl=0,he=0,ma=0,gr=0;
+ if(act)for(const W of S.w){const n=WEAPONS[W.i].n;if(n==='Spinning Glaive')gl=W.on?1:0;else if(W.tg2){if(S.E.length&&W.tg2.some(Boolean))n[0]==='H'?he=1:n[0]==='M'?ma=1:gr=1}else if(n==='Flamecaster'){if(W.t>(sT.get(W)??9))A.add(n);sT.set(W,W.t)}}
+ SON.boucle('Spinning Glaive',gl?.22:0);SON.boucle('Healthstone',he?.25:0);SON.boucle('Manastone',ma?.25:0);SON.boucle('Ice Beam',gr?.25:0);
+ if(demo){sS=null;return}
+ for(const f of S.F){if(sVu.has(f))continue;sVu.add(f);if(neuf)continue;
+  if(f.k==='die')f.h===14?snd('or-gagne'):snd('ennemi-tue');
+  else if(f.k==='hit')S.hurtT>0?snd('tour-touchee'):S.mana>0&&!S.broken&&snd('bouclier-touche');
+  else if(f.n&&f.k!=='imp'&&(f.k!=='zap'||f.o)&&(f.k!=='boom'||!sSil(f.n)))A.add(f.n)}
+ for(const p of S.P){if(sVu.has(p))continue;sVu.add(p);if(!neuf)if(p.k==='s')A.add(WEAPONS[p.W].n);else if(p.k==='mage')A.add("Necromancer's Tome")}
+ for(const n of S.N){if(sVu.has(n))continue;sVu.add(n);if(!neuf&&n.big&&!n.or)snd('ennemi-touche-critique')}
+ if(A.size&&!muet)SON.armes([...A],dt);else SON.armes([],dt);
+ if(!neuf&&act){if(S.broken&&!sBr)snd('bouclier-brise');if(sHp>0&&S.ach===sAch&&S.hp-sHp>maxHp(S)*.12)snd('soin');if(S.hp>0&&S.hp<maxHp(S)*.35&&!S.down)snd('vie-basse')}
+ if(!(sIm++%6))for(const e of S.E){const v=(e.frz>0?1:0)|(e.stun>0?2:0),o=sEt.get(e)||0;if(v!==o){sEt.set(e,v);if(!neuf&&act){if(v&1&&!(o&1))snd('gel');if(v&2&&!(o&2))snd('etourdi')}}}
+ sS=S;sBr=S.broken;sHp=S.hp;sAch=S.ach}
 // ---- terrain ----
+// La vitesse est en bas, sous le pouce ; en haut s'il manque de la place, et en coop où elle ne se change pas.
+// Boutique plus grande (classe gd) quand il reste assez de mer pour ne pas réduire l'île, barre de bouclier comprise
+function place(){const b=$('bSpeed'),f=$('field'),G=$('game').classList;if((S?.co||f.clientWidth<=340)){if(b.parentNode!==$('bStop').parentNode)$('bStop').before(b)}else if(b.parentNode!==$('acts'))$('bCib').before(b);
+ G.remove('gd');if(demo||innerWidth>=innerHeight)return;const top=$('hud').offsetHeight+($('mpb').hidden?24:0);if(f.clientHeight-36-top-32>=.822*2560*f.clientWidth/2/(SPAWN*1.07))G.add('gd')}
 function resize(){
+ place();
  const r=$('field').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
  const top=$('hud').offsetHeight||0;cx=W/2;// tout le cercle d'arrivée des monstres (SPAWN) reste visible sous la barre du haut, avec la place de leur silhouette
  const hh=SPAWN*KY*1.03,room=H-top-30;sc=Math.min(W/2/(SPAWN*1.07),room/2/hh);cy=top+26+(room-hh*sc*2)/2+hh*sc;
@@ -78,7 +101,7 @@ function abriPrend(i,x,tb,th,dx,dy){const a=ABRI[i]??=document.createElement('ca
 // Défaite : la tour s'écroule (chuT, en secondes) avant l'écran suivant. Pas en coop, où la tour à terre a déjà son dessin
 const CHU=1.3,CALME=matchMedia('(prefers-reduced-motion:reduce)').matches;let chuT=-1;
 const tombe=()=>S.over===1&&!S.co&&S.hp<=0;
-function chute(){if(!tombe())return false;if(chuT<0){chuT=CALME?CHU:0;S.P=[];S.F=[];$('banner').classList.remove('on');if(!CALME)snd('porte')}S.shake=CALME?0:Math.max(0,.8-chuT);return chuT<CHU}
+function chute(){if(!tombe())return false;if(chuT<0){chuT=CALME?CHU:0;S.P=[];S.F=[];$('banner').classList.remove('on');snd('chute-tour')}S.shake=CALME?0:Math.max(0,.8-chuT);return chuT<CHU}
 function ruine(x,tb,th,t){const K=Math.min(1,t/1.1),f=Math.max(.3,Math.min(1,K*3)*Math.min(1,2-t/1.4));
  g.fillStyle='rgba(20,10,35,.35)';g.beginPath();g.ellipse(x,tb-th*.1,th*.44,th*.2,0,0,7);g.fill();
  if(K<1){g.save();g.beginPath();g.rect(x-th,tb-th*2,th*2,th*1.97);g.clip();g.translate(x,tb+th*K*K);g.rotate(.34*K);drawTower(g,S.skin??(mayUse(opts.skin)?opts.skin:0),0,0,th);g.restore()}
@@ -191,7 +214,7 @@ function zoUI(){const b=$('bIles'),r=!demo&&S.kind==='rank'&&!S.over,f=r&&(ZO.bu
  if(r&&!opts.iles&&S.time>6&&S.wave===1&&!mode&&!f){opts.iles=1;store.set('opts',opts);banner( $T(1863), $T(1864),5)}}
 const zoLoin=()=>{if(S.kind==='rank'&&!S.over&&!demo){ZO.but=1;cibMenu(0)}};
 function zoMoi(){if(ZO.sur&&!ZO.but)ZO.but=1;else{ZO.sur='';ZO.but=0}} // d'une autre île : d'abord la vue de loin, puis la mienne
-function zoVers(x,y){let b=null,m=(W/5)**2;for(const[a,X,Y]of ZO.g){const d=(X-x)**2+(Y-y)**2;if(d<m){m=d;b=a}}if(b){ZO.sur=b.id;ZO.but=0;snd('buy')}}
+function zoVers(x,y){let b=null,m=(W/5)**2;for(const[a,X,Y]of ZO.g){const d=(X-x)**2+(Y-y)**2;if(d<m){m=d;b=a}}if(b){ZO.sur=b.id;ZO.but=0;snd('onglet')}}
 $('bIles').onclick=()=>{ZO.but||ZO.sur?zoMoi():zoLoin()};
 {const c=$('cv'),P=new Map();let d0=0,deux=0;c.style.touchAction='none';const e2=()=>{const[a,b]=[...P.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
  c.addEventListener('pointerdown',e=>{if(e.isPrimary)P.clear();P.set(e.pointerId,[e.offsetX,e.offsetY]);deux=P.size>1;if(P.size===2)d0=e2()});
@@ -224,14 +247,14 @@ function renderShop(){
 }
 function renderDet(){
  const c=S.shop[sel];if(!c){$('det').innerHTML=`<p>${stop? $T(1721):S.gems? $T(83,[S.gems,S.gems,S.gems]):S.dup? $T(84,[S.dup]):S.time<0?S.rrLeft? $T(85): $T(86): $T(87)}</p>`;return}
- const f=info(c);$('det').innerHTML=`<p><b class="${RC[f.r]}">${f.n}</b>${poss(c)? `<b class="gold2 po">${$T(88,[poss(c)])}</b> `:''}${f.d}${bon(c)}</p>${c.done||stop?'': `<button id="bBuy">${$T(89,[prix(c)])}</button>`}`;const D=$('det'),P=D.firstChild;for(let z=14;z>11&&P.offsetHeight>D.clientHeight+4;z--)P.style.fontSize=z+'px';tick()
+ const f=info(c);$('det').innerHTML=`<p><b class="${RC[f.r]}">${f.n}</b>${poss(c)? `<b class="gold2 po">${$T(88,[poss(c)])}</b> `:''}${f.d}${bon(c)}</p>${c.done||stop?'': `<button id="bBuy">${$T(89,[prix(c)])}</button>`}`;const D=$('det'),P=D.firstChild;for(let z=$('game').classList.contains('gd')?16:14;z>11&&P.offsetHeight>D.clientHeight+4;z--)P.style.fontSize=z+'px';tick()
 }
 function doBuy(i){
- if(demo||S.over)return;if(stop)return enPause();if(S.co)return coBuy(i);const c=S.shop[i],k=c&&!c.done?copies(S,c):0,G=S.gems,D=S.dup;const h0=S.hate;if(ordre('b',i)){S.ach=(S.ach||0)+1;if(S.hate&&!h0)banner( $T(90), $T(91,[Math.ceil(-S.time)]),2.5);if(k)banner( $T(92,[k]), $T(93,[[G>S.gems&&nm('Multiplication Gems'),D>S.dup&&nm('Duplicator')].filter(Boolean).join(' et '),info(c).n,k,k>1?'s':'']),4);else if(c.u==='Multiplication Gems')banner( $T(94,[S.gems]), $T(95),3);else if(c.u==='Duplicator')banner( $T(94,[S.dup]), $T(96),3);snd('buy');sel=-1;renderShop();if(S.market)market()}else snd('no')
+ if(demo||S.over)return;if(stop)return enPause();if(S.co)return coBuy(i);const c=S.shop[i],k=c&&!c.done?copies(S,c):0,G=S.gems,D=S.dup;const h0=S.hate;if(ordre('b',i)){S.ach=(S.ach||0)+1;if(S.hate&&!h0)banner( $T(90), $T(91,[Math.ceil(-S.time)]),2.5);if(k)banner( $T(92,[k]), $T(93,[[G>S.gems&&nm('Multiplication Gems'),D>S.dup&&nm('Duplicator')].filter(Boolean).join(' et '),info(c).n,k,k>1?'s':'']),4);else if(c.u==='Multiplication Gems')banner( $T(94,[S.gems]), $T(95),3);else if(c.u==='Duplicator')banner( $T(94,[S.dup]), $T(96),3);snd('achat-boutique');sel=-1;renderShop();if(S.market)market()}else snd('refus')
 }
 $('grid').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const i=+b.dataset.i;if(sel===i&&!S.shop[i].done)doBuy(i);else{sel=i;tuRoll(S.shop[i]);document.querySelectorAll('.card').forEach((c,k)=>c.classList.toggle('sel',k===i));renderDet()}};
 $('det').onclick=e=>{if(e.target.closest('#bBuy'))doBuy(sel)};
-$('bRoll').onclick=()=>{if(stop)return enPause();if(S.co){if($('bRoll').disabled)return snd('no');co.L.cmd('r',shopKey(S));sel=-1;snd('buy');return}if(ordre('r')){sel=-1;snd('buy');renderShop()}else snd('no')};
+$('bRoll').onclick=()=>{if(stop)return enPause();if(S.co){if($('bRoll').disabled)return snd('refus');co.L.cmd('r',shopKey(S));sel=-1;snd('relance');return}if(ordre('r')){sel=-1;snd('relance');renderShop()}else snd('refus')};
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;document.querySelectorAll('nav [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));for(const k of['shop','arms','stats'])$(k).hidden=k!==t;tick()};
 function set(id,v){const e=$(id);if(e._v!==v){e._v=v;e.innerHTML=v}}
 const orV=S=>income(S)*ROUND+Math.floor(S.incM*S.deliv); // revenus d'une vague, sans l'or des ennemis
@@ -247,7 +270,7 @@ function tick(){
  const ch=$('bChest');ch.hidden=demo||!S.chest;if(S.chest)set('bChest',pic('_coffre')+' '+fmt(S.chest.g));
  dps();
  {const b=$('bCib'),v=cibOk();if(b.hidden===v)b.hidden=!v;if(v){set('bCib',pic('Focusfire'));b.classList.toggle('a',!!opts.cib)}else if(!$('cibm').hidden)cibMenu(0)}
- if(S.pvn){const[p]=S.pvn;S.pvn=0;if(!(alT>0)){snd('alerte');p==='r'?banner( $T(1849), $T(1850),2.2):banner( $T(1851), $T(1852),2.2)}}
+ if(S.pvn){const[p]=S.pvn;S.pvn=0;if(!(alT>0)){snd(p==='r'?'renforts':'armure-levee');p==='r'?banner( $T(1849), $T(1850),2.2):banner( $T(1851), $T(1852),2.2)}}
  set('bonus',demo?'':[['Multiplication Gems',S.gems],['Duplicator',S.dup],['Ankh of Reconstruction',S.ankh]].filter(x=>x[1]).map(([n,k])=>`<span data-t="${n}">${pic(n)}×${k}</span>`).join('')+(S.rel?.length?`<span class="rlb">${S.rel.map(i=>`<i data-t="${i}">${pic(RELS[i][1])}</i>`).join('')}</span>`:'')+(S.fur>S.clock?`<span>${pic('Critical Strike')}${Math.ceil(S.fur-S.clock)} s</span>`:''));{const b=$('bPub'),v=cadOk();if(b.hidden===v)b.hidden=!v;if(v)set('bPub',pic(cadK()[3])+(vip()?'':bk('tv',20)))}
  if(S.co)coTick();
  if(S.note){const a=S.note==='ankh';S.note=0;if(!demo)banner(a? $T(104): $T(105),a? $T(106,[S.ankh]): $T(107),4)}
@@ -278,31 +301,35 @@ const cibVue=()=>{if(!S.cib||S.down||S.time<0&&!S.E.length)return;let r=0;for(co
 function cibMenu(v){const d=$('cibm');d.hidden=!v;if(v)d.innerHTML= `<b>${$T(1856)}</b>`+CIBT.map((t,i)=>`<button data-c="${i}" aria-pressed="${i===(opts.cib||0)}" class="${i===(opts.cib||0)?'a':''}">${t}</button>`).join('')}
 function cibMet(){const c=opts.cib||0;if(S.kind==='tuto')S.cib=0;else if(S.kind==='rank'){if((S.cib||0)!==c)ordre('t',c)}else if(!S.co)S.cib=c;else if((S.cib||0)!==c)co.L.cmd('t',c)}
 $('bCib').onclick=()=>{if(stop)return enPause();cibMenu($('cibm').hidden)};
-$('cibm').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(stop)return enPause();opts.cib=+b.dataset.c;store.set('opts',opts);cibMet();cibMenu(0);snd('buy');tick()};
+$('cibm').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;if(stop)return enPause();opts.cib=+b.dataset.c;store.set('opts',opts);cibMet();cibMenu(0);snd('onglet');tick()};
 $('cv').addEventListener('pointerdown',()=>cibMenu(0));
 $('bDps').onclick=()=>{opts.dps=opts.dps?0:1;store.set('opts',opts);tick()};
 if(!opts.dv){opts.dv=1;opts.dz=1;store.set('opts',opts)} // trois tailles : petite (d'office), moyenne, grande
 $('dps').onclick=()=>{opts.dz=opts.dz%3+1;store.set('opts',opts);tick()};
 function banner(t,s,d=2.4){$('banner').innerHTML=t+(s?`<small>${s}</small>`:'');$('banner').classList.add('on');banT=d}
-$('bChest').onclick=()=>{if(stop)return enPause();if(S.co){co.L.cmd('c');snd('buy');return}if(ordre('c')){snd('buy');tick()}};
+$('bChest').onclick=()=>{if(stop)return enPause();if(S.co){co.L.cmd('c');return}if(ordre('c'))tick()};
 $('bSpeed').onclick=()=>{if(S.co)return;speed=speed%(vip()?4:2)+1;$('bSpeed').textContent='×'+speed};
 $('bPause').innerHTML=icon('roue');$('bPause').onclick=()=>pause();
 // Pause sans menu, pour lire tranquillement : seulement en solo et en META
 let stop=0;const stopOk=()=>!demo&&!S.co&&(S.kind==='meta'||!!S.cas&&!S.rap&&S.kind!=='rank');
 function arret(v){stop=v&&stopOk()?1:0;const b=$('bStop');b.hidden=!stopOk();b.innerHTML=icon(stop?'jouer':'pause');b.setAttribute('aria-label',stop? $T(136): $T(20));b.classList.toggle('on',!!stop);$('enp').hidden=!stop;$('game').classList.toggle('arr',!!stop)}
-function enPause(){snd('no');banner( $T(1726), $T(1727),2)}
-$('bStop').onclick=()=>{if(S.over)return;snd('tap');arret(!stop);renderDet();tick();if(stop)save()};
-function modal(h,c=''){$('modal').className='over '+c;$('mbox').innerHTML=h;$('mbox')._h=0;$('modal').hidden=false;$('mbox').scrollTop=0;paused=1}
+function enPause(){snd('refus');banner( $T(1726), $T(1727),2)}
+$('bStop').onclick=()=>{if(S.over)return;snd(stop?'reprise':'pause');arret(!stop);renderDet();tick();if(stop)save()};
+function modal(h,c=''){$('modal').className='over '+c;$('mbox').innerHTML=h;$('mbox')._h=0;$('modal').hidden=false;$('mbox').scrollTop=0;paused=1;croix()}
+// Une croix toujours visible en haut des fenêtres qui finissent par « Fermer »
+const fermer=()=>$('mbox').querySelector(':scope>.big.alt[data-a=close]:last-child');
+function croix(){const x=$('mx');x.hidden=!fermer();if(x.hidden)return;const r=$('mbox').getBoundingClientRect();x.style.left=Math.min(innerWidth-48,r.right-34)+'px';x.style.top=Math.max(2,r.top-10)+'px'}
+$('mx').onclick=()=>fermer()?.click();new ResizeObserver(croix).observe($('mbox'));
 function closeM(){$('modal').hidden=true;mode='';if(!demo)paused=0}
 function pause(){
  if(demo||S.over||mode)return;save();mode='pause';
- modal( `<h2>${$T(1719)}</h2>${S.co&&!co.L.solo? `<p>${$T(142)}</p>`:S.kind==='rank'? `<p>${$T(143,[signe(RRP[rkPlace().hi-1])])}</p>`:''}<button class="big" data-a="close">${$T(136)}</button><div class="two" style="margin-top:8px"><button data-a="snd">${$T(137,[icon(opts.snd?'snd':'mute'),opts.snd?$M( $T(144)):$M( $T(145))])}</button><button data-a="num">${$T(138,[opts.num?$M( $T(144)):$M( $T(145))])}</button><button data-a="cer">${$T(139,[opts.cer!==0?$M( $T(144)):$M( $T(145))])}</button><button data-a="bld">${$T(140,[bdActif()?esc(bdActif().n):$M( $T(146))])}</button><button data-a="help">${$T(11)}</button><button data-a="quit">${$T(141)}</button></div>${S.kind==='sim'&&NET.dev? `<button class="big alt" data-a="simend">${$T(147)}</button>`:''}`)
+ modal( `<h2>${$T(1719)}</h2>${S.co&&!co.L.solo? `<p>${$T(142)}</p>`:S.kind==='rank'? `<p>${$T(143,[signe(RRP[rkPlace().hi-1])])}</p>`:''}<button class="big" data-a="close">${$T(136)}</button>${volH()}<div class="two" style="margin-top:8px"><button data-a="num">${$T(138,[opts.num?$M( $T(144)):$M( $T(145))])}</button><button data-a="cer">${$T(139,[opts.cer!==0?$M( $T(144)):$M( $T(145))])}</button><button data-a="bld">${$T(140,[bdActif()?esc(bdActif().n):$M( $T(146))])}</button><button data-a="help">${$T(11)}</button><button data-a="quit">${$T(141)}</button></div>${S.kind==='sim'&&NET.dev? `<button class="big alt" data-a="simend">${$T(147)}</button>`:''}`)
 }
 function market(){
  let k='N';mode='market';
  const L=()=>k==='K'?POOL.spk[1].map(u=>({u})):WTIER[1].filter(i=>WEAPONS[i].t===k).map(w=>({w}));
  const dr=()=>modal( `<h2>${$T(148)}</h2><p>${$T(149)}</p><div class="tabs">${[...T5,'K'].map(t=>`<button data-k="${t}" class="${t===k?'on':''}">${t==='K'? $T(108):TN[t]}</button>`).join('')}</div>${L().map((c,i)=>{const f=info(c);return`<button class="pick" data-p="${i}">${f.i}<b class="${RC[f.r]}">${f.n}</b><small>${poss(c)? `<b class="gold2">${$T(88,[poss(c)])}</b> `:''}${f.d}</small></button>`}).join('')}`);
- dr();$('mbox').onclick=e=>{const t=e.target.closest('[data-k]'),p=e.target.closest('[data-p]');if(t){k=t.dataset.k;dr()}else if(p){const c=L()[+p.dataset.p];snd('buy');$('mbox').onclick=acts;if(S.co){co.L.cmd('m',c.u||c.w);closeM();return}ordre('m',c.u||c.w);if(S.market)market();else closeM();tick()}}
+ dr();$('mbox').onclick=e=>{const t=e.target.closest('[data-k]'),p=e.target.closest('[data-p]');if(t){k=t.dataset.k;dr()}else if(p){const c=L()[+p.dataset.p];snd('achat-boutique');$('mbox').onclick=acts;if(S.co){co.L.cmd('m',c.u||c.w);closeM();return}ordre('m',c.u||c.w);if(S.market)market();else closeM();tick()}}
 }
 // Application reliée au serveur : code du joueur, règles de confidentialité, et effacement de tout ce qui a été envoyé (deux touches)
 function supprCompte(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent= $T(150);return}b.disabled=true;b.textContent= $T(151);NET.ro=true;TSCompte.effacer().then(()=>{store.gel=1;try{localStorage.clear()}catch{}location.reload()}).catch(()=>{NET.ro=false;b.disabled=false;delete b.dataset.ok;b.textContent= $T(152)})}
@@ -354,8 +381,8 @@ async function psPris(n,k=++psN){psDit( $T(172,[n]),'err');const c=[...new Set(n
 async function pseudoActs(a,b){
  if(a==='Cnch'){pseudoEc(1);return}if(mode!=='pseudo'||cpt.occ)return;
  if(a==='Cnal'){psHasard();return}if(a==='Cnva'){$('psI').value=b.dataset.n;$('psV').innerHTML='';psReset();psVoir();return}
- clearTimeout(psT);const n=nomNet($('psI').value),e=nomMal(n);psN++;if(e){psDit(e,'err');snd('no');return}
- if(psC){if(n===prog.name){psDit( $T(169));return}if(!gOk(PRIX_N)){psDit( $T(173,[nb(PRIX_N-prog.gem)]),'err');snd('no');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent= $T(174,[PRIX_N]);return}}
+ clearTimeout(psT);const n=nomNet($('psI').value),e=nomMal(n);psN++;if(e){psDit(e,'err');snd('refus');return}
+ if(psC){if(n===prog.name){psDit( $T(169));return}if(!gOk(PRIX_N)){psDit( $T(173,[nb(PRIX_N-prog.gem)]),'err');snd('refus');return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent= $T(174,[PRIX_N]);return}}
  cpt.occ=1;b.disabled=true;psDit( $T(175));let r;try{r=window.TSCompte?await TSCompte.prendre(n):await nomLibre(n)}catch{r=null}cpt.occ=0;b.disabled=false;psReset();if(mode!=='pseudo')return;
  if(r===false){psPris(n);return}if(r===null&&psC){psDit( $T(176),'err');return}
  if(psC){if(bq.on)await bqDir({o:'achat',a:'nom'});else gPaie(PRIX_N)}prog.name=n;cpt.nomQ=0;sauve();envoi();snd(psC?'buy':'win');
@@ -388,7 +415,7 @@ function monC(t,msg,bon){
    if(!cpt.mail)return `<div class="car ce"><h3>${$T(215)}</h3><p>${$T(216)}</p></div><button class="big" data-b="Vcreer">${$T(217)}</button><button class="big alt" data-b="Ventrer">${$T(188)}</button>${A}<h3>${$T(218)}</h3><button class="rge" data-a="suppr">${$T(219)}</button>`;
    return `${ln(IC_N, $T(223),cpt.etat? $T(224):e.t? $T(225,[new Date(e.t).toLocaleString(LG.loc,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})]): $T(226),bb('Csauve', $T(227)))}\n   <h3>${$T(220)}</h3>${cpt.g?ln(IC_G,'Google', $T(228), `<em class="oki">${$T(229)}</em>`):ggB( $T(230))}${ln(IC_M, $T(231),`<span class="ml">${esc(cpt.mail)}</span>`,cpt.ok? `<em class="oki">${$T(232)}</em>`:bb('Cverif', $T(233)))}${cpt.ok?'': `<p class="ct"><small>${$T(234)}</small></p>`}${cpt.p?bb('Cmdp', $T(235)):''}\n   ${A}<h3>${$T(221)}</h3><div class="lg">${bb('Csortir', $T(236))}<button class="rge" data-b="Vsuppr">${$T(222)}</button></div>`},
   reg:()=>{const S1=(k,n,s,v)=>`<button class="car ln" role="switch" aria-checked="${!!v}" data-b="Mo${k}"><span><b>${n}</b><small>${s}</small></span><i class="itr${v?'':' n'}"></i></button>`;
-   return `<h3>${$T(237)}</h3>${ln(IC_L,LG.NOMS[LG.c],LG.choix?'': $T(240),bb('Mlg', $T(186)))}<h3>${$T(238)}</h3>${S1('snd', $T(241), $T(242),opts.snd)}${S1('num', $T(243), $T(244),opts.num)}${S1('cer', $T(245), $T(246),opts.cer!==0)}\n   <h3>${$T(11)}</h3><div class="lg">${bb('Mtut', $T(247))}${bb('Mvis', $T(248))}${bb('Mreg', $T(249))}${bb('Mwik', $T(250))}</div>\n   <h3>${$T(239)}</h3><div class="lg">${window.TS_LIENS?.conf? `<a class="btl" href="${TS_LIENS.conf}">${$T(251)}</a>`:''}${bb('cgv', $T(252))}${window.TSAds?.privacy?bb('rgpd', $T(253)):''}</div>${window.TS_VER? `<p class="ct"><small>${$T(254,[TS_VER])}</small></p>`:''}`}};
+   return `<h3>${$T(237)}</h3>${ln(IC_L,LG.NOMS[LG.c],LG.choix?'': $T(240),bb('Mlg', $T(186)))}<h3>${$T(241)}</h3>${volH()}<h3>${$T(238)}</h3>${S1('num', $T(243), $T(244),opts.num)}${S1('cer', $T(245), $T(246),opts.cer!==0)}\n   <h3>${$T(11)}</h3><div class="lg">${bb('Mtut', $T(247))}${bb('Mvis', $T(248))}${bb('Mreg', $T(249))}${bb('Mwik', $T(250))}</div>\n   <h3>${$T(239)}</h3><div class="lg">${window.TS_LIENS?.conf? `<a class="btl" href="${TS_LIENS.conf}">${$T(251)}</a>`:''}${bb('cgv', $T(252))}${window.TSAds?.privacy?bb('rgpd', $T(253)):''}</div>${window.TS_VER? `<p class="ct"><small>${$T(254,[TS_VER])}</small></p>`:''}`}};
  const T=MT.filter(x=>x[0]!=='cpt'||window.TSCompte);
  ecran('en2', $T(189),'',`<div class="ong n${T.length} on3">${T.map(([k,n])=>`<button data-b="Mt${k}" class="${k===mTab?'a':''}">${n}</button>`).join('')}</div>`,H[mTab](),msg,'mc'+mTab);
  if(msg)$('gmsg').className='ct '+(bon?'pos':'err');avDraw()
@@ -403,7 +430,7 @@ function monActs(a,b){
 // ---- langue : celle du téléphone, ou celle choisie ici. Le jeu se relance aussitôt dans la nouvelle langue ----
 const lgBt=()=>LG.dispo.length>1?`<button class="lgb" data-lg="?">${IC_L}<span>${LG.NOMS[LG.c]}</span></button>`:''; // premiers écrans
 function langueEc(){const d=document.createElement('div');d.id='lgs';d.className='over';d.innerHTML= `<div class="sheet"><h2>${$T(237)}</h2><div class="lgl"><button data-lg="" class="${LG.choix?'':'a'} t">${$T(256)}<small>${LG.NOMS[LG.tel()]}</small></button>${LG.dispo.map(l=>`<button data-lg="${l}" lang="${l}" class="${LG.choix===l?'a':''}">${LG.NOMS[l]}</button>`).join('')}</div><button class="big alt" data-lg="x">${$T(12)}</button></div>`;document.body.append(d)}
-addEventListener('click',e=>{const b=e.target.closest?.('[data-lg]');if(!b)return;e.stopPropagation();const l=b.dataset.lg;snd('tap');if(l==='?')langueEc();else if(l==='x'||l===LG.choix)$('lgs')?.remove();else LG.mettre(l)},true);
+addEventListener('click',e=>{const b=e.target.closest?.('[data-lg]');if(!b)return;e.stopPropagation();const l=b.dataset.lg;snd('clic');if(l==='?')langueEc();else if(l==='x'||l===LG.choix)$('lgs')?.remove();else LG.mettre(l)},true);
 addEventListener('languagechange',()=>{if(demo&&!LG.choix&&LG.tel()!==LG.c)location.reload()}); // langue du téléphone changée pendant que le jeu est au menu
 // ---- aide : quatre entrées, décor de bibliothèque ----
 function aide(){mode='help';const c=(x,y,a,t,s)=>`<button class="car" data-b="M${a}">${mn(x,y,58)}<span><b>${t}</b><small>${s}</small></span><em>›</em></button>`;
@@ -443,7 +470,7 @@ async function ggFin(brut){
 window.tsGoogle=ggFin;
 // Le compte vient d'être créé, ou Google vient d'être ajouté à un compte
 async function cptNeuf(mail,g){
- const deja=!!cpt.mail;cpt.mail=mail;if(g){cpt.g=1;cpt.ok=1}else{cpt.p=1;cpt.ok=0}cptB();const prem=deb()===1;if(prem)store.set('deb',2);const k=await svEnvoi(1);snd('win');
+ const deja=!!cpt.mail;cpt.mail=mail;if(g){cpt.g=1;cpt.ok=1}else{cpt.p=1;cpt.ok=0}cptB();const prem=deb()===1;if(prem)store.set('deb',2);const k=await svEnvoi(1);snd('recompense');
  if(prem){cpt.bv=!g;closeM();if(nomOk()){mode='debut';modal( `<h2>${$T(285)}</h2><p class="ct">${$T(179)}</p><button class="big" data-b="Cdeb">${$T(180)}</button>`)}else debut();return}
  cptEc('moi',deja? $T(286):k? $T(287,[g?'': ` ${$T(288)}`]): $T(289),1)
 }
@@ -530,7 +557,7 @@ const VIS=[['bCompte', $T(189), $T(344)],
  ['bHelp', $T(11), $T(360)]];
 let vN=0,vL=[];
 function visite(){store.set('tout',1);etapes();mode='visite';vN=0;vL=VIS.filter(v=>$(v[0]).offsetWidth);let e=$('visite');if(!e){e=document.createElement('div');e.id='visite';e.innerHTML='<i></i><div class="visc" role="dialog" aria-live="polite"></div>';e.onclick=x=>{const b=x.target.closest('button')?.dataset.v;if(b==='p')visFin();else if(b==='r')visVa(-1);else if(b==='n')visVa(1)};document.body.append(e)}visVue()}
-function visVa(k){vN=Math.max(0,vN+k);snd('click');vN>=vL.length?visFin():visVue()}
+function visVa(k){vN=Math.max(0,vN+k);snd('clic');vN>=vL.length?visFin():visVue()}
 function visVue(){
  const e=$('visite');if(!e||mode!=='visite')return;const[i,n,t]=vL[vN],b=$(i),f=e.firstChild,c=e.lastChild,fin=vN===vL.length-1;b.scrollIntoView({block:'nearest'});
  c.innerHTML= `<b>${n}</b><p>${typeof t==='function'?t():t}</p><div><small>${$T(361,[vN+1,vL.length])}</small>${vN? `<button data-v="r">${$T(12)}</button>`: `<button data-v="p">${$T(362)}</button>`}<button data-v="n" class="bt">${fin? $T(363): $T(364)}</button></div>`;
@@ -582,14 +609,14 @@ window.tsPurchased=()=>{const n=gemTake();enLine();if(mode==='boutique')boutq(bT
 function acts(e){
  const da=e.target.closest('[data-d]')?.dataset.d;if(da){duoActs(da);return}if(S.co&&e.target.closest('[data-a=quit]')){coQuit();return}
  const bt=e.target.closest('[data-b]');if(bt){const b=bt.dataset.b;/^[CV]/.test(b)?cptActs(b,bt):b[0]==='M'?monActs(b,bt):/^[RABGU]/.test(b)?({R:relActs,A:adActs,B:buildActs,G:guildeActs,U:auActs})[b[0]](b):/^of/.test(b)?offreActs(b):/^ch/.test(b)?chanceActs(b):boutActs(b);return}
- const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s,o=mayUse(i);if(!o&&i<15){snd('no');return}if(i<15||pers&&o&&opts.skin!==i){opts.skin=i;store.set('opts',opts);pub();boutq('sty')}else preview(i);return}
+ const s=e.target.closest('[data-s]');if(s){const i=+s.dataset.s,o=mayUse(i);if(!o&&i<15){snd('refus');return}if(i<15||pers&&o&&opts.skin!==i){opts.skin=i;store.set('opts',opts);snd('equiper');pub();boutq('sty')}else preview(i);return}
  const gm=e.target.closest('[data-g]');if(gm){gemActs(gm.dataset.g);return}
  const lt=e.target.closest('[data-l]');if(lt){ladder(lt.dataset.l);return}
  const wk=e.target.closest('[data-w]');if(wk){wkTab=wk.dataset.w;wiki();return}
  const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
  if(a==='close')closeM();if(a==='back'){mode='';pause()}
  if(a==='cer'){opts.cer=opts.cer===0?1:0;store.set('opts',opts);mode='';pause()}if(a==='bld'){bd.a=bd.a+1<Math.min(bd.l.length,bdPl())?bd.a+1:-1;prog.bd=bd;sauve();renderShop();mode='';pause()}
- if(a==='snd'||a==='num'){opts[a]=opts[a]?0:1;store.set('opts',opts);mode='';pause()}
+ if(a==='num'){opts[a]=opts[a]?0:1;store.set('opts',opts);mode='';pause()}
  if(a==='tuto'){closeM();tuto();return}if(a==='visite'){closeM();visite();return}if(a==='help')help();if(a==='suppr'){supprCompte(e.target.closest('button'));return}if(a==='quit'&&S.kind==='meta'){save();closeM();menu();openMeta()}else if(a==='quit'){if(S.kind){if(S.kind==='rank'){rkAband();return}if(S.kind==='gb'){closeM();if(S.time<0)S.gb.fait=0;S.over=1;finish();return}if(S.kind==='race'&&S.time>0)pub('fin');save(1);S.over=S.over||1;NET.leave()}else save();closeM();menu()}if(a==='menu'){closeM();menu()}if(a==='again'){closeM();if(S.kind==='meta'){menu();if(!metaOk()){metaVip();return}openMeta();if(!peut())enInfo();else if(!META.warn())metaPlay()}else if(S.rap)rapide();else play(1)}if(a==='enfull'&&NET.dev){energie(-1);enInfo()}if(a==='arbre'){closeM();menu();openMeta()}if(a==='mreset'){META.reset();closeM()}
  if(a==='abr'&&S.kind==='rank'){closeM();S.over=S.over||1;S.clear=0;finish();return}if(a==='abs'||a==='abm')abandon(a==='abm');
  if(a==='devvip'){if(!$('meta').hidden)closeMeta();boutq('vip');return}
@@ -615,7 +642,7 @@ function grant(pl,wave,o={}){
 // Abandonner une partie en pause (solo ou META) : elle compte comme terminée à la vague atteinte
 function abInfo(meta){const c=store.get(meta?'mrun':'crun',null);if(!c)return;mode='aband';const w=Number(c.wave)||1;
  modal( `<h2>${$T(412)}</h2><p>${$T(413,[meta? $T(417): $T(418),w])}</p><div class="abl"><div>${$T(414,[meta? $T(419,[shards(c.time>0?w:0)]): $T(420)])}</div><div>${$T(415,[EN_C])}</div></div><button class="big" data-a="close">${$T(416)}</button><button class="big alt dang" data-a="ab${meta?'m':'s'}">${$T(3)}</button>`)}
-function abandon(meta){const k=meta?'mrun':'crun',c=store.get(k,null);closeM();if(!c)return;const n=meta?META.grant(c):0;if(!meta)soloGrant(c);passXp(c);store.set(k,null);snd('end');menu();if(meta){openMeta();mode='mlist';modal( `<h2>${$T(421)}</h2><p class="ecl">${$T(422,[META.sh,n])}</p><button class="big" data-a="close">${$T(184)}</button>`)}}
+function abandon(meta){const k=meta?'mrun':'crun',c=store.get(k,null);closeM();if(!c)return;const n=meta?META.grant(c):0;if(!meta)soloGrant(c);passXp(c);store.set(k,null);snd('quitter-file');menu();if(meta){openMeta();mode='mlist';modal( `<h2>${$T(421)}</h2><p class="ecl">${$T(422,[META.sh,n])}</p><button class="big" data-a="close">${$T(184)}</button>`)}}
 // Quitter une partie classée : ce que ça coûte, mis à jour pendant que le combat continue
 const rkPerte=()=>{const q=rkPlace(),d=Math.max(0,prog.rr+RRP[q.hi-1])-prog.rr;return `<div>${$T(423,[d<0?'neg':'pos',signe(d),nth(q.hi)])}</div><div>${$T(424,[EN_C])}</div><div>${$T(425)}</div>`};
 function rkAband(){mode='aband';modal( `<h2>${$T(426)}</h2><p class="gold2">${$T(427)}</p><div class="abl" id="abl">${rkPerte()}</div><button class="big" data-a="close">${$T(428)}</button><button class="big alt dang" data-a="abr">${$T(3)}</button>`)}
@@ -627,12 +654,12 @@ function lance(k,f){
  e.innerHTML={solo: `<div class="pte g"><i></i></div><div class="pte d"><i></i></div><div class="lu"></div><div class="fla"></div><b>${$T(429)}</b>`,rap: `<div class="ecl"></div><div class="ecl b"></div><div class="sab"></div><div class="fla"></div><b>${$T(430)}</b>`,meta: `<div class="ptl"></div><div class="ptl b"></div><div class="fla"></div><b>${$T(13)}</b>`}[k];
  document.body.append(e);if(k==='meta')c.classList.add('aspire');
  const go=()=>{if(fait)return;fait=1;c.classList.remove('aspire');mode='';f()},fin=()=>{T.forEach(clearTimeout);go();lanA=0;e.remove()},D={solo:[1250,2050,420],rap:[1500,2000,150],meta:[1500,2050,100]}[k];
- T.push(setTimeout(()=>snd(k==='solo'?'porte':k==='rap'?'eclair':'portail'),D[2]),setTimeout(()=>{go();e.classList.add('fin')},D[0]),setTimeout(fin,D[1]));e.onclick=fin
+ T.push(setTimeout(()=>snd('lancer-partie'),D[2]),setTimeout(()=>{go();e.classList.add('fin')},D[0]),setTimeout(fin,D[1]));e.onclick=fin
 }
 function play(d){if(!demo)menu();offre(()=>lance('solo',()=>play1(d)))}
 function play1(d){depense();const c=store.get('crun',null);if(c){soloGrant(c);passXp(c)}const s=newGame(d);s.cas=1;start(s);save()}
 function rapide(){if(!demo)menu();offre(()=>lance('rap',()=>{depense();const s=newGame(1);s.kind='rap';s.rap=1;s.cas=1;s.gold+=2000;start(s)}))}
-function rapEnd(){const win=S.over===2,d=prog.rap||(prog.rap={bw:0,t:0,g:0}),w=vg(S),t=Math.max(0,Math.floor(S.time))+(win?1:0),nw=w>d.bw||w===d.bw&&t>d.t;mode='end';snd(win?'win':'end');S.reco=[d.bw,d.t];if(!S.cpt){S.cpt=1;S.nwr=nw;d.g++;if(nw){d.bw=w;d.t=t}sauve()}$('race').hidden=true;
+function rapEnd(){const win=S.over===2,d=prog.rap||(prog.rap={bw:0,t:0,g:0}),w=vg(S),t=Math.max(0,Math.floor(S.time))+(win?1:0),nw=w>d.bw||w===d.bw&&t>d.t;mode='end';snd(win?'victoire':'defaite');S.reco=[d.bw,d.t];if(!S.cpt){S.cpt=1;S.nwr=nw;d.g++;if(nw){d.bw=w;d.t=t}sauve()}$('race').hidden=true;
  modal( `<h2>${win? $T(432): $T(101,[w])}</h2><p>${win? $T(433): $T(434,[clock(t)])} ${S.nwr? `<b class="gold2">${$T(435)}</b>`: $T(436,[d.bw])}</p><button class="big" id="enR" data-a="again">${$T(431)}</button><button class="big alt" data-a="menu">${$T(141)}</button>`);enLine()}
 function rankLine(){$('bRank').innerHTML=badge(prog.rr)+`<span class="tx"><b>${rname(prog.rr)}</b><small>${prog.rr} RR</small></span>`;cptB()}
 const derCl=()=>prog.lp? `<p class="ct"><small>${$T(437,[prog.lp.lo<prog.lp.p? `${$T(438,[nth(prog.lp.lo)])} `:'',nth(prog.lp.p),prog.lp.d<0?'neg':'pos',signe(prog.lp.d)])}</small></p>`:'';
@@ -678,7 +705,7 @@ let barOpen=0;
 function raceBar(){
  if(S.co)return coBar();
  const e=$('race');let l=S.kind==='rank'?rkRows():isRace()?NET.racers().filter(p=>p.st!=='salon'):S.kind?[]:NET.lobby().filter(p=>p.st==='jeu');
- if(l.length<2){e.hidden=true;return}l.sort(byT);const n=l.length,up=l.filter(p=>p.st==='jeu'&&!p.gone).length;if(!barOpen)l=l.slice(0,5);e.hidden=false;const pt=opts.petit&&!barOpen;e.classList.toggle('pt',!!pt);const deb= $T(459,[up,up>1?'s':'']);
+ if(l.length<2){e.hidden=true;return}l.sort(byT);const n=l.length,up=l.filter(p=>p.st==='jeu'&&!p.gone).length;if(S.kind){if(e._s===S&&up<e._u&&!S.over)snd('adversaire-tombe');e._s=S;e._u=up}if(!barOpen)l=l.slice(0,5);e.hidden=false;const pt=opts.petit&&!barOpen;e.classList.toggle('pt',!!pt);const deb= $T(459,[up,up>1?'s':'']);
  e.innerHTML=pt?`<div>${S.kind?deb: $T(463,[n])}<u>▾</u></div>`:(barOpen?'': `<button aria-label="${$T(1866)}">▴</button>`)+(barOpen?board(l):l.map(p=>`<div class="${p.me?'me':''}${p.st==='jeu'&&!p.gone?'':' off'}"><span>${nomC(p)}</span><b>${p.w}</b><i><i style="width:${(p.st==='jeu'?p.h:0)*100}%"></i></i></div>`).join('')+(S.kind==='rank'?`<div>${deb}</div>`:n>5? `<div>${$T(460,[n-5])}</div>`:''))
 }
 // Liste des joueurs : la flèche la réduit à une ligne (choix gardé), toucher la ligne la rouvre, toucher la liste montre le tableau
@@ -710,7 +737,7 @@ function vsOpen(l,d){
  const n=Math.min(10,l.length),W=innerWidth,H=innerHeight,cols=W>H||n<4?n:Math.ceil(n/2),rows=Math.ceil(n/cols),w=Math.floor(Math.max(54,Math.min((W-24-8*(cols-1))/cols,(H-126-12*(rows-1))/rows-142,190)));
  l=l.slice().sort((a,b)=>!!b.me-!!a.me).slice(0,n);
  $('vs').innerHTML= `<h2>${$T(496)}<small>${d===2? $T(497)+co.v:d===3? $T(498,[n]): $T(499,[n,d?$M( $T(500)):$M( $T(501))])}</small></h2><div class="vg" style="--w:${w}px;--n:${cols}">${l.map((p,i)=>{const r=rank(p.rr),k=skinOf(p.sk)?p.sk:0;return`<div class="vc${p.me?' me':''}" style="--c:${r.c};--i:${i}"><i class="pole"></i><div class="cloth"><div></div></div>${badge(p.rr)}<canvas width="${w*2}" height="${w*2}" data-i="${k}"></canvas>${w>75?`<small>${skinOf(k).n}</small>`:''}<div class="plq"><b>${nomC(p)}</b><em>${r.n}</em></div></div>`}).join('')}</div><p>${TIPS[Math.floor(Math.random()*TIPS.length)]}</p><i class="vp"><i></i></i>`;
- $('vs').className='';$('vs').hidden=false;if(d===3&&ISL.w){$('vs').className='arc';$('vs').insertAdjacentHTML('afterbegin','<canvas class="ac"></canvas><i class="ao"></i>');vsIles(0)}snd('round');vsDraw()
+ $('vs').className='';$('vs').hidden=false;if(d===3&&ISL.w){$('vs').className='arc';$('vs').insertAdjacentHTML('afterbegin','<canvas class="ac"></canvas><i class="ao"></i>');vsIles(0)};vsDraw()
 }
 function vsDraw(){document.querySelectorAll('#vs .vc canvas').forEach(c=>{const q=c.getContext('2d'),w=c.width,h=c.height;q.clearRect(0,0,w,h);q.fillStyle='rgba(0,0,0,.45)';q.beginPath();q.ellipse(w/2,h*.9,w*.34,h*.06,0,0,7);q.fill();towerAnim(q,+c.dataset.i,w/2,h*.97,h*.93,animT)})}
 // Classée : les huit îles derrière les étendards ; puis les étendards s'effacent et la vue descend sur la mienne, à sa place exacte dans la partie
@@ -728,7 +755,7 @@ function vsIles(u){
   towerAnim(q,p?skinOf(p.sk)?p.sk:0:mySkin(),cx,tb,t,animT);q.restore();
   const o=Math.min(1,Math.max(0,(u-VS_C)*2.5))*Math.max(0,1-z*5);if(!o)continue;const r=rank(p?p.rr:prog.rr),T=(t,y,f,c)=>{q.font=f;q.strokeText(t,X,y,w/3-6);q.fillStyle=c;q.fillText(t,X,y,w/3-6)};
   q.globalAlpha=o;q.textAlign='center';q.lineJoin='round';q.lineWidth=4;q.strokeStyle='rgba(12,8,20,.92)';T(p?p.n+(p.bot?' (bot)':''): $T(27),Y+s*.4,'800 15px Aleg,sans-serif',p?'#fff6e0':'#ffe08a');T(r.n,Y+s*.4+16,'700 13px Aleg,sans-serif',r.c);q.globalAlpha=1}}
-function vsTick(){const e=$('vs');if(e.hidden)return;if(demo||S.time>=-PREP){e.hidden=true;e.innerHTML='';vsMer=null;if(!demo)S.co?banner( $T(488), $T(502),3):go();return}
+function vsTick(){const e=$('vs');if(e.hidden)return;{const n=Math.ceil(-PREP-S.time);if(n!==vsTick.n){vsTick.n=n;if(!demo&&n>0&&n<4)snd('rebours')}}if(demo||S.time>=-PREP){e.hidden=true;e.innerHTML='';vsMer=null;if(!demo)snd('depart');if(!demo)S.co?banner( $T(488), $T(502),3):go();return}
  const k=(-PREP-S.time)/(S.co?co.v:1);if(e.classList.contains('arc')){e.classList.toggle('vue',VS-k>VS_C);vsIles(VS-k)}e.classList.toggle('out',k<.45);e.querySelector('.vp>i').style.transform=`scaleX(${1-k/VS})`;vsDraw()}
 // ---- essai des skins premium ----
 let prv=15;
@@ -740,7 +767,7 @@ function multiActs(a,e){
  if(a==='create')enter(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),1);
  if(a==='sim')NET.simOpen({...moi(),n:prog.name,rr:prog.rr,sk:mySkin()}).then(()=>salon());if(a==='simn'){NET.sim.n={1:3,3:7,7:1}[NET.sim.n];salon(1)}if(a==='simend'){closeM();S.over=1;S.clear=0;finish()}
  if(a==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?enter(c,0):$('merr').textContent= $T(512)}
- if(a==='unq'){NET.qLeave();NET.leave();closeM()}if(a==='requeue'){rkLeave().then(()=>{closeM();menu();ranked()})}if(a==='rksim'){NET.qLeave();NET.simOpen({...moi(),n:prog.name,rr:prog.rr,sk:mySkin()},1).then(()=>{if(mode==='file'){pub('salon');NET.sim.t0=0;NET.launch(1)}})}
+ if(a==='unq'){snd('quitter-file');NET.qLeave();NET.leave();closeM()}if(a==='requeue'){rkLeave().then(()=>{closeM();menu();ranked()})}if(a==='rksim'){NET.qLeave();NET.simOpen({...moi(),n:prog.name,rr:prog.rr,sk:mySkin()},1).then(()=>{if(mode==='file'){pub('salon');NET.sim.t0=0;NET.launch(1)}})}
  if(a==='rdiff'){opts.d=opts.d?0:1;store.set('opts',opts);salon(1)}if(a==='launch')NET.launch(opts.d);
  if(a==='leave'){rkLeave();closeM();menu()}if(a==='salon'){if(NET.sim)NET.sim.on=0;closeM();menu();pub('salon');salon()}
  if(a==='rank'){if(NET.race)rkLeave();closeM();menu();ladder('rank')}if(a==='lsolo'){closeM();menu();ladder('solo')}if(a==='skins'){sTab='tours';boutq('sty','')}if(a==='try')tryGame(prv);if(a==='equip'){if(mayUse(prv)){opts.skin=prv;store.set('opts',opts);preview(prv)}else achTour(prv-15)}
@@ -769,7 +796,7 @@ function metaOk(){return!!vip()}
 META.lim=()=>1e9;META.onLim=()=>metaVip();const metaK=()=>META.data().k;
 function cout(){const ok=energie().ok,run=!!store.get('mrun',null),p=mo.gr? `<span class="cout gr">${$T(513)}</span>`:`<span class="cout${ok?'':' non'}">${enPic()}−${EN_C}</span>`,v='<span class="cout"><i class="vipt">VIP</i></span>';
  for(const [i,h] of[['bCasual',p],['bPlay',p],['bRap',p],['bCoop',p],['bMeta',metaOk()?run?'':p:v],['mGo',metaOk()?run?'':p:v],['bGuild',metaOk()?'':v]]){const b=$(i),c=b.querySelector('.cout');if(b._k===h&&(!h||c))continue;c?.remove();b._k=h;if(h)b.insertAdjacentHTML('beforeend',h)}}
-function metaVip(gu){snd('deny');mode='mvip';modal( `<h2>${gu? $T(515): $T(13)}</h2><div class="ouv sm">${bk('vip',110)}</div><p class="ct"><b class="gold2">${gu? $T(516): $T(517)}</b></p><p class="ct">${gu? $T(518): $T(519,[MN])}</p>${(gu?gPlus():META.data().k.length||META.data().g)?`<p class="ct"><b class="pos">${gu? $T(520): $T(521)}</b></p>`:''}<button class="big" data-a="devvip">${$T(514)}</button><button class="big alt" data-a="close">${$T(12)}</button>`)}
+function metaVip(gu){snd('refus');mode='mvip';modal( `<h2>${gu? $T(515): $T(13)}</h2><div class="ouv sm">${bk('vip',110)}</div><p class="ct"><b class="gold2">${gu? $T(516): $T(517)}</b></p><p class="ct">${gu? $T(518): $T(519,[MN])}</p>${(gu?gPlus():META.data().k.length||META.data().g)?`<p class="ct"><b class="pos">${gu? $T(520): $T(521)}</b></p>`:''}<button class="big" data-a="devvip">${$T(514)}</button><button class="big alt" data-a="close">${$T(12)}</button>`)}
 const gPlus=()=>!!mo.gu?.g;
 function enLine(){
  cout();
@@ -832,8 +859,8 @@ function bqF(o){if(!bq.on)return;const l=mo.bqf=mo.bqf||[],d=l[l.length-1];if(o.
 let bqE=null;function bqVoile(v){if(v&&!bqE){bqE=document.createElement('div');bqE.id='bqv';bqE.setAttribute('role','status');bqE.innerHTML= `<span>${$T(550,[gPic()])}</span>`;document.body.append(bqE)}else if(!v&&bqE){bqE.remove();bqE=null}}
 function avis(t){document.getElementById('bqm')?.remove();const e=document.createElement('div');e.id='bqm';e.setAttribute('role','alert');e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),4200)}
 const BQ_NON={gem: $T(551),deja: $T(552),vide: $T(553)};
-async function bqDir(o){if(bqE)return null;bqVoile(1);try{const r=await bqTour(async()=>{while(mo.bqf?.length)await bqEnv([]);return(await bqEnv([o]))[0]});if(r.e){snd('no');avis(BQ_NON[r.e]|| $T(554));if(mode==='boutique')boutq(bTab);return null}return r.g}
- catch{snd('no');avis( $T(555));clearTimeout(bq.t);bq.t=setTimeout(bqSync,4000);return null}finally{bqVoile(0)}}
+async function bqDir(o){if(bqE)return null;bqVoile(1);try{const r=await bqTour(async()=>{while(mo.bqf?.length)await bqEnv([]);return(await bqEnv([o]))[0]});if(r.e){snd('refus');avis(BQ_NON[r.e]|| $T(554));if(mode==='boutique')boutq(bTab);return null}return r.g}
+ catch{snd('refus');avis( $T(555));clearTimeout(bq.t);bq.t=setTimeout(bqSync,4000);return null}finally{bqVoile(0)}}
 const bqFait=f=>{bq.rep=1;try{return f()}finally{bq.rep=0}}; // pendant f, donner() ne compte rien : le serveur l'a déjà fait
 addEventListener('online',()=>bqSync());
 window.tsBqEff=async()=>{if(!bq.on)return;const r=await fetch(TS_BANQUE,{method:'POST',body:JSON.stringify({j:await TSCompte.jeton(),effacer:true})});if(!r.ok&&r.status!==410)throw Error('banque')};
@@ -898,8 +925,8 @@ function boutq(t,msg){
  ecran('sh', $T(0), `<div class="sol">${bk('gem',30)}<b>${gSolde()}</b><button data-b="tgem" aria-label="${$T(653)}">+</button><span></span>${enPic()}<b>${e.n}/${EN_MAX}</b><button data-g="energie" aria-label="${$T(654)}">+</button></div>`,ong(BT,t,k=>k==='gratuit'&&v&&(!d.vip||Object.keys(PUBS).some(q=>d[q]<PUBS[q][0]))||k==='cof'&&(mo.cb||mo.co)),H[t](),msg,t+(t==='sty'?sTab:''))
 }
 function payer(n,a,o,f){ // dépense de gemmes, toujours en deux touches
- if(!gOk(n)){snd('no');bAsk='';boutq('gem', $T(655,[nb(n-prog.gem),n-prog.gem>1?'s':'']));return}
- if(bAsk!==a){bAsk=a;mode==='pass'?passe():boutq(bTab);return}bAsk='';if(bq.on){bqDir(o).then(g=>{if(g){snd('buy');bqFait(f)}});return}gPaie(n);sauve();snd('buy');gratis(f)}
+ if(!gOk(n)){snd('refus');bAsk='';boutq('gem', $T(655,[nb(n-prog.gem),n-prog.gem>1?'s':'']));return}
+ if(bAsk!==a){bAsk=a;mode==='pass'?passe():boutq(bTab);return}bAsk='';if(bq.on){bqDir(o).then(g=>{if(g){snd('achat-gemmes');bqFait(f)}});return}gPaie(n);sauve();snd('achat-gemmes');gratis(f)}
 // ---- saison classée : récompenses, puis écran de fin ----
 const clGain=(l,s)=>`<div class="clg">${l.filter(g=>g[0]!=='to').map(([k,v])=>`<span>${gIc([k,v],28)}${k==='vip'? $T(1738):k==='ti'?gui(titreN(v<10?400+s*10+v:v)):k==='cb'? $T(667,[v,v>1?'s':'']):gTx([k,v])}</span>`).join('')}</div>`;
 const clReste=()=>{const h=Math.max(1,Math.ceil((clFin(clSais())-Date.now())/36e5));return h>47? $T(1803,[Math.floor(h/24)]):enDuree(h*3600)};
@@ -910,15 +937,15 @@ function clEcran(){const s=prog.sr.s,t=clTour(s),r=clRang(prog.rr),g=prog.sr.g;
 const clFi=()=>NET.fiches.filter(r=>r.id!==NET.uid).concat({id:NET.uid,...rowOf()}),clPlace=s=>!NET.fiches?NET.off||!bq.on&&NET.late?0:undefined:clFinal(clFi(),s).findIndex(r=>r.id===NET.uid)+1;
 let clN=0;
 function clOuvre(){if(!demo||mode||$('menu').hidden||META.on||!prog.sr.du.length)return;const s=prog.sr.du[0],pl=clPlace(s);if(pl===undefined){if(clN++<20)setTimeout(clOuvre,1500);return}
- const[rr]=prog.sr.h[s]||[0],r=clRang(rr),t=clTour(s),l=clTout(r,s,pl),q=prog.sr;if(pl===1&&s===q.s-1&&q.aj!==s){q.aj=s;prog.rr=Math.max(0,prog.rr+clDepart(clFi(),s)[1]-clRep(rr,1));sauve();rankLine();NET.save(rowOf())}mode='cls';snd('win');
+ const[rr]=prog.sr.h[s]||[0],r=clRang(rr),t=clTour(s),l=clTout(r,s,pl),q=prog.sr;if(pl===1&&s===q.s-1&&q.aj!==s){q.aj=s;prog.rr=Math.max(0,prog.rr+clDepart(clFi(),s)[1]-clRep(rr,1));sauve();rankLine();NET.save(rowOf())}mode='cls';snd('recompense');
  modal( `<h2>${$T(1753,[s])}</h2><div class="clf">${pl?`<b class="clp">${nth(pl,1)}</b>`:''}<div class="clb">${badge(rr)}<b>${rname(rr)}</b></div>${pl===1&&t>=0?`${vt(15+t,170)}<b class="clt">${PREMIUM[t].n}</b>`:''}${clGain(l,s)}<p class="ct">${$T(1754,[prog.sr.s,prog.rr,pl===1? $T(1755):''])}</p></div><button class="big" data-b="rsp">${$T(986)}</button>`)}
 function clActs(a){if(a==='rsa'){clEcran();return}if(a==='rst'){preview(15+clTour(prog.sr.s));return}
- if(a==='rsp'){const q=prog.sr,s=q.du[0];if(!s)return;const fin=l=>{q.du.shift();sauve();snd('win');if(l.some(g=>g[0]==='vip'||g[0]==='ti'))envoi();closeM();avis( $T(1756));menu()};
+ if(a==='rsp'){const q=prog.sr,s=q.du[0];if(!s)return;const fin=l=>{q.du.shift();sauve();snd('recompense');if(l.some(g=>g[0]==='vip'||g[0]==='ti'))envoi();closeM();avis( $T(1756));menu()};
   if(bq.on)bqDir({o:'saison',s}).then(l=>l&&fin(l));else{const l=clTout(clRang(q.h[s]?.[0]||0),s,clPlace(s));l.forEach(donner);fin(l)}}}
-function achTour(i){const s=PREMIUM[i];if(s.sz){clEcran();return}if(!s.g){pTab='rec';passe();return}if(!gOk(s.g)){snd('no');bRet=0;boutq('gem', $T(656,[nb(s.g-prog.gem)]));return}
- const a='to'+i,b=document.querySelector('#mbox [data-a=equip]');if(bAsk!==a){bAsk=a;b.textContent= $T(657);return}bAsk='';const f=()=>{opts.skin=15+i;store.set('opts',opts);snd('buy');preview(15+i);pub()};if(bq.on){bqDir({o:'achat',a:'to',n:i}).then(g=>g&&f());return}gPaie(s.g);gratis(()=>donner(['to',i]));f()}
+function achTour(i){const s=PREMIUM[i];if(s.sz){clEcran();return}if(!s.g){pTab='rec';passe();return}if(!gOk(s.g)){snd('refus');bRet=0;boutq('gem', $T(656,[nb(s.g-prog.gem)]));return}
+ const a='to'+i,b=document.querySelector('#mbox [data-a=equip]');if(bAsk!==a){bAsk=a;b.textContent= $T(657);return}bAsk='';const f=()=>{opts.skin=15+i;store.set('opts',opts);snd('achat-gemmes');preview(15+i);pub()};if(bq.on){bqDir({o:'achat',a:'to',n:i}).then(g=>g&&f());return}gPaie(s.g);gratis(()=>donner(['to',i]));f()}
 function ouvrir(k){if(!mo[k])return;if(bq.on){bqDir({o:'coffre',k}).then(r=>r&&coffreVu(k,r.b,r.g));return}mo[k]--;let g=tirage(COFFRES[k].l).slice(1);if(k==='co'&&++mo.pit>=PITIE)g=['to'];if(g[0]==='to'&&k==='co')mo.pit=0;coffreVu(k,g[0],donner(g))}
-function coffreVu(k,b,q){mode='coffre';snd('win');
+function coffreVu(k,b,q){mode='coffre';snd('coffre');
  modal( `<h2>${COFFRES[k].n}</h2><div class="ouv">${bk(k,150)}<div>${gIc(q,110)}</div></div><p class="ct gain"><b>${gTx(q)}</b></p>${b!==q[0]&&b!=='cos'? `<p class="ct">${$T(658)}</p>`:''}${mo[k]? `<button class="big" data-b="o${k}">${$T(659)}<small>${$T(660,[mo[k]])}</small></button>`:''}<button class="big alt" data-b="tcof">${$T(12)}</button>`);skinAnim()}
 function boutActs(a){
  if(a==='majok'){window.TSRelance?TSRelance():location.href='/relancer';return}if(a==='cgv'){cgv();return}if(a==='rgpd'){TSAds.privacy();return}if(a==='tsty')pers=0;
@@ -933,15 +960,15 @@ function boutActs(a){
  if(a==='Kp'){bRet=0;closeM();menu();pTab='rec';passe('');return}
  if(a==='rsa'||a==='rsc'||a==='rsp'||a==='rst'){clActs(a);return}
  if(a==='ess'){essai();return}if(a==='pdp'){packD();return}if(a==='sai'){saisAch();return}
- if(a==='gvip'){if(vip()&&!d.vip){d.vip=1;donner(['gem',VIP_GEM]);bqF({o:'jour',k:d.k,q:'vip',n:1});snd('buy');boutq('gratuit', `<b class="pos">${$T(409,[VIP_GEM])}</b>`)}return}
+ if(a==='gvip'){if(vip()&&!d.vip){d.vip=1;donner(['gem',VIP_GEM]);bqF({o:'jour',k:d.k,q:'vip',n:1});snd('gemmes-recues');boutq('gratuit', `<b class="pos">${$T(409,[VIP_GEM])}</b>`)}return}
  if(a[0]==='p'&&PUBS[a.slice(1)]){annonce(a.slice(1));return}
  if(NET.dev){
   if(a==='tpub'){mo.tp=mo.tp?0:1;sauve();boutq('gratuit');return}if(a==='xp'){passe0().xp+=800;sauve();boutq('gratuit','+800 XP');return}if(a==='g500'){gemAdd(500);boutq('gratuit', $T(651));return}
   if(a==='raz'){const t=mo.tp;for(const k in mo)delete mo[k];Object.assign(mo,MO0(),{tp:t});guEnvoi();Object.assign(bd,{l:[{n: $T(663),k:[]}],a:0});prog.gem=0;if(opts.skin>14){opts.skin=0;store.set('opts',opts)}sauve();envoi();boutq('gratuit', $T(664));return}}
  if(a==='ppr'){if(!passe0().pr)payer(PRIX_PASS,a,{o:'achat',a:'pass',n:passe0().s},()=>{passe0().pr=1;if(mo.tst&&test())mo.tst.pr=passe0().s;sauve();passe( `<b class="pos">${$T(665)}</b>`)});return}
- if(a==='pall'||a.startsWith('pg')){const q=a.slice(2).split('_').map(Number),l=passDu().filter(x=>a==='pall'||x[0]===q[0]&&x[1]===q[1]).map(([n,p])=>passPrend(n,p));if(l.length){snd('win');envoi();passe( $T(666,[resume(l)]))}return}
- if(a[0]==='m'&&/^m[012]$/.test(a)){const i=+a[1],[t,c]=missions(d.k)[i];if(d.r[i]||d.m[t]<c||i===2&&!vip())return;d.r[i]=1;passe0().xp+=MIS_XP[i];sauve();snd('win');passe(`<b class="pos">+${MIS_XP[i]} XP</b>`);return}
- const u=/^u(ca|ef|cu)(-?\d)$/.exec(a);if(u){const i=+u[2];if(i<0||mo[u[1]].includes(i)){mo['u'+u[1]]=i;sauve();if(u[1]==='ca')envoi();boutq('sty')}return}
+ if(a==='pall'||a.startsWith('pg')){const q=a.slice(2).split('_').map(Number),l=passDu().filter(x=>a==='pall'||x[0]===q[0]&&x[1]===q[1]).map(([n,p])=>passPrend(n,p));if(l.length){snd('recompense');envoi();passe( $T(666,[resume(l)]))}return}
+ if(a[0]==='m'&&/^m[012]$/.test(a)){const i=+a[1],[t,c]=missions(d.k)[i];if(d.r[i]||d.m[t]<c||i===2&&!vip())return;d.r[i]=1;const nv=passNiv(passe0());passe0().xp+=MIS_XP[i];sauve();snd(passNiv(passe0())>nv?'niveau-pass':'recompense');passe(`<b class="pos">+${MIS_XP[i]} XP</b>`);return}
+ const u=/^u(ca|ef|cu)(-?\d)$/.exec(a);if(u){const i=+u[2];if(i<0||mo[u[1]].includes(i)){mo['u'+u[1]]=i;snd('equiper');sauve();if(u[1]==='ca')envoi();boutq('sty')}return}
  const k=a.slice(0,2);
  if(k==='uc'&&coulOk(n)||k==='ut'&&mo.ti.includes(n)){mo[k]=n;sauve();envoi();boutq('sty');return}
  if(k==='ac'&&COUL[n]&&n!==COUL_VIP&&n!==COUL_PASS&&!mo.c.includes(n))payer(PRIX_C,a,{o:'achat',a:'c',n},()=>{donner(['c',n]);mo.uc=n;sauve();envoi();boutq('sty')});
@@ -964,7 +991,7 @@ let pubK='',pubF=null;
 function regarder(k,f){if(pubK)return;if(vip())return f(1);pubK=k;pubF=f;if(window.TSAds&&pubOk())TSAds.rewarded(k);else if(pubOk()||NET.dev&&PUBS[k])fausse(r=>tsAd(k,r?1:0));else tsAd(k,2)}
 window.tsAd=(k,r)=>{if(pubK!==k)return;const f=pubF;pubK='';pubF=null;f?.(Number(r)||0)};
 function annonce(k){if(!PUBS[k]||jour()[k]>=PUBS[k][0]||!(vip()||pubOk()||NET.dev))return;
- regarder(k,r=>{const d=jour(),t=mode,[m,g,n]=PUBS[k];if(r!==1||d[k]>=m){if(r===2&&t==='boutique')boutq(bTab, $T(672));return}d[k]++;donner(g);bqF({o:'jour',k:d.k,q:k,n:d[k]});snd('buy');const x=`<b class="pos">${k==='cb'? $T(673):n+'</b>'}`;if(t==='energie'){enInfo();$('gmsg').innerHTML=x;$('gmsg').className='ct'}else if(t==='boutique')boutq(bTab,x)})}
+ regarder(k,r=>{const d=jour(),t=mode,[m,g,n]=PUBS[k];if(r!==1||d[k]>=m){if(r===2&&t==='boutique')boutq(bTab, $T(672));return}d[k]++;donner(g);bqF({o:'jour',k:d.k,q:k,n:d[k]});snd('recompense');const x=`<b class="pos">${k==='cb'? $T(673):n+'</b>'}`;if(t==='energie'){enInfo();$('gmsg').innerHTML=x;$('gmsg').className='ct'}else if(t==='boutique')boutq(bTab,x)})}
 function fausse(fin,imp){let s=5;const e=document.createElement('div');e.id='adv';document.body.append(e);const f=ok=>{clearInterval(iv);e.remove();fin(ok)},h=()=>{e.innerHTML= `${bk('tv',110)}<p>${$T(674)}<small>${$T(675)}</small></p><b>${s||''}</b><button${s?' class="alt"':''}>${s&&!imp? $T(676): $T(257)}</button>`;e.lastChild.onclick=()=>f(!s)};h();const iv=setInterval(()=>{if(s>0){s--;h()}},1000)}
 // Parties qui comptent pour le pass, les missions et les pubs
 const compte=s=>!(['tuto','try','sim','gb'].includes(s.kind)||NET.sim||s.co&&co?.train||!(s.time>0));
@@ -987,12 +1014,12 @@ function offreActs(a){const q=apres;if(!q)return;
 let chT=0;
 const chOk=()=>S.over===1&&S.clear>0&&!S.co&&!['rank','tuto','gb'].includes(S.kind);
 function chance(){
- mode='chance';chT=10;const v=vip(),g=v||S.kind==='try'||!pubOk(),C=S.co;snd('end');
+ mode='chance';chT=10;const v=vip(),g=v||S.kind==='try'||!pubOk(),C=S.co;
  modal( `<div class="car roy pop"><div class="tt"><i class="rond" id="chR"><b id="chN">10</b></i><h2>${$T(686)}</h2></div><div class="g2"><div>${$T(687,[pic('_purge')])}</div><div>${bk('coeur',58)}<b>${C? $T(690): $T(691)}</b></div></div><p id="gmsg" class="ct" role="status"></p><button class="big" data-b="chp">${g? $T(692): $T(693)}<small>${v? $T(694):g?'gratuit': $T(1710)}</small></button><button class="big alt" data-b="chn">${$T(688)}<small>${$T(689,[vg(S),fmt(S.kills)])}</small></button><small>${C? $T(1711): $T(1712)}</small></div>`,'bas');if(C)paused=0}
 const chFin=()=>{chT=0;S.clear=0;closeM();finish()},chVu=()=>{S.pubV=1};
 function chanceActs(a){
  const C=S.co;if(a==='chn'){if(pubK)return;if(C){co.L.cmd('n');$('gmsg').textContent= $T(695,[co.name])}else chFin();return}
- const free=vip()||S.kind==='try'||!pubOk(),ok=()=>{if(C){co.L.cmd('v');return}if(mode!=='chance')return;closeM();if(revit(S)){snd('clear');banner( $T(696), $T(697));tick();save()}};
+ const free=vip()||S.kind==='try'||!pubOk(),ok=()=>{if(C){co.L.cmd('v');return}if(mode!=='chance')return;closeM();if(revit(S)){snd('seconde-chance');banner( $T(696), $T(697));tick();save()}};
  if(free)return ok();if(C)co.L.cmd('w');
  regarder('chance',r=>{if(r){if(r===1)chVu();ok()}else if(C)co.L.cmd('n');else if(mode==='chance'){chT=10;$('gmsg').textContent= $T(685)}})}
 function chTick(dt){if(mode!=='chance')return;const C=S.co;if(C)chT=C.choix/(C.v||1);else if(!pubK)chT-=dt;const n=Math.max(0,Math.ceil(chT)),e=$('chN');if(e&&e.textContent!==String(n)){e.textContent=n;$('chR').style.setProperty('--p',Math.min(1,n/10))}if(!C&&chT<=0)chFin()}
@@ -1030,14 +1057,14 @@ function toutPrendre(){if(!demo)return;const A={gem:prog.gem,en:energie().n,cb:m
  const l=[];for(const[k,n]of[['gem',prog.gem-A.gem],['en',energie().n-A.en],['cb',mo.cb-A.cb],['co',mo.co-A.co]])if(n>0)l.push([gIc([k,n],44),k==='cb'? $T(667,[n,n>1?'s':'']):k==='co'? $T(668,[n,n>1?'s':'']):gTx([k,n])]);
  if(mo.vip>A.vip)l.push([bk('vip',44), $T(716,[Math.max(1,Math.round((mo.vip-Math.max(A.vip,Date.now()-1e3))/864e5))])]);
  const e=(gu().ge||0)-ge;if(e>0)l.push([shG, $T(717,[e])]);if(xp)l.push([bk('ticket',44), $T(718,[xp])]);for(const o of obj)l.push([bk('cadeau',44),o]);
- mode='tout';snd('win');modal( `<h2>${l.length? $T(719): $T(720)}</h2><div class="g3 tou">${l.map(([i,t])=>`<div class="car ce">${i}<b>${t}</b></div>`).join('')}</div>${mo.cb||mo.co? `<button class="big" data-b="tcof">${$T(721)}</button>`:''}<button class="big${mo.cb||mo.co?' alt':''}" data-a="close">${$T(184)}</button>`);enLine()}
+ mode='tout';snd('recompense');modal( `<h2>${l.length? $T(719): $T(720)}</h2><div class="g3 tou">${l.map(([i,t])=>`<div class="car ce">${i}<b>${t}</b></div>`).join('')}</div>${mo.cb||mo.co? `<button class="big" data-b="tcof">${$T(721)}</button>`:''}<button class="big${mo.cb||mo.co?' alt':''}" data-a="close">${$T(184)}</button>`);enLine()}
 // ======== offres : essai du VIP et pack de départ, proposés une seule fois ========
 const essOk=()=>!test()&&!mo.es&&!vip(),pkOk=()=>!test()&&!mo.pd&&nJ()>=3;
 const essTx= $T(722,[ESSAI_J]),packTx=()=> $T(723,[PACK_D.gem,mo.au.includes(PACK_D.au)? $T(724,[AURAS[PACK_D.au][1]]): $T(725,[AURAS[PACK_D.au][0]]),PACK_D.vip]);
 const offres=()=>`${essOk()&&nJ()>=3? `<div class="car rc roy">${bk('vip',60)}<div><h3>${essTx}</h3><small>${$T(726)}</small></div>${btn('ess', $T(727))}</div>`:''}${pkOk()? `<div class="car rc roy">${bk('tresor',60)}<div><h3>${$T(728)}</h3><small>${$T(729,[packTx()])}</small></div>${btn('pdp',esc(prixR(PACK_D.id)||PACK_D.p),'','',!(boutique()||NET.dev||test()))}</div>`:''}`;
-function essai(){if(!essOk())return;mo.es=1;donner(['vip',ESSAI_J]);bqF({o:'essai'});envoi();snd('win');boutq('vip', `<b class="pos">${$T(730,[ESSAI_J])}</b>`)}
+function essai(){if(!essOk())return;mo.es=1;donner(['vip',ESSAI_J]);bqF({o:'essai'});envoi();snd('recompense');boutq('vip', `<b class="pos">${$T(730,[ESSAI_J])}</b>`)}
 function packOk(){const d=mo.au.includes(PACK_D.au);mo.pd=1;gemAdd(PACK_D.gem+(d?AURAS[PACK_D.au][1]:0));if(!d){mo.au.push(PACK_D.au);mo.uau=PACK_D.au}donner(['vip',PACK_D.vip]);envoi()}
-function packD(){if(!pkOk())return;if(boutique())TSStore.buy(PACK_D.id);else if(NET.dev){packOk();gOffre();snd('win');boutq('vip', `<b class="pos">${$T(731)}</b>`)}}
+function packD(){if(!pkOk())return;if(boutique())TSStore.buy(PACK_D.id);else if(NET.dev){packOk();gOffre();snd('recompense');boutq('vip', `<b class="pos">${$T(731)}</b>`)}}
 // Une seule fenêtre à la fois, au retour au menu, jamais deux fois la même
 // Application : une nouvelle version est prête. Proposée au menu seulement ; sinon elle se lance à la prochaine ouverture.
 let majN='';window.tsMaj=n=>{majN=String(n);majVue()};
@@ -1054,12 +1081,12 @@ function suiviVue(){const l=NET.suivi;if(!l?.length)return `<h3>${$T(744)}</h3><
  return `<h3>${$T(744)} <small>${$T(675)}</small></h3><div class="st suv"><div><span>${$T(746)}</span><b>${N}</b></div>${L( $T(749),x=>x.tu)}${[1,2,3,5,10].map(n=>L( $T(750,[n,n>1?'s':'']),x=>x.n>=n)).join('')}${L( $T(751),x=>x.j>1)}<div><span>${$T(747)}</span><b>${w[w.length>>1]||'–'}</b></div><div><span>${$T(748)}</span><small>${[['solo','solo'],['rap','rapides'],['rank', $T(752)],['meta','META'],['duo','coop'],['race', $T(753)]].map(([k,t])=>`${T(k)} ${t}`).join(', ')}</small></div></div>`}
 // ======== reliques (partie solo, hors classée) ========
 function relique(){
- mode='relique';snd('win');const l=relOffre(S),v=vip();save();
+ mode='relique';snd('relique');const l=relOffre(S),v=vip();save();
  modal( `<div class="car roy pop rel"><h2>${$T(754)}</h2><small>${$T(755,[MINI_N[S.relw]|| $T(756)])}</small>${l.map(i=>{const r=RELS[i];return`<button class="car rl" data-b="Rp${i}">${pic(r[1])}<span><b>${r[0]}</b><small>${r[2]}</small></span></button>`}).join('')}<p id="gmsg" class="ct" role="status"></p>${S.relr||!(v||pubOk())?'':btn('Rr', $T(757,[v?'':bk('tv',24)]),v? $T(1713): $T(1714),'alt')}</div>`,'bas')}
 function relActs(a){
  if(mode!=='relique')return;
  if(a==='Rr'){if(S.relr)return;regarder('relique',r=>{if(mode!=='relique')return;if(r!==1){$('gmsg').textContent=r? $T(758): $T(685);return}S.relr=1;const vu=S.relo;S.relo=null;const g=S.rel;S.rel=[...(g||[]),...vu];relOffre(S);if(S.relo.length<3)S.relo=vu;S.rel=g;relique()});return}
- const i=+a.slice(2);if(!relPrend(S,i))return;S.relr=0;snd('buy');closeM();banner(RELS[i][0],RELS[i][2],4);renderShop();tick();save()}
+ const i=+a.slice(2);if(!relPrend(S,i))return;S.relr=0;snd('equiper');closeM();banner(RELS[i][0],RELS[i][2],4);renderShop();tick();save()}
 // ======== publicités pendant la partie : toujours en solo ou en META, où le combat peut s'arrêter ========
 const pubPartie=()=>!demo&&!S.over&&!S.co&&(S.cas||S.kind==='meta');
 const CAD=[['or', $T(759),()=> $T(760,[fmt(cadOr())]),'Magic Treasure'],['roll', $T(761),()=> $T(762),'Black Market'],['soin', $T(763),()=> $T(764),'Healing Hand'],['fur', $T(765),()=> $T(766),'Critical Strike']];
@@ -1068,9 +1095,9 @@ const cadOk=()=>pubPartie()&&S.time>=0&&S.wave>1&&S.cadW!==S.wave&&!S.boss&&(!!v
 function cadeau(){if(!cadOk()||mode)return;mode='cadeau';const c=cadK(),v=vip();modal( `<div class="car roy pop"><h2>${c[1]}</h2>${pic(c[3])}<p class="ct gain"><b>${c[2]()}</b></p><p id="gmsg" class="ct" role="status"></p><button class="big" data-b="Ag">${v? $T(644): $T(767)}<small>${v? $T(768): $T(769)}</small></button><button class="big alt" data-a="close">${$T(540)}</button></div>`,'bas')}
 function donneCad(k){S.cadW=S.wave;if(k==='or')S.gold+=cadOr();if(k==='roll'){S.rrFree+=3;S.rrG=(S.rrG||0)+3}if(k==='soin'){S.hp=maxHp(S);S.mana=maxMana(S);S.broken=0}if(k==='fur')S.fur=S.clock+30}
 function adActs(a){
- if(a==='Ag'){const c=cadK();regarder('jeu',r=>{if(mode!=='cadeau')return;if(r!==1){$('gmsg').textContent=r? $T(758): $T(685);return}const t=c[2]();donneCad(c[0]);snd('buy');closeM();banner(c[1],t,3);tick()});return}
+ if(a==='Ag'){const c=cadK();regarder('jeu',r=>{if(mode!=='cadeau')return;if(r!==1){$('gmsg').textContent=r? $T(758): $T(685);return}const t=c[2]();donneCad(c[0]);snd('recompense');closeM();banner(c[1],t,3);tick()});return}
  if(a==='Av'){save();closeM();menu();boutq('vip');return}
- if(a==='Ax'||a==='Ae'){const b=document.querySelector(`[data-b="${a}"]`);if(!b||b.disabled)return;regarder('fin',r=>{if(mode!=='end'||r!==1||b.disabled)return;b.disabled=true;snd('win');if(a==='Ax'){passe0().xp+=S.xpf||0;sauve();b.innerHTML= `<b>${$T(770,[S.xpf])}</b>`}else{META.add(S.ecf||0);b.innerHTML= `<b>${$T(771,[S.ecf])}</b>`}})}}
+ if(a==='Ax'||a==='Ae'){const b=document.querySelector(`[data-b="${a}"]`);if(!b||b.disabled)return;regarder('fin',r=>{if(mode!=='end'||r!==1||b.disabled)return;b.disabled=true;snd('recompense');if(a==='Ax'){passe0().xp+=S.xpf||0;sauve();b.innerHTML= `<b>${$T(770,[S.xpf])}</b>`}else{META.add(S.ecf||0);b.innerHTML= `<b>${$T(771,[S.ecf])}</b>`}})}}
 const doubler=(a,t)=>vip()||pubOk()?btn(a,`${vip()?'':bk('tv',24)} ${t}`,vip()? $T(768): $T(1710),'alt dbl'):'';
 // ======== auras de tour (apparence seulement) ========
 // Petites formes des auras de saison, dessinées dans un carré de -1 à 1
@@ -1116,8 +1143,8 @@ function buildActs(a){
  const k=a[1],x=a.slice(2),b=bd.l[bdE];
  if(k==='a'){bd.a=bd.a===+x?-1:+x;builds()}else if(k==='e')buildEd(+x);else if(k==='f'||k==='n'){if(b)b.n=$('bdn').value.trim().slice(0,14)|| `${$T(776)} `+(bdE+1);k==='f'?builds():buildEd(bdE)}
  else if(k==='t'){bdT=x;mode='';buildEd(bdE)}
- else if(k==='k'&&b&&bdC(x)){const i=b.k.indexOf(x);if(i>=0)b.k.splice(i,1);else if(b.k.length>=BD_MAX){snd('no');$('gmsg').textContent= $T(794);return}else b.k.push(x);b.n=$('bdn').value.trim().slice(0,14)||b.n;if(bd.a<0)bd.a=bdE;buildEd(bdE)}
- else if(k==='p'&&mo.bd<BD_ACH){if(!gOk(BD_PRIX)){snd('no');bRet=0;boutq('gem', $T(795,[nb(BD_PRIX-prog.gem)]));return}if(bAsk!=='Bp'){bAsk='Bp';builds();return}bAsk='';const f=()=>{snd('buy');builds( `<b class="pos">${$T(796)}</b>`)};if(bq.on){bqDir({o:'achat',a:'bd'}).then(g=>g?f():builds());return}gPaie(BD_PRIX);gratis(()=>mo.bd++);f()}
+ else if(k==='k'&&b&&bdC(x)){const i=b.k.indexOf(x);if(i>=0)b.k.splice(i,1);else if(b.k.length>=BD_MAX){snd('refus');$('gmsg').textContent= $T(794);return}else b.k.push(x);b.n=$('bdn').value.trim().slice(0,14)||b.n;if(bd.a<0)bd.a=bdE;buildEd(bdE)}
+ else if(k==='p'&&mo.bd<BD_ACH){if(!gOk(BD_PRIX)){snd('refus');bRet=0;boutq('gem', $T(795,[nb(BD_PRIX-prog.gem)]));return}if(bAsk!=='Bp'){bAsk='Bp';builds();return}bAsk='';const f=()=>{snd('achat-gemmes');builds( `<b class="pos">${$T(796)}</b>`)};if(bq.on){bqDir({o:'achat',a:'bd'}).then(g=>g?f():builds());return}gPaie(BD_PRIX);gratis(()=>mo.bd++);f()}
  sauve()}
 // ======== guildes ========
 const gu=()=>mo.gu;
@@ -1144,7 +1171,7 @@ function gEntrer(id,nom='',bl=''){const q=guJour(),re=q.sw===semaine();Object.as
 function gSortir(){const q=gu();Object.assign(q,GU0(),{ge:q.ge||0,k:q.k,na:q.na,w:q.w,cl:1,mi:[0,1,2,3,4,5],cg:2,bp:3,lp:semaine(),pr:q.pr,st:q.st,aj:q.aj,h:gH0(),h2:0,ev:[],ms:[],ac:[],reg:null,sw:semaine()});guEnvoi()}
 // ma demande a été acceptée, ou j'ai été exclu
 function gSuivi(){const q=gu();if(q.g){const f=(NET.guilds||[]).find(g=>g.id===q.g);if(f?.ex.includes(gMoi())){gSortir();q.av= $T(800);sauve()}return}
- if(!q.dm||!NET.guilds)return;const f=NET.guilds.find(g=>g.id===q.dm);if(!f){q.dm='';guEnvoi();return}if(f.ok.includes(gMoi())||(NET.gmem||[]).some(p=>p.g===f.id&&f.of.includes(p.id)&&p.ac.includes(gMoi()))){gEntrer(f.id);snd('win');if(demo)banner( $T(7), $T(801),3)}}
+ if(!q.dm||!NET.guilds)return;const f=NET.guilds.find(g=>g.id===q.dm);if(!f){q.dm='';guEnvoi();return}if(f.ok.includes(gMoi())||(NET.gmem||[]).some(p=>p.g===f.id&&f.of.includes(p.id)&&p.ac.includes(gMoi()))){gEntrer(f.id);snd('recompense');if(demo)banner( $T(7), $T(801),3)}}
 const gDem=()=>{const f=guF();return f&&gOff()?(NET.gmem||[]).filter(p=>!p.g&&p.dm===f.id&&!f.ok.includes(p.id)&&!(gu().ac||[]).includes(p.id)):[]};
 // Ligue : toutes les guildes comparées sur les points gagnés dans la semaine
 const wk=(p,s)=>p.w===s?p.h.pt:p.w2===s?p.h2:0;
@@ -1167,7 +1194,7 @@ function gFil(){const fl=[],q=gu();for(const p of guM()){if(!gCache(p))for(const
  return fl.slice(0,40).map(([h,p,x,m])=>{const c=p.id+'|'+h,o=m&&!p.me&&gMs===c,s=(mo.sg||[]).some(e=>e.id===p.id&&e.t===h);return`<p class="${m?'ms':'ev'}${p.me?' me':''}">${m&&!p.me? `<button class="pts" data-b="G!${esc(c)}" aria-label="${$T(802)}">⋯</button>`:''}<b>${nomC(p)}</b> ${m?esc(x):x}<small>${gIlya(h)}</small></p>${o? `<div class="two msa"><button data-b="GX${esc(c)}"${s?' disabled':''}>${s? $T(804): $T(805)}</button><button data-b="GH${esc(p.id)}">${$T(803)}</button></div>`:''}`}).join('')|| `<p class="ct">${$T(806)}</p>`}
 // Vu par le créateur du jeu seulement : messages signalés
 const gSig=()=>{if(!NET.dev||!NET.sig?.length)return'';const g={};for(const e of NET.sig){const c=e.id+'|'+e.t;(g[c]||(g[c]={...e,c:new Set})).c.add(e.de)}const l=Object.values(g).sort((a,b)=>b.t-a.t).slice(0,20);return `<h3>${$T(807)} <small>${$T(675)}</small></h3>${l.map(e=>{const b=(NET.bloq||[]).includes(e.id);return `<div class="car li"><span><b>${esc(e.n)}</b><small>${gui(esc(e.x))}</small><small>${$T(808,[e.c.size,e.c.size>1?'s':''])}</small></span>${btn('GV'+esc(e.id),b? $T(809): $T(810),'discussion',b?'alt':'')}</div>`}).join('')}`};
-function gEnvoyer(x){const q=gu();x=gFiltre(x);if(!x||gMuet())return 0;if(q.ms?.[0]&&Date.now()-q.ms[0][0]<3000){snd('no');const e=$('gmsg');if(e)e.textContent= $T(811);return 0}q.ms=[[Date.now(),x],...(q.ms||[])].slice(0,8);guEnvoi();return 1}
+function gEnvoyer(x){const q=gu();x=gFiltre(x);if(!x||gMuet())return 0;if(q.ms?.[0]&&Date.now()-q.ms[0][0]<3000){snd('refus');const e=$('gmsg');if(e)e.textContent= $T(811);return 0}q.ms=[[Date.now(),x],...(q.ms||[])].slice(0,8);guEnvoi();return 1}
 const guPts2=()=>{const q=guJour(),m=gMis(),n=m.filter(x=>x.ok).length,b=gbPv(),moiOk=gHh().pt>0;return{acc:q.pr!==q.k||gDem().length>0||gNeuf()>(q.lu||0),boss:b.r>0&&q.na<guB().att+(q.ba||0)||b.r<=0&&q.bd>0&&!q.cl||q.bd>0&&gVu()>(q.bp||0),mis:moiOk&&(m.some(x=>x.ok&&!x.pr)||n>=3&&q.cg<1||n>=6&&q.cg<2),lig:!!gLigGain()}};
 const guDot=()=>vip()&&gu().g?Object.values(guPts2()).some(Boolean):0;
 let gT='acc',gA='',bE=null,gS='',gR=0,gV={ups:'am',lig:'sem'};
@@ -1194,11 +1221,11 @@ async function blActs(a){
  if(k==='t')bE.t=x;else if(k==='c')bE.c=+x;else if(k==='h')bE.x=blHas(mo);else if(k==='v'){const[i,n]=x.split('_').map(Number),q=bQ();q[i]=n;bE.x=blOk(q.join('.'))||bE.x}
  else if(k==='o'){
   const neuf=!bE.av,base=neuf?PRIX_G:PRIX_BL,M=bMq(),tot=base+M.reduce((s,q)=>s+q[2],0);if(neuf)bE.n=$('gnom').value;const nom=gFiltre(bE.n.slice(0,18));
-  if(neuf&&nom.length<3){snd('no');guilde(gT, $T(944));return}if(!gOk(tot)){snd('no');guilde(gT, $T(795,[nb(tot-prog.gem)]));return}
+  if(neuf&&nom.length<3){snd('refus');guilde(gT, $T(944));return}if(!gOk(tot)){snd('refus');guilde(gT, $T(795,[nb(tot-prog.gem)]));return}
   if(gA!=='%'){gA='%';guilde();return}gA='';const bl=bE.x; // payé seulement après la deuxième touche
   for(const[t,n,p]of M){if(bq.on){if(!await bqDir({o:'achat',a:t,n})){if(mode==='guilde')guilde();return}}else{gPaie(p);sauve()}gratis(()=>{if(!mo[t].includes(n))mo[t].push(n)})}
   if(bq.on){if(!await bqDir({o:'achat',a:neuf?'guilde':'blason'})){if(mode==='guilde')guilde();return}}else{gPaie(base);sauve()}
-  bE=null;snd('win');if(neuf){gEntrer(gMoi(),nom,bl);gRegle({...gReg0(),n:nom,bl});guilde('acc', `<b class="pos">${$T(945)}</b>`)}else{gR=0;gRegle({bl});guilde('acc', `<b class="pos">${$T(1777)}</b>`)}return}
+  bE=null;snd('recompense');if(neuf){gEntrer(gMoi(),nom,bl);gRegle({...gReg0(),n:nom,bl});guilde('acc', `<b class="pos">${$T(945)}</b>`)}else{gR=0;gRegle({bl});guilde('acc', `<b class="pos">${$T(1777)}</b>`)}return}
  guilde()}
 function guilde(t=gT,msg){
  if(!vip()){metaVip(1);return}
@@ -1227,17 +1254,17 @@ const gJours=()=>{const h=Math.ceil(finSem()/36e5);return h>47? $T(1803,[Math.fl
 const gIlya=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return m<1? $T(931):m<60? $T(932,[m]):m<1440? $T(933,[Math.floor(m/60)]): $T(934,[Math.floor(m/1440)])};
 const gEvT=([,k,v])=>({n: $T(935),j: $T(936),d: $T(937,[nb(v)]),a: $T(938,[fmt(v)]),t: $T(939),r: $T(940,[v]),p: $T(941),c: $T(942)})[k]||'';
 async function guildeActs(a){
- const k=a[1],x=a.slice(2),q=guJour(),mien=gMoi(),f=guF(),plein=e=>{snd('no');guilde(gT,e)},gagne=(l,t)=>{gDonne(l);guEnvoi();snd('win');guilde(gT,`<b class="pos">${t|| `${$T(943)} `+gLot(l)}</b>`)};if(k!=='q'&&k!=='k'&&k!=='B'&&k!=='%')gA='';
+ const k=a[1],x=a.slice(2),q=guJour(),mien=gMoi(),f=guF(),plein=e=>{snd('refus');guilde(gT,e)},gagne=(l,t)=>{gDonne(l);guEnvoi();snd('recompense');guilde(gT,`<b class="pos">${t|| `${$T(943)} `+gLot(l)}</b>`)};if(k!=='q'&&k!=='k'&&k!=='B'&&k!=='%')gA='';
  if(k==='t'){gR=0;gS='';guilde(x,'');return}
  if(k==='='){const s=x.startsWith('ups')?'ups':'lig';gV[s]=x.slice(3);guilde(s,'');return}
  if(k==='%'){blActs(x);return}
- if(k==='j'){const g=(NET.guilds||[]).find(g=>g.id===x);if(!g||prog.rr<g.rr||g.mo===2)return;if(g.mo===1||g.ex.includes(mien)){q.dm=x;guEnvoi();guilde(gT, $T(946));gSuivi();if(q.g)guilde('acc','');return}gEntrer(x);snd('win');guilde('acc', `<b class="pos">${$T(947)}</b>`);return}
+ if(k==='j'){const g=(NET.guilds||[]).find(g=>g.id===x);if(!g||prog.rr<g.rr||g.mo===2)return;if(g.mo===1||g.ex.includes(mien)){q.dm=x;guEnvoi();guilde(gT, $T(946));gSuivi();if(q.g)guilde('acc','');return}gEntrer(x);snd('recompense');guilde('acc', `<b class="pos">${$T(947)}</b>`);return}
  if(k==='z'){q.dm='';guEnvoi();guilde(gT,'');return}
  if(k==='q'){if(gA!=='q'){gA='q';guilde();return}gA='';if(gChef()){NET.delG();if(NET.guilds)NET.guilds=NET.guilds.filter(g=>g.id!==mien)}gSortir();guilde('acc','');return}
  if(!q.g||!f)return;
  if(k==='p'){gR=!gR;guilde('acc','');return}
- if(k==='o'||k==='m'||k==='w'){const n=gFiltre($('gnom').value.slice(0,18)),o={x:gFiltre($('gdev').value.slice(0,80))};if(n.length>2)o.n=n;if(k==='o')o.mo=+x;if(k==='m')o.rr=+x;gRegle(o);if(k==='w'){gR=0;snd('buy')}guilde('acc',k==='w'? `<b class="pos">${$T(948)}</b>`:'');return}
- if(k==='a'){if(guM().length>=guB().places||!gOff())return;if(gChef())gRegle({ok:[...f.ok.filter(i=>i!==x),x].slice(-40),ex:f.ex.filter(i=>i!==x)});else{q.ac=[...(q.ac||[]),x].slice(-20);guEnvoi()}snd('buy');guilde('acc', `<b class="pos">${$T(949)}</b>`);return}
+ if(k==='o'||k==='m'||k==='w'){const n=gFiltre($('gnom').value.slice(0,18)),o={x:gFiltre($('gdev').value.slice(0,80))};if(n.length>2)o.n=n;if(k==='o')o.mo=+x;if(k==='m')o.rr=+x;gRegle(o);if(k==='w'){gR=0;snd('clic')}guilde('acc',k==='w'? `<b class="pos">${$T(948)}</b>`:'');return}
+ if(k==='a'){if(guM().length>=guB().places||!gOff())return;if(gChef())gRegle({ok:[...f.ok.filter(i=>i!==x),x].slice(-40),ex:f.ex.filter(i=>i!==x)});else{q.ac=[...(q.ac||[]),x].slice(-20);guEnvoi()}snd('clic');guilde('acc', `<b class="pos">${$T(949)}</b>`);return}
  if(k==='y'){if(q.pr===q.k)return;q.st=gSerie(q);q.pr=q.k;gPts(2);gHh().p++;gEv('p');gagne([['ge',gPres(q.st)]]);return}
  if(k==='s'||k==='M'){const e=$('gtx'),v=e?.value||'';if(gEnvoyer(k==='s'?G_PHRF[+x]:v)){if(k==='M'&&e){e.value='';$('gmsg').textContent=''}const l=document.querySelector('.fil');if(l)l.innerHTML=gFil()}return}
  if(k==='!'){gMs=gMs===x?'':x;const l=document.querySelector('.fil');if(l)l.innerHTML=gFil();return}
@@ -1248,8 +1275,8 @@ async function guildeActs(a){
  if(k==='u'){gS=gS===x?'':x;guilde('membres','');return}
  if(k==='f'){if(!gChef())return;gRegle({of:f.of.includes(x)?f.of.filter(i=>i!==x):[...f.of,x].slice(0,4)});guilde('membres','');return}
  if(k==='k'){if(!gChef()||x===mien)return;if(gA!=='k'+x){gA='k'+x;guilde();return}gA='';gS='';gRegle({ex:[...f.ex,x].slice(-60),of:f.of.filter(i=>i!==x),ok:f.ok.filter(i=>i!==x)});guilde('membres', $T(953));return}
- if(k==='d'){const u=x[0],n=+x.slice(1),U=G_UP.find(y=>y[0]===u);if(!U||guR()<(U[5]||0)||!G_DON.includes(n)||(q.ge||0)<n||gNiv(guDon()[u]).l>=G_MAX)return;const l=gNiv(guDon()[u]).l;q.ge-=n;q.d[u]=(q.d[u]||0)+n;gHh().d+=n;if(q.ev?.[0]?.[1]==='d'&&Date.now()-q.ev[0][0]<36e5)q.ev[0]=[Date.now(),'d',q.ev[0][2]+n];else gEv('d',n);guEnvoi();const m=gNiv(guDon()[u]).l;snd(m>l?'win':'buy');guilde('ups',`<b class="pos">${m>l? `${$T(954)} `+m+ ` ${$T(955)}`: $T(956,[nb(n)])}</b>`);return}
- if(k==='B'){const i=+x,o=G_BOU[i];if(!o)return;const[,,pr,g,rg,mx]=o;if(guR()<rg||mx&&(q.aj[i]||0)>=mx||(q.ge||0)<pr)return;if(gA!=='b'+i){gA='b'+i;guilde();return}gA='';if(g[0]==='att'){if((q.ba||0)>=1)return plein( $T(957));q.ba=(q.ba||0)+1}else if(g[0]==='au'){mo.au.push(g[1]);mo.uau=g[1]}else if(g[0]==='ti'){mo.ti.push(g[1]);mo.ut=g[1];envoi()}else donner(g);if(g[0]!=='att')bqG('b'+i,(q.aj[i]||0)+1);q.ge-=pr;if(mx&&g[0]!=='att')q.aj[i]=(q.aj[i]||0)+1;guEnvoi();snd('buy');guilde('ups', `<b class="pos">${$T(958,[o[0]])}</b>`);return}
+ if(k==='d'){const u=x[0],n=+x.slice(1),U=G_UP.find(y=>y[0]===u);if(!U||guR()<(U[5]||0)||!G_DON.includes(n)||(q.ge||0)<n||gNiv(guDon()[u]).l>=G_MAX)return;const l=gNiv(guDon()[u]).l;q.ge-=n;q.d[u]=(q.d[u]||0)+n;gHh().d+=n;if(q.ev?.[0]?.[1]==='d'&&Date.now()-q.ev[0][0]<36e5)q.ev[0]=[Date.now(),'d',q.ev[0][2]+n];else gEv('d',n);guEnvoi();const m=gNiv(guDon()[u]).l;snd(m>l?'niveau-pass':'achat-gemmes');guilde('ups',`<b class="pos">${m>l? `${$T(954)} `+m+ ` ${$T(955)}`: $T(956,[nb(n)])}</b>`);return}
+ if(k==='B'){const i=+x,o=G_BOU[i];if(!o)return;const[,,pr,g,rg,mx]=o;if(guR()<rg||mx&&(q.aj[i]||0)>=mx||(q.ge||0)<pr)return;if(gA!=='b'+i){gA='b'+i;guilde();return}gA='';if(g[0]==='att'){if((q.ba||0)>=1)return plein( $T(957));q.ba=(q.ba||0)+1}else if(g[0]==='au'){mo.au.push(g[1]);mo.uau=g[1]}else if(g[0]==='ti'){mo.ti.push(g[1]);mo.ut=g[1];envoi()}else donner(g);if(g[0]!=='att')bqG('b'+i,(q.aj[i]||0)+1);q.ge-=pr;if(mx&&g[0]!=='att')q.aj[i]=(q.aj[i]||0)+1;guEnvoi();snd('achat-gemmes');guilde('ups', `<b class="pos">${$T(958,[o[0]])}</b>`);return}
  if(k==='E'){const g=G_BOU[+x]?.[3];if(g?.[0]==='au'&&mo.au.includes(g[1]))mo.uau=g[1];else if(g?.[0]==='ti'&&mo.ti.includes(g[1])){mo.ut=g[1];envoi()}guEnvoi();guilde('ups','');return}
  if(k==='n'){const m=gMis()[+x];if(!m?.ok||m.pr||!(gHh().pt>0))return;q.mi.push(+x);gagne([['ge',G_MISG]]);return}
  if(k==='x'){const n=+x;if(gMis().filter(y=>y.ok).length<n*3||q.cg!==n-1||!(gHh().pt>0))return;q.cg=n;bqG('x'+n);gagne(G_COF[n-1]);return}
@@ -1260,9 +1287,9 @@ async function guildeActs(a){
  if(k==='h'){duo();const c=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');duoEnter(c,1).then(()=>{if(NET.duo)NET.pub({gc:c})});return}
  if(k==='i'){duo();duoEnter(x,0)}
  if(k==='v'){closeM();menu();guilde('boss','')}}
-function gbFin(){const q=guJour(),b=S.gb,ok=b.sem===q.w;if(S.over===2)b.fait=b.reste;const f=Math.max(0,Math.round(b.fait||0));mode='end';snd(S.over===2?'win':'end');let gx=0;if(ok){q.bd+=f;gx=geGain(GE_ATT);if(f)gEv('a',f);if(S.over===2)gEv('t');guEnvoi()}const pv=gbPv(),top=Object.entries(S.dealt).sort((x,y)=>y[1]-x[1]).slice(0,3);
+function gbFin(){const q=guJour(),b=S.gb,ok=b.sem===q.w;if(S.over===2)b.fait=b.reste;const f=Math.max(0,Math.round(b.fait||0));mode='end';snd(S.over===2?'victoire':'defaite');let gx=0;if(ok){q.bd+=f;gx=geGain(GE_ATT);if(f)gEv('a',f);if(S.over===2)gEv('t');guEnvoi()}const pv=gbPv(),top=Object.entries(S.dealt).sort((x,y)=>y[1]-x[1]).slice(0,3);
  modal( `<h2>${S.over===2||!(pv.r>0)? $T(964): $T(965)}</h2><p class="ct gain"><b>${$T(961,[fmt(f)])}</b></p>${gx? `<p class="ecl">${$T(966,[shG,gx])}</p>`:''}<p>${$T(962,[ok?S.over===1? $T(967,[Math.ceil(b.t)]): $T(968): $T(969),fmt(pv.r)])}</p>${top.length? `<p>${$T(970,[top.map(([k,v])=>`<b>${nm(k)}</b> (${fmt(v)})`).join(', ')])}</p>`:''}<button class="big alt" data-b="Gv">${$T(963)}</button>`)}
-NET.onGuilde=()=>{if(NET.guilds&&NET.gmem)gSuivi();if(mode!=='guilde')return;const e=document.activeElement;if(e?.id==='gtx'&&!gMuet()){const l=document.querySelector('.fil');if(l)l.innerHTML=gFil()}else if(gMuet()||e?.tagName!=='INPUT'&&!$('gtx')?.value)guilde()};NET.onGm=guTake;
+let gVuN=-1;NET.onGuilde=()=>{{const n=gNeuf();if(gVuN>=0&&n>gVuN)snd('message');gVuN=n}if(NET.guilds&&NET.gmem)gSuivi();if(mode!=='guilde')return;const e=document.activeElement;if(e?.id==='gtx'&&!gMuet()){const l=document.querySelector('.fil');if(l)l.innerHTML=gFil()}else if(gMuet()||e?.tagName!=='INPUT'&&!$('gtx')?.value)guilde()};NET.onGm=guTake;
 addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.id==='gtx'){e.preventDefault();guildeActs('GM')}});
 // ---- pass de combat ----
 function passe0(){const q=mo.pass,s=saison().n;if(!(q.s>=s)){if(q.s)for(const [n,p] of passDu(q))passPrend(n,p,q);mo.pass={s,xp:0,pr:0,f:[],p:[],b:0};sauve()}return mo.pass} // nouvelle saison : ce qui restait à prendre est donné
@@ -1272,9 +1299,10 @@ function passDu(q=passe0()){const l=[];for(let n=1;n<=passNiv(q);n++){if(!q.f.in
 function passPrend(n,p,q=passe0()){const dit=i=>bqF({o:'pass',s:q.s,xp:q.xp,l:[[n,p?1:0,i]]});if(n>P_NIV){q.b=(q.b||0)+1;dit(q.b);return donner(['cb',1])}(p?q.p:q.f).push(n);const w=passGain(n,p,q.s);if(p&&test()&&mo.tst?.pr===q.s){sauve();return w}const g=donner(w);dit(w[1]===undefined&&g[0]===w[0]?g[1]:undefined);return g}
 const misDu=()=>{const d=jour();return missions(d.k).filter(([t,c],i)=>!d.r[i]&&d.m[t]>=c&&(i<2||vip())).length};
 // XP des vagues tenues et missions, mises à jour à chaque vague puis à la fin. px, ms : ce qui est déjà compté pour cette partie.
+let nivP=0;
 function passXp(s,fini=1){if(!compte(s))return 0;const w=Math.floor(vg(s))-(fini?0:1),x=Math.max(0,w-(s.px||0)),q=s.ms||(s.ms={k:0,a:0}),m=jour().m;
- if(x){s.px=w;const g=Math.round(x*10*(1+guB().xp/100));passe0().xp+=g;s.pxx=(s.pxx||0)+g;m.w+=x;guPt(x,s,Math.max(0,s.kills-q.k))}m.k+=Math.max(0,s.kills-q.k);q.k=s.kills;m.a+=Math.max(0,(s.ach||0)-q.a);q.a=s.ach||0;m.m=Math.max(m.m,Math.floor(vg(s)));sauve();return s.pxx??(s.px||0)*10}
-function passFin(){if(mode!=='end'||!compte(S))return;const x=passXp(S);let av=0;if(!S.fini){S.fini=1;av=1;prog.nj=nJ()+1;suivi(1);jour().m.g++;guFin(Math.floor(vg(S)));if(!isRace()||S.kind==='rank')mo.np++}sauve();
+ if(x){s.px=w;const g=Math.round(x*10*(1+guB().xp/100)),nv=passNiv(passe0());passe0().xp+=g;if(passNiv(passe0())>nv)nivP=1;s.pxx=(s.pxx||0)+g;m.w+=x;guPt(x,s,Math.max(0,s.kills-q.k))}m.k+=Math.max(0,s.kills-q.k);q.k=s.kills;m.a+=Math.max(0,(s.ach||0)-q.a);q.a=s.ach||0;m.m=Math.max(m.m,Math.floor(vg(s)));sauve();return s.pxx??(s.px||0)*10}
+function passFin(){if(mode!=='end'||!compte(S))return;const x=passXp(S);let av=0;if(nivP){nivP=0;setTimeout(()=>mode==='end'&&snd('niveau-pass'),5200)}if(!S.fini){S.fini=1;av=1;prog.nj=nJ()+1;suivi(1);jour().m.g++;guFin(Math.floor(vg(S)));if(!isRace()||S.kind==='rank')mo.np++}sauve();
  const q=passe0(),n=passNiv(q),b=document.querySelector('#mbox .big'),r=passDu().length+misDu();b?.insertAdjacentHTML('beforebegin', `${bilan()}<p class="pxp">${$T(971,[bk('ticket',26),x,n,r? ` <b class="gold2">${$T(972)}</b>`: $T(973,[P_XP-q.xp%P_XP,n<P_NIV?LG.bas(gTx(passGain(n+1,0,q.s))): $T(974)])])}</p>`+premium(q)+(av?ouvert():'')+(S.gex? `<p class="ecl">${$T(966,[shG,S.gex])}</p>`:'')+(x&&!S.dbl?doubler('Ax', $T(975,[x])):''));S.xpf=x;S.dbl=1}
 function passe(msg){
  const q=passe0(),n=passNiv(q),s=saison(),du=passDu(),v=vip(),d=jour();mode='pass';
@@ -1317,10 +1345,10 @@ const gemShop=msg=>boutq('gem',msg);
 function gemActs(a){
  if(a==='energie'){gAsk='';enInfo();return}if(a==='shop'||a==='back'){gAsk='';bRet=a==='shop';a==='shop'?gemShop():enInfo();return}
  const k=a[0]==='r'?+a.slice(1):0;
- if(k){if(!RECH.includes(k))return;if(!gOk(k)){snd('no');gAsk='';bRet=1;gemShop( $T(989,[nb(k-prog.gem),k-prog.gem>1?'s':'']));return}
+ if(k){if(!RECH.includes(k))return;if(!gOk(k)){snd('refus');gAsk='';bRet=1;gemShop( $T(989,[nb(k-prog.gem),k-prog.gem>1?'s':'']));return}
   if(gAsk!==a){gAsk=a;document.querySelectorAll('.gr button').forEach(b=>{const q=+b.dataset.g.slice(1);b.innerHTML=b.dataset.g===a? `${$T(233)}<small>${$T(990,[q,eur(q)])}</small>`: `+${q} ${enPic()}<small>${$T(537,[q,eur(q)])}</small>`});return}
-  gAsk='';const f=()=>{snd('buy');enInfo();$('gmsg').textContent= $T(991,[k]);$('gmsg').className='ct pos'};if(bq.on){bqDir({o:'achat',a:'en',n:k}).then(g=>g?f():mode==='energie'&&enInfo());return}if(!test())gemAdd(-k);else if(mo.tst){mo.tst.en=(mo.tst.en||0)+k;sauve()}energie(0,k);f();return}
- const g=GEMS.find(q=>q[0]===a);if(!g)return;if(boutique()){TSStore.buy(g[0]);return}if(test()){snd('buy');gemShop( `<b class="pos">${$T(1810)}</b>`);return}if(NET.dev){gemAdd(g[1]);gOffre();snd('buy');gemShop( `<b class="pos">${$T(409,[nb(g[1])])}</b>`)}
+  gAsk='';const f=()=>{snd('achat-gemmes');enInfo();$('gmsg').textContent= $T(991,[k]);$('gmsg').className='ct pos'};if(bq.on){bqDir({o:'achat',a:'en',n:k}).then(g=>g?f():mode==='energie'&&enInfo());return}if(!test())gemAdd(-k);else if(mo.tst){mo.tst.en=(mo.tst.en||0)+k;sauve()}energie(0,k);f();return}
+ const g=GEMS.find(q=>q[0]===a);if(!g)return;if(boutique()){TSStore.buy(g[0]);return}if(test()){snd('gemmes-recues');gemShop( `<b class="pos">${$T(1810)}</b>`);return}if(NET.dev){gemAdd(g[1]);gOffre();snd('gemmes-recues');gemShop( `<b class="pos">${$T(409,[nb(g[1])])}</b>`)}
 }
 // Chaque achat payé n'est crédité qu'une fois, même si le jeu est fermé avant la fin
 function gemTake(){if(bq.on||!boutique())return 0;let n=0;try{const vus=store.get('gtok',[]);for(const q of JSON.parse(TSStore.gems()||'[]')){const pk=q.id===PACK_D.id,g=pk?[q.id,0]:GEMS.find(x=>x[0]===q.id);if(!g||!q.token)continue;if(!vus.includes(q.token)){vus.push(q.token);store.set('gtok',vus.slice(-200));if(pk){packOk();n+=PACK_D.gem}else{gemAdd(g[1]);n+=g[1]}gOffre()}TSStore.consume(q.token)}}catch{}return n}
@@ -1358,7 +1386,7 @@ async function duoEnter(code,host){
 const coMoi=()=>({...moi(),n:prog.name,rr:prog.duo.rr,sk:mySkin(),v:vit()});
 function duoFind(){mode='cfile';modal('');cfUI();NET.duoLeave().then(()=>{if(mode==='cfile')NET.cqJoin(coMoi)})}
 function cfUI(){
- const st=NET.cqState(),l=NET.cqueued().filter(p=>!p.me),no=!NET.room,at=st?Math.floor((Date.now()-st.q)/1000):0;if(st?.m&&!cfUI.m)snd('clear');cfUI.m=st?.m;
+ const st=NET.cqState(),l=NET.cqueued().filter(p=>!p.me),no=!NET.room,at=st?Math.floor((Date.now()-st.q)/1000):0;if(st?.m&&!cfUI.m)snd('partie-trouvee');cfUI.m=st?.m;
  const html= `<h2>${$T(1017)}</h2>${no?`<p><b class="gold2">${NET.off? $T(1018):cnx()}</b></p>`:`<div class="qn"><b>${st?.m?2:1}</b> / 2<small>${st?.m? $T(1019):at<CO_T? $T(1020): $T(1021)}</small><i class="pg"><i style="width:${st?.m?100:50}%;background:#ffd76a"></i></i></div>`}\n ${st?.m||no?'': `${at>=30&&!l.length? `<p>${$T(1024)}</p>`:''}<p>${$T(1022)}</p>${vitRow()}<p>${$T(1023)}</p>${at>=30? `<button class="big alt" data-d="inv">${$T(1025)}</button>`:''}`}<button class="big alt" data-d="unq">${no? $T(257): $T(1026)}</button>`;
  if($('mbox')._h!==html){$('mbox').innerHTML=html;$('mbox')._h=html}
 }
@@ -1404,7 +1432,7 @@ function coSert(){
  const r=co.sert;if(!r)return;const o=l.find(p=>p.id===r.id);if(!o)return;r.vu=animT;
  if(o.s?.g===co.base+'#'+r.re){ // il a tout rejoué : on repart ensemble
   const me=S.id;(co.vus=co.vus||{})[r.re]=1;co.sert=null;co.oid=r.id;co.seen=animT;co.gid=o.s.g;co.L=coopLink(C,me,d=>NET.duoPub({s:{g:co.gid,...d}}),co.v);coLien(me);co.L.hs[C.tick]=coopHash(C);co.solo0=-1;co.w=co.lagT=0;acc=0;
-  for(const t of C.t)for(const c of t.shop||[])if(c)c.pend=0;if(!mode)renderShop();co.L.recv(o.s);snd('clear');banner( $T(1811,[esc(co.name)]), $T(1812),3);return}
+  for(const t of C.t)for(const c of t.shop||[])if(c)c.pend=0;if(!mode)renderShop();co.L.recv(o.s);snd('reprise');banner( $T(1811,[esc(co.name)]), $T(1812),3);return}
  const i=o.s?.re===r.re&&Number.isInteger(o.s.i)?Math.min(r.n,Math.max(0,o.s.i)):r.i;if(i>=0&&i!==r.i){r.i=i;NET.duoPub({s:{g:co.base,re:r.re,t:r.t,n:r.n,i,l:C.log.slice(i,Math.min(r.n,i+60))}})}
 }
 // Il renonce : on le dit à l'ami qui attend
@@ -1431,15 +1459,15 @@ async function coRejoue(q){
  const c=q.c,me=c.me,C=newCoop(c.seed,c.n),p={i:0},k=c.x||{};C.v=c.v;for(const t of C.t)t.time-=VS*c.v;
  while(!coopRejoue(C,q.log,q.T,p)){coRetTx( $T(1822),C.tick/q.T);await new Promise(k=>setTimeout(k,0));if(coR!==q)return}
  if(coR!==q)return;if(C.t[0].over){coRetNon( $T(1823));return}coR=null;const gid=c.g+'#'+q.re;for(const t of C.t){t.newRound=0;t.note=t.note2=0;t.F=[]}Object.assign(C.t[me],k);
- co={C,v:c.v,gid,base:c.g,oid:q.id,name:c.n[1-me],seen:animT,w:0,lagT:0,run:c};co.L=coopLink(C,me,d=>NET.duoPub({s:{g:gid,...d}}),c.v);co.L.h=[C.tick,coopHash(C)];co.L.hs[C.tick]=co.L.h[1];coRun(me,c.sk,null);acc=0;snd('clear');banner( $T(1824), $T(1812),3);co.L.pump(performance.now()+1e3)
+ co={C,v:c.v,gid,base:c.g,oid:q.id,name:c.n[1-me],seen:animT,w:0,lagT:0,run:c};co.L=coopLink(C,me,d=>NET.duoPub({s:{g:gid,...d}}),c.v);co.L.h=[C.tick,coopHash(C)];co.L.hs[C.tick]=co.L.h[1];coRun(me,c.sk,null);acc=0;snd('reprise');banner( $T(1824), $T(1812),3);co.L.pump(performance.now()+1e3)
 }
-function coBuy(i){const c=S.shop[i];if(!c||c.done||c.pend||S.gold<price(c))return snd('no');c.pend=1;co.L.cmd('b',[i,shopKey(S)]);snd('buy');sel=-1;renderShop()}
+function coBuy(i){const c=S.shop[i];if(!c||c.done||c.pend||S.gold<price(c))return snd('refus');c.pend=1;co.L.cmd('b',[i,shopKey(S)]);snd('achat-boutique');sel=-1;renderShop()}
 function coCmd(id,op,x,ok){
- const me=id===S.id;if(op==='b'&&!ok){const c=C0(id).shop[x?.[0]];if(c)c.pend=0;if(me)snd('no')}
+ const me=id===S.id;if(op==='b'&&!ok){const c=C0(id).shop[x?.[0]];if(c)c.pend=0;if(me)snd('refus')}
  if(me&&op==='b'&&ok)S.ach=(S.ach||0)+1;if(me&&(op==='b'||op==='r'||op==='m')){if(op==='r')sel=-1;renderShop();if(ok&&S.market&&!mode)market()}
- if(op==='v'&&ok){closeM();snd('clear');banner( $T(696),me? $T(1040): $T(1041,[esc(co.name)]),4)}
+ if(op==='v'&&ok){closeM();snd('seconde-chance');banner( $T(696),me? $T(1040): $T(1041,[esc(co.name)]),4)}
  if(op==='w'&&ok&&!me&&mode==='chance')$('gmsg').textContent= $T(1042,[co.name]);
- if(op==='g'&&ok){snd('buy');banner(me? $T(1043,[GIFT]): $T(760,[GIFT]),me? $T(1044,[esc(co.name)]): $T(1045,[esc(co.name)]))}
+ if(op==='g'&&ok){snd('or-gagne');banner(me? $T(1043,[GIFT]): $T(760,[GIFT]),me? $T(1044,[esc(co.name)]): $T(1045,[esc(co.name)]))}
 }
 const C0=id=>co.C.t[id];
 function coFrame(dt){
@@ -1455,12 +1483,12 @@ function coFrame(dt){
  if(L.bad&&!co.bad){co.bad=1;banner( $T(1048), $T(1049),4)}
  const a=S.al;if(co.C.choix>0){if(mode!=='chance')chance();if(L.solo&&co.C.non[S.id])coopDir(co.C,a.id,'n')}if(a.newRound){a.newRound=0;if(L.solo)coopDir(co.C,a.id,'bot')}
  if(S.newRound){S.newRound=0;roundUI()}
- if(S.hurtT>0)snd('hit');if(S.over&&mode!=='end')finish()
+ if(S.over&&mode!=='end')finish()
 }
 function coTick(){
  const a=S.al,n=esc(co.name),q=S.note,p=a.note;
- if(q==='terre'){S.note=0;snd('end');banner( $T(1050), $T(1051,[n]),4)}else if(q==='releve'){S.note=0;banner( $T(1052), $T(1053),3)}else if(q==='main'){S.note=0;banner('Main tendue', $T(1054,[n]),2.5)}
- if(p){a.note=0;if(p==='terre'){snd('end');banner( $T(1055,[n]), $T(1056),4)}else if(p==='releve')banner( $T(1057,[n]),'',2.5)}
+ if(q==='terre'){S.note=0;snd('chute-tour');banner( $T(1050), $T(1051,[n]),4)}else if(q==='releve'){S.note=0;banner( $T(1052), $T(1053),3)}else if(q==='main'){S.note=0;banner('Main tendue', $T(1054,[n]),2.5)}
+ if(p){a.note=0;if(p==='terre'){snd('adversaire-tombe');banner( $T(1055,[n]), $T(1056),4)}else if(p==='releve')banner( $T(1057,[n]),'',2.5)}
  const b=$('bGift');b.hidden=S.time<0&&!S.time;b.disabled=S.gold<GIFT;set('bGift',pic('_or')+ ` <span>${$T(1058)} </span>`+GIFT);coBar()
 }
 function coBar(){const a=S.al,e=$('race');e.hidden=false;e.className='co';e.innerHTML=`<div${a.down?' class="off"':''}><span>${esc(co.name)}</span><b>${a.down? $T(1059): $T(1799,[fmt(a.gold)])}</b><i><i style="width:${Math.max(0,a.hp/maxHp(a))*100}%"></i></i></div>`}
@@ -1480,7 +1508,7 @@ const coPaye=f=>offre(()=>{if(mode!=='duo')duo();f()});
 function duoActs(a){
  if(a==='create')coPaye(()=>duoEnter(Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join(''),1));
  if(a==='join'){const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');c.length===4?coPaye(()=>duoEnter(c,0)):$('merr').textContent= $T(512)}
- if(a==='find'){if(mode==='end'){NET.duoLeave();closeM();menu()}if(mode==='duosalon'){duoFind();return}coPaye(duoFind)}if(a==='unq'||a==='inv'){NET.cqLeave();closeM();a==='inv'?duoActs('create'):duo()}
+ if(a==='find'){if(mode==='end'){NET.duoLeave();closeM();menu()}if(mode==='duosalon'){duoFind();return}coPaye(duoFind)}if(a==='unq'||a==='inv'){snd('quitter-file');NET.cqLeave();closeM();a==='inv'?duoActs('create'):duo()}
  if(a==='bot'){closeM();menu();closeM();coBot();return}
  if(a==='lad')duoLad();if(a==='back')duo();if(a==='go')NET.duoGo(vit());if(/^v[123]$/.test(a)){opts.cv=+a[1];store.set('opts',opts);if(mode==='duosalon'){NET.duoPub({v:vit()});duoSalon(1)}else if(mode==='cfile')cfUI()}if(a==='solo')co.L.alone();if(a==='quit'){if(!co.q){co.q=1;return}co.q=0;coQuit()}
  if(a==='ret')coRevient();if(a==='retx'){coR=null;NET.duoLeave();closeM();menu()}if(a==='fui'){coR=null;coFui(coOubli());closeM();menu();duoLad()}
@@ -1488,17 +1516,17 @@ function duoActs(a){
  if(a==='leave'||a==='endlad'){NET.duoLeave();closeM();menu();if(a==='endlad')duoLad()}
 }
 $('wait').onclick=e=>{const d=e.target.closest('[data-d]');if(d)duoActs(d.dataset.d)};
-$('bGift').onclick=()=>{if(S.co&&S.gold>=GIFT&&!S.over)co.L.cmd('g');else snd('no')};
+$('bGift').onclick=()=>{if(S.co&&S.gold>=GIFT&&!S.over)co.L.cmd('g');else snd('refus')};
 function metaEnd(){
  const o=META.data().bw,n=META.grant(S),m=META.data(),top=Object.entries(S.dealt).sort((x,y)=>y[1]-x[1]).slice(0,3);store.set('mrun',null);S.ecf=n;
  modal( `<h2>${$T(101,[S.wave])}</h2><p>${$T(1071,[clock(Math.max(0,S.time)),S.wave>o? ` <b class="gold2">${$T(435)}</b>`: ` ${$T(436,[m.bw])}`])}</p><p class="ecl">${$T(1072,[META.sh,n])}</p>${n?doubler('Ae', $T(1074,[n])):''}${top.length? `<p>${$T(1075,[fmt(S.kills),top.map(([k,v])=>`<b>${nm(k)}</b> (${fmt(v)})`).join(', ')])}</p>`:''}<button class="big" data-a="arbre">${$T(1073)}</button><button class="big alt" id="enR" data-a="again">${$T(431)}</button>`);enLine()
 }
 function finish(){const n=mode!=='end';finir();passFin();if(n)pubFin()}
 function finir(){
- if(S.co){mode='end';snd('end');coEnd();return}
- if(S.kind==='meta'){mode='end';snd('end');metaEnd();return}if(S.kind==='gb'){gbFin();return}
+ if(S.co){mode='end';snd('defaite');coEnd();return}
+ if(S.kind==='meta'){mode='end';snd('defaite');metaEnd();return}if(S.kind==='gb'){gbFin();return}
  if(S.kind==='rank'){rkEnd();return}if(S.rap){rapEnd();return}
- const win=S.over===2,t=Math.max(0,S.time),race=isRace(),sim=S.kind==='sim';mode='end';save(1);snd(win?'win':'end');
+ const win=S.over===2,t=Math.max(0,S.time),race=isRace(),sim=S.kind==='sim';mode='end';save(1);snd(win?'victoire':'defaite');
  if(S.kind==='tuto'){if(win)prog.tu=1;sauve();suivi();tuShow();const run=store.get('crun',null);modal(`<h2>${win? $T(1076): $T(1077)}</h2><p>${win? $T(1078): $T(1079)}</p>${deb()<4? `<button class="big" data-a="menu">${$T(1080)}</button>`:''}${win?(run||deb()<4?'': `<button class="big" data-a="again">${$T(1081)}</button>`): `<button class="big${deb()<4?' alt':''}" data-a="tuto">${$T(1082)}</button>`}${deb()<4?'': `<button class="big${win&&run?'':' alt'}" data-a="menu">${$T(141)}</button>`}`);return}
  if(S.kind==='try'){modal( `<h2>${$T(1083)}</h2><p>${$T(1084)}</p><button class="big" data-a="try">${$T(1085)}</button><button class="big alt" data-a="menu">${$T(141)}</button>`);return}
  if(!sim){prog.best[S.diff]=Math.max(prog.best[S.diff],Math.floor(t));checkSkins();store.set('prog',prog)}
@@ -1509,15 +1537,16 @@ function finir(){
 let rk=null;
 const rrTab=()=>`<div class="rrt">${RRP.map((v,i)=>`<span>${nth(i+1,1)}<b class="${v<0?'neg':'pos'}">${signe(v)}</b></span>`).join('')}</div>`;
 function ranked(){offre(()=>ranked1())}
-function ranked1(){mode='file';if(!NET.sim)NET.qJoin(prog.rr);modal('');fileUI()}
+function ranked1(){mode='file';snd('recherche-debut');fileUI.n=99;fileUI.m=0;if(!NET.sim)NET.qJoin(prog.rr);modal('');fileUI()}
 function fileUI(){
+ if(NET.qState()?.m&&!fileUI.m){fileUI.m=1;snd('partie-trouvee')}{const k=NET.queued().length;if(k>fileUI.n&&!fileUI.m)snd('joueur-rejoint');fileUI.n=k}
  const l=NET.queued(),st=NET.qState(),n=st?.m?PLACES:Math.max(1,Math.min(PLACES,l.length)),no=!NET.room&&!NET.off,at=Math.floor((Date.now()-(l.find(p=>p.me)?.q||Date.now()))/1000);
  const html= `<h2>${$T(349)} <claude-share></claude-share></h2><p>${$T(1091,[EN_C])}</p>${rrTab()}\n ${no?`<p><b class="gold2">${NET.off? $T(1018):cnx()}</b></p>`:`<div class="qn"><b>${n}</b> / ${PLACES}<small>${st?.m? $T(1094):NET.off? $T(1095): $T(1096,[ECART+ECART_S*Math.floor(at/5)*5])}</small><i class="pg"><i style="width:${n/PLACES*100}%;background:#ffd76a"></i></i></div><div>${st?.m?'':l.slice(0,PLACES).map(p=>`<div class="lr${lrC(p)}">${badge(p.rr)}<span>${nomJ(p)}</span><em>${rname(p.rr)}</em></div>`).join('')}</div>`}\n <p>${$T(1092,[ATT_BOT])} <i class="vipt bot">BOT</i>.</p><p>${$T(1093)}</p>${botOk()? `<button class="big alt" data-a="rksim">${$T(1836)}<small>${$T(1831)}</small></button>`:''}<button class="big alt" data-a="unq">${no? $T(257): $T(1099)}</button>`;
  if($('mbox')._h!==html){$('mbox').innerHTML=html;$('mbox')._h=html}
 }
 function rankGo(g){
  if(!g.r||mode!=='file')return NET.leave();
- NET.qDone();NET.seen={};closeM();barOpen=0;const s=newGame(1,g.seed);s.kind='rank';s.clear=0;s.time-=VS;rk={graine:g.seed,cs:1+Math.floor(Math.random()*2e9),log:[],env:0,cb:{},ids:g.r,bots:NET.sim?[]:NET.bots(g.seed,g.b||0,g.rr||prog.rr),t0:performance.now(),lt:performance.now(),tg:0,k:0,w:{},o:{sim:!!NET.sim},chk:0};s.rg=rng(rk.cs);zoZero();
+ if(!fileUI.m)snd('partie-trouvee');NET.qDone();NET.seen={};closeM();barOpen=0;const s=newGame(1,g.seed);s.kind='rank';s.clear=0;s.time-=VS;rk={graine:g.seed,cs:1+Math.floor(Math.random()*2e9),log:[],env:0,cb:{},ids:g.r,bots:NET.sim?[]:NET.bots(g.seed,g.b||0,g.rr||prog.rr),t0:performance.now(),lt:performance.now(),tg:0,k:0,w:{},o:{sim:!!NET.sim},chk:0};s.rg=rng(rk.cs);zoZero();
  if(!NET.sim)depense();start(s);pub('jeu');rkSave();raceBar();vsOpen(rkRows().filter(p=>!p.gone),3)
 }
 // Temps de jeu tenu : c'est lui qui donne la place. Accélérer ne change donc rien pour les autres.
@@ -1532,19 +1561,19 @@ function rkPlace(m=rk){const t=rkT(m);let a=1,u=0,s=0;for(const p of rkRows(m))i
 let lpM=null; // dernière partie classée terminée, rappelée au menu
 const rkSave=()=>{if(!NET.sim)store.set('rankrun',{p:rkPlace().hi,w:S.wave})},nth=LG.ord;
 function gui(x){return LG.gui(x)}
-const rkWin=()=>{if(S.over===2){checkSkins();endless(S);snd('win');banner( $T(1100), $T(1101),4)}};
+const rkWin=()=>{if(S.over===2){checkSkins();endless(S);snd('boss-vaincu');banner( $T(1100), $T(1101),4)}};
 function rkFrame(){
  rkWin(); if(S.over){if(mode!=='end'&&!chute())finish();return}
  const now=performance.now(),dt=(now-rk.lt)/1000;rk.lt=now;rk.tg+=dt*30*speed;let n=Math.min(20,Math.floor(rk.tg)-rk.k);
  while(n-->0){cbPas(S);rk.k++;rk.hate=S.hate;if(S.newRound){S.newRound=0;roundUI()}rkWin();if(S.over)break}
- if(NET.sim)NET.simStep(dt);else zoJoue(dt);if(S.hurtT>0)snd('hit');
+ if(NET.sim)NET.simStep(dt);else zoJoue(dt);
  if(!S.over&&now-rk.chk>500){rk.chk=now;rkSave();const t=rkT(),l=rkRows().filter(p=>!p.me);if(l.every(p=>rkOut(p)&&p.t<=t))S.over=3}
  if(S.over&&mode!=='end'&&!chute())finish()
 }
 function rkEnd(){
  mode='end';$('vs').hidden=true;rk.hate=S.hate;rk.T=rkT();rk.fin=performance.now();rk.wave=S.wave;lpM=rk;const sim=NET.sim;pub('fin');
  if(!sim){prog.best[1]=Math.max(prog.best[1],Math.floor(Math.max(0,S.time)));checkSkins()}
- rk.nw=!sim&&S.wave>prog.bw;rkSettle(rk);snd(rk.pl<5?'win':'end');$('race').hidden=true;
+ rk.nw=!sim&&S.wave>prog.bw;rkSettle(rk);snd(rk.pl<5?'victoire':'defaite');$('race').hidden=true;
  modal( `<div id="rkt"></div><p id="rkw"></p><div id="rkb"></div><button class="big" id="enR" data-a="requeue">${$T(431)}</button><div class="two"><button data-a="rank">${$T(14)}</button><button data-a="leave">${$T(141)}</button></div>`);rkEndUI();enLine()
 }
 // Met à jour la place ; renvoie true quand elle est définitive
@@ -1554,7 +1583,8 @@ function rkSettle(m){
  return m.done}
 function rkEndUI(){
  if(!$('rkt'))return;rkSettle(rk);
- const r=rk.o,a=rank(r.b),b=rank(r.n),pl=rk.pl,set=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h};
+ const r=rk.o,a=rank(r.b),b=rank(r.n),pl=rk.pl;if(rk.done&&!rk.sn){const m=rk;m.sn=1;if(a.n!==b.n)setTimeout(()=>{if(mode==='end'&&rk===m)snd(r.n>r.b?'rang-monte':'rang-baisse')},Math.max(0,m.fin+4800-performance.now()))}
+ const set=(id,h)=>{const e=$(id);if(e._h!==h)e.innerHTML=e._h=h};
  set('rkt', `<h2>${!rk.done&&rk.s<4? $T(1077):!rk.done? $T(1103,[nth(rk.lo),nth(pl)]):pl===1? $T(432): $T(1104,[nth(pl),PLACES])}</h2><div class="rk">${badge(r.n,1)}<span><b style="color:${b.c}">${b.n}</b> <b class="${r.d<0?'neg':'pos'}">${signe(r.d)} RR</b><small>${b.n!==a.n?(r.n>r.b? $T(1105): $T(1106)):b.next? $T(1107,[r.n,b.next]):`${r.n} RR`}</small><i class="pg"><i style="width:${b.p*100}%;background:${b.c}"></i></i></span></div>\n ${NET.sim? `<p><b class="gold2">${$T(1087)}</b></p>`:''}<p>${$T(1102,[clock(rk.T),S.wave,rk.nw? ` <b class="gold2">${$T(1108)}</b>`:''])}</p>`);
  set('rkw',rk.done?'':rk.s<4? $T(1109): $T(1110,[r.d<0?'neg':'pos',signe(r.d),signe(Math.max(0,r.b+RRP[rk.lo-1])-r.b),clock(rk.T),clock(Math.ceil(rk.s))]));
  set('rkb',board(rkRows()))
@@ -1590,17 +1620,17 @@ function alerte(dt){
  if(alT>0&&(alT-=dt)<=0)$('alerte').hidden=true;
  if(demo||S.gb||S.over){if(alT>0){alT=0;$('alerte').hidden=true}if(demo)alV='';return}
  const e=S.E.find(e=>e.boss)||S.E.find(e=>e.mini),k=e?e.boss?'b':'m'+e.mini:'',r=S.endless||S.boss?99:(FINAL-1)/(S.rap?RAP:1)*ROUND-S.time;
- if(!e&&r>0&&r<=10){if(alV!=='a'){alV='a';snd('alerte');banner( $T(1781), $T(1782),3)}return}
+ if(!e&&r>0&&r<=10){if(alV!=='a'){alV='a';snd('boss-annonce');banner( $T(1781), $T(1782),3)}return}
  if(!k||k===alV){if(!k&&alV!=='a')alV='';return}
  alV=k;alT=e.boss?4.5:3.2;banT=0;$('banner').classList.remove('on');const d=$('alerte');
  d.innerHTML=`<i class="al"></i><div><canvas width="360" height="320"></canvas><p><small>${e.boss? $T(1122): $T(756)}</small><b>${e.boss? $T(1121):MINI_N[e.mini]}</b><span>${e.boss? $T(1783): $T(1784)}</span></p></div>`;
  d.className=e.boss?'gros':'';d.hidden=true;void d.offsetWidth;d.hidden=false;
- const c=d.querySelector('canvas').getContext('2d');foe(c,e.th,e.boss?4:e.role,3,e.boss?165:180,306,e.boss?278:262);snd(e.boss?'boss':'alerte')}
-function roundUI(){S.kgV=(S.killG||0)-(S.kg0||0);S.kg0=S.killG||0;passXp(S,0);sel=-1;renderShop();save();checkSkins();snd('round');S.boss||banner( `${$T(457)} `+vg(S),S.theme===14? $T(1123):newArmy(S.wave)>0? $T(1124,[WAVES[newArmy(S.wave)][0]]):armies(S.wave)<3?ARMY.slice(0,armies(S.wave)).map(i=>WAVES[i][0]).join(' et '): $T(1125,[armies(S.wave)]));const mi=S.mn?.[0]>S.wave-(S.rap?RAP:1);if(mi)banner('')}
+ const c=d.querySelector('canvas').getContext('2d');foe(c,e.th,e.boss?4:e.role,3,e.boss?165:180,306,e.boss?278:262);snd(e.boss?'boss-arrive':'mini-boss')}
+function roundUI(){S.kgV=(S.killG||0)-(S.kg0||0);S.kg0=S.killG||0;passXp(S,0);sel=-1;renderShop();save();checkSkins();S.boss||banner( `${$T(457)} `+vg(S),S.theme===14? $T(1123):newArmy(S.wave)>0? $T(1124,[WAVES[newArmy(S.wave)][0]]):armies(S.wave)<3?ARMY.slice(0,armies(S.wave)).map(i=>WAVES[i][0]).join(' et '): $T(1125,[armies(S.wave)]));const mi=S.mn?.[0]>S.wave-(S.rap?RAP:1);if(mi)banner('');else if(!S.boss)snd(S.theme===14?'vague-or':newArmy(S.wave)>0?'nouvelle-armee':'nouvelle-vague')}
 function frame(t){
  const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!S.over)chuT=-1;else if(chuT>=0)chuT+=dt;
  tuTick();if(S.co&&!demo)coFrame(dt);else if(S.kind==='rank'&&!demo)rkFrame();else if(!paused&&!stop&&!tuHold()){acc+=dt*(demo?1:speed);let n=0;while(acc>=1/30&&n<14){step(S,1/30);acc-=1/30;n++;if(S.newRound){S.newRound=0;if(!demo)roundUI();if(paused)break}if(S.relq)break}
-  if(n>=14)acc=0;if(S.hurtT>0)snd('hit');
+  if(n>=14)acc=0;
   if(S.over&&!demo&&mode!=='end'&&!chute())chOk()?chance():finish()}
  if(S.relq&&!demo&&!S.over&&!mode)relique();
  chTick(dt);if(!paused&&!stop||S.co||S.kind==='rank')alerte(dt);cursDraw();
@@ -1609,7 +1639,7 @@ function frame(t){
  slow+=dt;if(slow>.15&&!demo){slow=0;tick()}
  pubT+=dt;if(pubT>1){pubT=0;if(demo||mode==='end')enLine();if(mode==='end'&&S.kind==='rank')rkEndUI();if(!demo&&!S.over){pub('jeu');raceBar();if(S.co)save();if(mode==='aband'&&S.kind==='rank'&&$('abl'))$('abl').innerHTML=rkPerte()}}
  animT+=dt;if(['rank','cls','guilde','skins','prev','boutique','pass','coffre'].includes(mode))skinAnim();vsTick();
- zoUI();if(META.on)META.draw(dt,mayUse(opts.skin)?opts.skin:0);else draw();requestAnimationFrame(frame)
+ zoUI();sonTour(dt);if(META.on)META.draw(dt,mayUse(opts.skin)?opts.skin:0);else draw();requestAnimationFrame(frame)
 }
 Object.assign(NET,{on:netChange,onRow:netRow,onMeta:metaNet,onDuo:duoNet,onDuoRow:duoTake,onSoloRow:soloTake,onGo:g=>g.r?rankGo(g):raceGo(g)});
 store.set('race',null); // avant la 1.25, une partie entre amis interrompue comptait pour le rang

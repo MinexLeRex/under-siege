@@ -1864,4 +1864,7 @@ LG.t=["Mağaza",
 "Diğer adalara bak",
 "Sağ alttaki düğmeye dokun ya da iki parmağını birbirine yaklaştır",
 "<b>Diğer adalar<\/b>: dereceli oyunda alanın sağ altındaki düğme (ya da iki parmağı birbirine yaklaştırmak) diğer oyuncuların savaşlarını gösterir. Yakından görmek için bir adaya dokun. Kulen savaşmaya devam eder.",
-"Listeyi küçült"];LG.dom();
+"Listeyi küçült",
+"Kapalı",
+"Ses efektleri",
+"Müzik"];LG.dom();

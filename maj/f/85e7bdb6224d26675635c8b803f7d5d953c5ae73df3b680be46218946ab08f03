@@ -1864,4 +1864,7 @@ LG.t=["Winkel",
 "Bekijk de andere eilanden",
 "Tik op de knop rechtsonder of knijp met twee vingers",
 "<b>De andere eilanden<\/b>: in ranglijstpotjes toont de knop rechtsonder in het veld (of knijpen met twee vingers) de gevechten van de andere spelers. Tik op een eiland om het van dichtbij te zien. Je toren vecht gewoon door.",
-"Lijst verkleinen"];LG.dom();
+"Lijst verkleinen",
+"Uit",
+"Geluidseffecten",
+"Muziek"];LG.dom();
