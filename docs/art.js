@@ -32,7 +32,7 @@ const PREMIUM=[{id:'dragon',n: $T(1681),g:500},{id:'glace',n: $T(1682),g:300},{i
 const IMG={},TINT={white:{},ice:{},pois:{},bord:{}},ICO={};
 function loadArt(){
  // icones.webp : 5 lignes d'armes (N,P,M,S,C dans l'ordre de weapons.js) puis les améliorations dans l'ordre de upgrades.js
- return Promise.all(['ile','anim','divers','boss','tours','icones','monde','region','cadre','village','brume','cadres','place','tirs','effets','boutik','blform','blemb'].map(n=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src='img/'+n+'.webp';IMG[n]=i}))).then(()=>{
+ return Promise.all(['ile','anim','divers','boss','tours','icones','monde','region','cadre','village','brume','cadres','place','tirs','effets','boutik','blform','blemb','combat'].map(n=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src='img/'+n+'.webp';IMG[n]=i}))).then(()=>{
   for(const [k,c] of[['white','#fff'],['ice','#7fdcff'],['pois','#6fe02a']])for(const n of['anim','divers','boss']){const t=document.createElement('canvas');t.width=IMG[n].width>>1;t.height=IMG[n].height>>1;const q=t.getContext('2d');q.drawImage(IMG[n],0,0,t.width,t.height);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,t.width,t.height);TINT[k][n]=t}
   // contour clair des monstres : la silhouette crème, décalée tout autour, préparée une seule fois
   for(const n of['anim','divers','boss']){const a=TINT.white[n],t=document.createElement('canvas'),d=a.width/(n==='anim'?8:4)*.022;t.width=a.width;t.height=a.height;const q=t.getContext('2d');for(let i=0;i<8;i++)q.drawImage(a,Math.cos(i*.7854)*d,Math.sin(i*.7854)*d);q.globalCompositeOperation='source-in';q.fillStyle='#fff3da';q.fillRect(0,0,t.width,t.height);TINT.bord[n]=t}})
@@ -40,6 +40,7 @@ function loadArt(){
 {const n={};for(const w of WEAPONS){if(w.co)continue;const r=T5.indexOf(w.t);n[r]=n[r]||0;ICO[w.n]=[r,n[r]++]}Object.keys(UP).forEach((u,i)=>ICO[u]=[5+Math.floor(i/20),i%20]);
  Object.assign(ICO,{_purge:[0,18],_coffre:[0,19],_or:[1,18],_coupe:[1,19],_roll:[2,18],_aide:[2,19]});for(const k in DUOIC)ICO[k]=ICO[DUOIC[k]]}
 // Icône en HTML ; t = type de dégâts pour la couleur de fond
+const hic=n=>`<i class="hic" style="background-position:${n%4*100/3}% ${(n>>2)*100/3}%"></i>`; // hud.webp : pause, options, vitesse, viseur / îles, ma tour, effets, musique / hasard, proche, faible, boss / renforts, armure, ruine, flèche
 const pic=(n,t='')=>{const [r,c]=ICO[n];return`<i class="ic t${t}"><i style="background-position:${c/19*100}% ${r/9*100}%"></i></i>`};
 // Cadre d'une carte selon son type (types.webp, une ligne) ; deux lettres = moitié, moitié. La rareté reste dans la couleur du nom.
 // N P M S C dégâts, F feu, G givre, T poison, K épines, B bouclier, A armure, V vie, O or, Z tous les types

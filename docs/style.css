@@ -502,3 +502,22 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 @media(min-height:501px){#haut{flex-wrap:wrap;justify-content:flex-end}#haut .pj{flex:1 0 100%}#haut .gm{flex-direction:row;gap:8px;min-height:0;background:none;border:0;box-shadow:none}#haut .gm button{min-height:44px;min-width:92px;padding:0 6px;font-size:18px;background:rgba(24,17,46,.88);border:2px solid #c9a24a;border-radius:10px}#haut .gm .ic,#haut .gm .bk{width:26px;height:26px}#haut .gm button:after{content:"+";margin-left:auto;width:24px;border-radius:5px;background:linear-gradient(#ffd76a,#c98418);color:#221404;font:800 20px/24px Aleg,sans-serif;text-align:center}}
 /* Mots longs */
 :root:lang(ru) .am .big{--s:22px;gap:2px;font-size:14px;letter-spacing:-.03em}@media(max-width:340px){:root:lang(ru) .am .big{--s:18px;font-size:13px}#panel nav{gap:1px}#panel nav button{padding-left:5px;padding-right:5px}:root:lang(uk) #panel nav button,:root:lang(vi) #panel nav button{font-size:14px;letter-spacing:-.02em}}
+
+/* ---- 1.82 : ce qui a été ajouté depuis la 1.76, dans le style du jeu (or ancien, pierre lilas, violet nuit) ---- */
+.hic{display:inline-block;flex:none;width:30px;height:30px;background:url(img/hud.webp) 0 0/400% 400%;vertical-align:middle}
+.ecm{display:inline-block;width:1.3em;height:1.3em;background:url(img/icones.webp) 10.526% 77.778%/2000% 1000%;vertical-align:-.3em}
+#hud .sq,#acts button{border-color:#c9a24a;box-shadow:inset 0 1px 0 rgba(255,232,170,.25),0 0 0 1px #17112b}#hud .sq .hic,#acts .hic{display:block;margin:auto;width:35px;height:35px}
+#acts #bSpeed{display:inline-flex;align-items:center;justify-content:center;gap:1px;font-size:18px;color:#ffe08a}#bSpeed::before{content:"";width:20px;height:20px;background:url(img/hud.webp) 66.667% 0/400% 400%}#hud #bSpeed::before{display:none}
+#cibm{background:linear-gradient(#33265c,#17112b);border:2px solid #c9a24a}#cibm b{font:700 16px Cinzel,serif}#cibm button{display:flex;align-items:center;gap:8px;padding:3px 8px;background:linear-gradient(#43376f,#201840);border-color:#8d7db3;color:#f4ecd8}#cibm button.a{background:linear-gradient(#a8701a,#5a3608);border-color:#ffd76a}#cibm .hic{width:36px;height:36px}
+#banner .hic{width:54px;height:54px;display:block;margin:0 auto 2px}
+#race{background:linear-gradient(rgba(51,38,92,.9),rgba(23,17,43,.9));border-color:#c9a24a}#race>button{background:#33265c;border-color:#c9a24a}#race>button .hic{width:24px;height:24px;transform:rotate(180deg)}#race u .hic{width:20px;height:20px}
+#race>div>i{height:7px;border:1px solid #c9a24a;background:#17112b}#race>div>i>i{background:linear-gradient(#9be36a,#3c8f2c)}
+.vipt.bot{background:#4a3d78;color:#e6dcff;border-color:#8d7db3}
+.bar{border:1px solid #17112b;border-radius:4px;background:#17112b;box-shadow:0 0 0 1.5px #c9a24a;margin:1px}.bar i{background:linear-gradient(#9be36a,#57ad3c 45%,#2f7a26)}.bar.low i{background:linear-gradient(#ff9a5a,#d0452a 45%,#8f1f16)}.mana i{background:linear-gradient(#9fd4ff,#4f8fe0 45%,#2a4f9e)}
+.perte{border-color:#c9a24a;background:linear-gradient(#33265c,#17112b);box-shadow:0 0 0 1px #17112b,0 6px 18px rgba(0,0,0,.5)}.cout{border-color:#c9a24a;background:#241a42;color:#cfe8ff}
+.ech.gu{height:clamp(84px,15dvh,130px);background:#1d1733 url(img/guilde.webp) 50% 42%/cover}.ech.gu h2{top:14%;text-shadow:0 2px 0 #1a0c04,0 0 12px #000,0 0 5px #000}@media(max-height:560px){.ech.gu{height:60px}}
+#alerte>div{border:0;background:linear-gradient(90deg,#241a42,#43306f 50%,#241a42);box-shadow:0 0 0 2px #17112b,0 0 0 5px #c9a24a,0 0 0 7px #17112b}#alerte.gros>div{background:linear-gradient(90deg,#45101c,#7a1c26 50%,#45101c)}#alerte small{color:#ffd76a}
+#mbox .vl button .hic{width:36px;height:36px}.vl.z .hic{filter:grayscale(.8) brightness(.7)}
+#field.loin #bSpeed{visibility:hidden}
+.ech.gure{background:radial-gradient(circle at 50% 120%,#7a4a1c,#2a2145 62%,#1d1733);height:clamp(64px,9dvh,84px)}.ech.gure h2{top:22%}
+@media(max-width:340px){#hud .sq .hic{width:26px;height:26px}}
