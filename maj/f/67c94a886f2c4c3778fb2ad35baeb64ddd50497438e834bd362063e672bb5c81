@@ -474,3 +474,11 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 .car b,.car h3,.car small{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}:root:lang(fr) .car b,:root:lang(fr) .car h3,:root:lang(fr) .car small{-webkit-hyphens:manual;hyphens:manual}
 .pr .neg{white-space:nowrap}.card .pr .neg{font-size:14px}@media(max-width:350px){.card .pr .neg{font-size:12px;letter-spacing:-.02em}}
 #panel nav button{white-space:nowrap}:root:lang(ru) #panel nav button,:root:lang(ja) #panel nav button{font-size:13px;padding-left:5px;padding-right:5px;letter-spacing:-.02em}:root:lang(ja) #panel nav,:root:lang(ru) #panel nav{gap:3px}
+/* Classée : vue de loin sur les îles des autres joueurs */
+#bIles{padding:4px 9px;display:grid;place-items:center}#bIles[hidden]{display:none}#bIles svg{width:30px;height:30px;fill:none;stroke:#ffd76a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#field.loin :is(#race,#bonus,#dps,#bDps,#banner,#bulle){visibility:hidden}#field.loin #bCib{display:none}
+#vs.arc{background:#1f2350}#vs .ac,#vs .ao{position:absolute;inset:0;width:100%;height:100%;z-index:-1}#vs .ao{background:radial-gradient(rgba(14,12,34,.2),rgba(8,8,24,.62) 85%)}
+#vs.arc :is(h2,.vg,p,.vp,.ao){transition:opacity .45s}#vs.vue :is(h2,.vg,p,.vp,.ao){opacity:0}
+/* Liste des autres joueurs : flèche pour la réduire à une ligne */
+#race>button{position:absolute;left:calc(100% - 1px);top:-1px;width:36px;height:36px;padding:0;min-height:0;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--gold);background:rgba(24,17,46,.72);border:1px solid rgba(201,162,74,.5);border-radius:0 6px 6px 0}
+#race.pt{padding:0}#race.pt>div{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 9px;white-space:nowrap}#race.pt u{text-decoration:none;color:var(--gold);font-size:16px}

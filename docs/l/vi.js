@@ -1856,4 +1856,12 @@ LG.t=["Cửa hàng",
 "Trùm",
 "Ngắm trước vào",
 "<b>Cổ vật<\/b>: khi chơi đơn, hãy hạ trùm nhỏ ở đợt 10, 20 và 30 để chọn một sức mạnh. Chúng gọi viện binh hoặc dựng giáp khi máu giảm. <b>Bộ thẻ<\/b>: chọn 10 thẻ, chúng sẽ tỏa sáng trong cửa hàng.",
-"<b>Ngắm trước vào<\/b>: tâm ngắm ở cuối chiến trường quyết định tháp của bạn bắn ai trước: ngẫu nhiên, gần nhất, yếu nhất hoặc trùm. Vũ khí theo vùng, nảy hoặc bắn loạt chỉ tuân theo lựa chọn trùm."];LG.dom();
+"<b>Ngắm trước vào<\/b>: tâm ngắm ở cuối chiến trường quyết định tháp của bạn bắn ai trước: ngẫu nhiên, gần nhất, yếu nhất hoặc trùm. Vũ khí theo vùng, nảy hoặc bắn loạt chỉ tuân theo lựa chọn trùm.",
+"Sụp ở đợt {0}",
+"Đã rời",
+"Về đảo của tôi",
+"Xem các đảo khác",
+"Hãy xem các đảo khác",
+"Chạm nút ở góc dưới bên phải, hoặc chụm hai ngón tay",
+"<b>Các đảo khác<\/b>: trong trận xếp hạng, nút ở góc dưới bên phải sân (hoặc chụm hai ngón tay) cho xem trận đấu của những người chơi khác. Chạm vào một đảo để xem gần. Tháp của bạn vẫn tiếp tục chiến đấu.",
+"Thu gọn danh sách"];LG.dom();

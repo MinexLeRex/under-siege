@@ -1856,4 +1856,12 @@ LG.t=["Tienda",
 "El jefe",
 "Apuntar primero a",
 "<b>Reliquias<\/b>: en solo, vence a los minijefes de las oleadas 10, 20 y 30 para elegir un poder. Piden refuerzos o alzan su armadura cuando les baja la vida. <b>Builds<\/b>: elige 10 cartas y brillarán en la tienda.",
-"<b>Apuntar primero a<\/b>: la mira de abajo del campo elige a quién apunta primero tu torre: al azar, el más cercano, el más débil o el jefe. Las armas de área, de rebote o de salva solo siguen la opción del jefe."];LG.dom();
+"<b>Apuntar primero a<\/b>: la mira de abajo del campo elige a quién apunta primero tu torre: al azar, el más cercano, el más débil o el jefe. Las armas de área, de rebote o de salva solo siguen la opción del jefe.",
+"Cayó en la oleada {0}",
+"Se fue",
+"Volver a mi isla",
+"Ver las otras islas",
+"Mira las otras islas",
+"Toca el botón de abajo a la derecha o junta dos dedos",
+"<b>Las otras islas<\/b>: en clasificatoria, el botón de abajo a la derecha del campo (o juntar dos dedos) muestra los combates de los demás jugadores. Toca una isla para verla de cerca. Tu torre sigue luchando.",
+"Reducir la lista"];LG.dom();

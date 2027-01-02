@@ -1856,4 +1856,12 @@ LG.t=["Obchod",
 "Boss",
 "Mířit nejdřív na",
 "<b>Relikvie<\/b>: v sólu poraz minibosse ve vlnách 10, 20 a 30 a vyber si sílu. Když jim klesá zdraví, volají posily nebo zvedají brnění. <b>Buildy<\/b>: vyber 10 karet, v obchodě budou zářit.",
-"<b>Mířit nejdřív na<\/b>: zaměřovač dole na bojišti určuje, na koho tvá věž útočí nejdřív: náhodně, nejbližší, nejslabší nebo boss. Plošné zbraně, odrazy a salvy se řídí jen volbou bosse."];LG.dom();
+"<b>Mířit nejdřív na<\/b>: zaměřovač dole na bojišti určuje, na koho tvá věž útočí nejdřív: náhodně, nejbližší, nejslabší nebo boss. Plošné zbraně, odrazy a salvy se řídí jen volbou bosse.",
+"Padla ve vlně {0}",
+"Odešel",
+"Zpět na můj ostrov",
+"Zobrazit ostatní ostrovy",
+"Podívej se na ostatní ostrovy",
+"Klepni na tlačítko vpravo dole nebo stáhni dva prsty k sobě",
+"<b>Ostatní ostrovy<\/b>: v hodnocené hře tlačítko vpravo dole na poli (nebo stažení dvou prstů) ukáže boje ostatních hráčů. Klepni na ostrov a uvidíš ho zblízka. Tvoje věž bojuje dál.",
+"Zmenšit seznam"];LG.dom();

@@ -19,7 +19,8 @@ NET.racers=()=>NET.sim?NET.simRows():rows(NET.race,NET.seen);
 NET.detach=()=>{const r=NET.race,seen=NET.seen;if(NET.sim||!r)return null;NET.race=null;NET.seen={};hooks?.();hooks=null;return{rows:()=>rows(r,seen),close:()=>r.leave().catch(()=>{})}};
 NET.isHost=()=>{if(NET.sim)return true;const l=list(NET.race),h=l.find(p=>p.host)||l.slice().sort((a,b)=>a.id<b.id?-1:1)[0];return!!h?.me};
 let last={};
-NET.pub=o=>{if(NET.sim){Object.assign(NET.sim.me,o);return}const ch={};for(const k in o)if(last[k]!==o[k])ch[k]=last[k]=o[k];if(!Object.keys(ch).length)return;for(const r of[NET.room,NET.race])r?.presence(ch).catch(()=>{})};
+NET.pub=(o,c)=>{if(NET.sim){Object.assign(NET.sim.me,o);return}const ch={};for(const k in o)if(last[k]!==o[k])ch[k]=last[k]=o[k];const n=Object.keys(ch).length;if(n)NET.room?.presence(ch).catch(()=>{});if(n||c)NET.race?.presence({...ch,...c}).catch(()=>{})}; // c : le combat, pour les joueurs de la partie seulement
+NET.fiche=id=>NET.sim?null:NET.race?.peers().find(p=>p.peer===id)?.presence;
 let hooks=null;
 NET.join=async(code,host,rk)=>{
  await NET.leave();const r=await NET.room.join('ts-'+code.toLowerCase());NET.race=r;NET.code=code;NET.seen={};NET.lastGo='';const t0=Date.now();

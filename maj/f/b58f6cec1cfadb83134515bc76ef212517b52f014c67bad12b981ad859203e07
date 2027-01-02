@@ -1856,4 +1856,12 @@ LG.t=["Butik",
 "Bossen",
 "Sikta först på",
 "<b>Reliker<\/b>: i solo besegrar du minibossarna i våg 10, 20 och 30 för att välja en kraft. De kallar på förstärkning eller höjer sin rustning när deras hälsa sjunker. <b>Byggen<\/b>: välj 10 kort, så lyser de i butiken.",
-"<b>Sikta först på<\/b>: siktet längst ner på slagfältet avgör vem ditt torn anfaller först: slumpvis, närmast, svagast eller bossen. Vapen som träffar ett område, studsar eller skjuter salvor följer bara valet av boss."];LG.dom();
+"<b>Sikta först på<\/b>: siktet längst ner på slagfältet avgör vem ditt torn anfaller först: slumpvis, närmast, svagast eller bossen. Vapen som träffar ett område, studsar eller skjuter salvor följer bara valet av boss.",
+"Föll på våg {0}",
+"Lämnade",
+"Tillbaka till min ö",
+"Se de andra öarna",
+"Titta på de andra öarna",
+"Tryck på knappen nere till höger eller nyp ihop två fingrar",
+"<b>De andra öarna<\/b>: i rankat visar knappen nere till höger på planen (eller två fingrar som nyps ihop) de andra spelarnas strider. Tryck på en ö för att se den på nära håll. Ditt torn fortsätter att slåss.",
+"Minska listan"];LG.dom();

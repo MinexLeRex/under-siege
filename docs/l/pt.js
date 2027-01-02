@@ -1856,4 +1856,12 @@ LG.t=["Loja",
 "O chefe",
 "Mirar primeiro",
 "<b>Relíquias<\/b>: no solo, vença os minichefes das ondas 10, 20 e 30 para escolher um poder. Eles chamam reforços ou erguem a armadura quando a vida baixa. <b>Builds<\/b>: escolha 10 cartas, elas brilham na loja.",
-"<b>Mirar primeiro<\/b>: a mira embaixo do campo escolhe quem sua torre ataca primeiro: aleatório, o mais próximo, o mais fraco ou o chefe. As armas de área, de ricochete ou de salva só seguem a opção do chefe."];LG.dom();
+"<b>Mirar primeiro<\/b>: a mira embaixo do campo escolhe quem sua torre ataca primeiro: aleatório, o mais próximo, o mais fraco ou o chefe. As armas de área, de ricochete ou de salva só seguem a opção do chefe.",
+"Caiu na onda {0}",
+"Saiu",
+"Voltar à minha ilha",
+"Ver as outras ilhas",
+"Veja as outras ilhas",
+"Toque no botão embaixo à direita ou junte dois dedos",
+"<b>As outras ilhas<\/b>: na ranqueada, o botão embaixo à direita do campo (ou juntar dois dedos) mostra os combates dos outros jogadores. Toque em uma ilha para vê-la de perto. Sua torre continua lutando.",
+"Reduzir a lista"];LG.dom();

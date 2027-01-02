@@ -1856,4 +1856,12 @@ LG.t=["Negozio",
 "Il boss",
 "Mira prima a",
 "<b>Reliquie<\/b>: in solo, sconfiggi i mini boss delle ondate 10, 20 e 30 per scegliere un potere. Chiamano rinforzi o alzano l’armatura quando la loro vita cala. <b>Build<\/b>: scegli 10 carte, brilleranno nel negozio.",
-"<b>Mira prima a<\/b>: il mirino in basso nel campo sceglie chi colpisce prima la tua torre: a caso, il più vicino, il più debole o il boss. Le armi ad area, a rimbalzo o a raffica seguono solo la scelta del boss."];LG.dom();
+"<b>Mira prima a<\/b>: il mirino in basso nel campo sceglie chi colpisce prima la tua torre: a caso, il più vicino, il più debole o il boss. Le armi ad area, a rimbalzo o a raffica seguono solo la scelta del boss.",
+"Caduta all’ondata {0}",
+"Uscito",
+"Torna alla mia isola",
+"Guarda le altre isole",
+"Guarda le altre isole",
+"Tocca il pulsante in basso a destra o avvicina due dita",
+"<b>Le altre isole<\/b>: in classificata, il pulsante in basso a destra del campo (o due dita che si avvicinano) mostra i combattimenti degli altri giocatori. Tocca un’isola per vederla da vicino. La tua torre continua a combattere.",
+"Riduci l’elenco"];LG.dom();

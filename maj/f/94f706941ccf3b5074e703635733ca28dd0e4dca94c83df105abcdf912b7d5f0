@@ -68,10 +68,10 @@ const plein=(i,lv)=>lvOf(i,lv)>=maxLv(i);
 const ouvre=(i,has,lv)=>has(i)&&(!GR[i]||plein(i,lv));
 const gene=(i,has,lv)=>(GR[i]||[]).filter(b=>b!==i&&has(b)&&!plein(b,lv)); // verrous du groupe commencés mais pas finis
 const permis=(i,has,lv)=>(!avant(i).length||avant(i).some(b=>has(b)&&plein(b,lv)))&&!gene(i,has,lv).length;
-// Atout au bout de chaque branche : sans limite, chaque palier coûte 30 % de plus que le précédent. Les autres : +25 % du prix de départ à chaque palier
-const isInf=i=>/^[NPMSCKBVO]0$/.test(i),INFK=1.3;
+// Atout au bout de chaque branche : sans limite. Ses 8 premiers paliers ont les prix de INFP (choisis par l'utilisateur), puis chaque palier coûte 30 % de plus que le précédent. Les autres : +25 % du prix de départ à chaque palier
+const isInf=i=>/^[NPMSCKBVO]0$/.test(i),INFP=[10,20,40,65,90,110,180,395],INFK=1.3;
 const maxLv=i=>isInf(i)?500:MT[i].t||1;
-const lvCost=(i,l)=>l<2?MT[i].cost:Math.ceil(MT[i].cost*(isInf(i)?Math.pow(INFK,l-1):1+.25*(l-1))/5)*5; // prix du niveau l
+const lvCost=(i,l)=>l<2?MT[i].cost:isInf(i)?INFP[l-1]||Math.ceil(INFP[7]*Math.pow(INFK,l-8)/5)*5:Math.ceil(MT[i].cost*(1+.25*(l-1))/5)*5; // prix du niveau l
 const lvOf=(i,lv)=>Math.max(1,lv?.[i]||1);
 const mCost=(k,lv)=>k.reduce((a,i)=>{for(let l=lvOf(i,lv);l>0;l--)a+=lvCost(i,l);return a},0);
 // Ne garde que des atouts connus, reliés au cœur et payés

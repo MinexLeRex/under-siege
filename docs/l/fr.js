@@ -1856,4 +1856,12 @@ LG.t=["Boutique",
 "Le boss",
 "Viser en premier",
 "<b>Reliques<\/b> : en solo, bats les mini boss des vagues 10, 20 et 30 pour choisir un pouvoir. Ils appellent des renforts ou lèvent leur armure quand leur vie baisse. <b>Builds<\/b> : choisis 10 cartes, elles brillent dans la boutique.",
-"<b>Viser en premier<\/b> : le viseur en bas du terrain choisit qui ta tour vise d’abord : au hasard, le plus proche, le plus faible ou le boss. Les armes de zone, à rebonds ou en salve ne suivent que le choix du boss."];LG.dom();
+"<b>Viser en premier<\/b> : le viseur en bas du terrain choisit qui ta tour vise d’abord : au hasard, le plus proche, le plus faible ou le boss. Les armes de zone, à rebonds ou en salve ne suivent que le choix du boss.",
+"Tombée vague {0}",
+"Parti",
+"Revenir à mon île",
+"Voir les îles des autres",
+"Regarde les autres îles",
+"Touche le bouton en bas à droite, ou rapproche deux doigts",
+"<b>Les autres îles<\/b> : en classée, le bouton en bas à droite du terrain (ou deux doigts qui se rapprochent) montre les combats des autres joueurs. Touche une île pour la voir de près. Ta tour continue de se battre.",
+"Réduire la liste"];LG.dom();

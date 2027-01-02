@@ -1856,4 +1856,12 @@ LG.t=["Mağaza",
 "Boss",
 "Önce nişan al",
 "<b>Yadigârlar<\/b>: soloda 10, 20 ve 30. dalgaların mini bosslarını yenip bir güç seç. Canları azalınca takviye çağırır ya da zırhlarını kaldırırlar. <b>Build<\/b>: 10 kart seç, mağazada parlasınlar.",
-"<b>Önce nişan al<\/b>: sahanın altındaki nişangâh kulenin önce kime saldıracağını seçer: rastgele, en yakın, en zayıf veya boss. Alan, sekme ve salvo silahları yalnızca boss seçimine uyar."];LG.dom();
+"<b>Önce nişan al<\/b>: sahanın altındaki nişangâh kulenin önce kime saldıracağını seçer: rastgele, en yakın, en zayıf veya boss. Alan, sekme ve salvo silahları yalnızca boss seçimine uyar.",
+"{0}. dalgada yıkıldı",
+"Ayrıldı",
+"Adama dön",
+"Diğer adaları gör",
+"Diğer adalara bak",
+"Sağ alttaki düğmeye dokun ya da iki parmağını birbirine yaklaştır",
+"<b>Diğer adalar<\/b>: dereceli oyunda alanın sağ altındaki düğme (ya da iki parmağı birbirine yaklaştırmak) diğer oyuncuların savaşlarını gösterir. Yakından görmek için bir adaya dokun. Kulen savaşmaya devam eder.",
+"Listeyi küçült"];LG.dom();

@@ -1856,4 +1856,12 @@ LG.t=["Magazin",
 "Boșii",
 "Țintește întâi",
 "<b>Relicve<\/b>: în solo, învinge mini-boșii din valurile 10, 20 și 30 ca să alegi o putere. Ei cheamă întăriri sau își ridică armura când le scade viața. <b>Build-uri<\/b>: alege 10 cărți și vor străluci în magazin.",
-"<b>Țintește întâi<\/b>: ținta din josul câmpului stabilește pe cine atacă întâi turnul tău: la întâmplare, cel mai apropiat, cel mai slab sau boșii. Armele de zonă, cu ricoșeu sau în salvă urmează doar alegerea boșilor."];LG.dom();
+"<b>Țintește întâi<\/b>: ținta din josul câmpului stabilește pe cine atacă întâi turnul tău: la întâmplare, cel mai apropiat, cel mai slab sau boșii. Armele de zonă, cu ricoșeu sau în salvă urmează doar alegerea boșilor.",
+"Căzut la valul {0}",
+"A ieșit",
+"Înapoi pe insula mea",
+"Vezi celelalte insule",
+"Privește celelalte insule",
+"Atinge butonul din dreapta jos sau apropie două degete",
+"<b>Celelalte insule<\/b>: în clasament, butonul din dreapta jos a terenului (sau două degete apropiate) arată luptele celorlalți jucători. Atinge o insulă ca să o vezi de aproape. Turnul tău continuă să lupte.",
+"Restrânge lista"];LG.dom();

@@ -1856,4 +1856,12 @@ LG.t=["Toko",
 "Bos",
 "Bidik lebih dulu",
 "<b>Relik<\/b>: di mode solo, kalahkan mini bos di gelombang 10, 20, dan 30 untuk memilih satu kekuatan. Mereka memanggil bala bantuan atau memperkuat armor saat nyawanya berkurang. <b>Build<\/b>: pilih 10 kartu, kartu itu akan bersinar di toko.",
-"<b>Bidik lebih dulu<\/b>: ikon bidik di bawah medan menentukan siapa yang diserang menaramu lebih dulu: acak, terdekat, terlemah, atau bos. Senjata area, pantulan, dan rentetan hanya mengikuti pilihan bos."];LG.dom();
+"<b>Bidik lebih dulu<\/b>: ikon bidik di bawah medan menentukan siapa yang diserang menaramu lebih dulu: acak, terdekat, terlemah, atau bos. Senjata area, pantulan, dan rentetan hanya mengikuti pilihan bos.",
+"Runtuh di gelombang {0}",
+"Keluar",
+"Kembali ke pulauku",
+"Lihat pulau lain",
+"Lihat pulau lain",
+"Ketuk tombol di kanan bawah, atau cubit dengan dua jari",
+"<b>Pulau lain<\/b>: di mode peringkat, tombol di kanan bawah arena (atau cubitan dua jari) menampilkan pertarungan pemain lain. Ketuk sebuah pulau untuk melihatnya dari dekat. Menaramu tetap bertarung.",
+"Ciutkan daftar"];LG.dom();
