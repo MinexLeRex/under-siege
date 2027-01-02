@@ -1864,4 +1864,7 @@ LG.t=["Obchod",
 "Podívej se na ostatní ostrovy",
 "Klepni na tlačítko vpravo dole nebo stáhni dva prsty k sobě",
 "<b>Ostatní ostrovy<\/b>: v hodnocené hře tlačítko vpravo dole na poli (nebo stažení dvou prstů) ukáže boje ostatních hráčů. Klepni na ostrov a uvidíš ho zblízka. Tvoje věž bojuje dál.",
-"Zmenšit seznam"];LG.dom();
+"Zmenšit seznam",
+"Vypnuto",
+"Zvukové efekty",
+"Hudba"];LG.dom();

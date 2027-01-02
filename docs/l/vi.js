@@ -1864,4 +1864,7 @@ LG.t=["Cửa hàng",
 "Hãy xem các đảo khác",
 "Chạm nút ở góc dưới bên phải, hoặc chụm hai ngón tay",
 "<b>Các đảo khác<\/b>: trong trận xếp hạng, nút ở góc dưới bên phải sân (hoặc chụm hai ngón tay) cho xem trận đấu của những người chơi khác. Chạm vào một đảo để xem gần. Tháp của bạn vẫn tiếp tục chiến đấu.",
-"Thu gọn danh sách"];LG.dom();
+"Thu gọn danh sách",
+"Tắt",
+"Hiệu ứng âm thanh",
+"Nhạc"];LG.dom();
