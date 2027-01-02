@@ -537,8 +537,11 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 .en2~.co .ln>.hic{width:44px;height:44px}.lg .hic{width:34px;height:34px}
 .mst .car{display:grid;justify-items:center;gap:3px}.mst .ic{width:34px;height:34px}
 .vl{background:linear-gradient(rgba(51,38,92,.94),rgba(24,17,46,.94));border:2px solid #c9a24a;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,232,170,.25),0 2px 0 #120d20}.vl input::-webkit-slider-runnable-track{border:1px solid #c9a24a;background-color:#17112b}.vl input::-webkit-slider-thumb{margin-top:-10px;background:radial-gradient(circle at 40% 30%,#fff3c4,#e0a030);border-color:#6a3c08}
-.en2~.co .vol{margin:0}.crt{background:#c9a06a url(img/village.webp) 50% 50%/150%!important;background-blend-mode:multiply!important;filter:contrast(1.5)}
+.en2~.co .vol{margin:0}
 #lgs h2{text-align:center}#lgs .big{width:100%}#mbox .idj .cr svg{width:30px;height:30px}.lgl button{min-height:50px;background:none;border:1px solid transparent;border-image:url(img/b-vio.webp) 30 32 fill/9px 10px/0 stretch;border-radius:0;box-shadow:none;text-shadow:0 1px 2px #000}.lgl .a{border-image-source:url(img/b-or.webp);color:#2a1408;text-shadow:0 1px 0 rgba(255,240,190,.5)}.lgl .a small{color:#4a2608}
 @media(max-width:374px){.en2~.on3 .hic,.en2~.on3 .mn{width:22px;height:22px;--s:22px!important}.en2~.on3 button{gap:3px;font-size:14px}.en2~.co .lg>*{font-size:15px;padding:4px 6px;gap:4px}}
 @media(max-height:500px){.en2~.on3 button{min-height:44px}.en2~.on3{padding:4px 6px}}
 @media(max-width:374px){.en2~.on3 button{flex-direction:column;gap:0;min-height:58px;padding:2px 0}.en2~.co .btl{font-size:14px;letter-spacing:-.02em;padding:4px 2px}}
+.drp{display:block;flex:none;box-sizing:border-box;width:51px;height:35px;border:2px solid #c9a24a;border-radius:5px;background:url(img/drapeaux.webp) 0 0/700% 300%;box-shadow:0 0 0 1px #17112b,0 2px 3px rgba(0,0,0,.5)}
+.lgb .drp,.lgl .drp{width:36px;height:25px;border-width:1.5px;border-radius:4px}.lgl button:not(.t){display:flex;align-items:center;gap:8px;text-align:left;line-height:1.05}
+@media(max-width:389px){.lgl button:not(.t){gap:5px;padding:4px 1px 4px 8px;font-size:15px}.lgl .drp{width:30px;height:21px}}@media(max-width:340px){.lgl button:not(.t){gap:4px;font-size:13px;letter-spacing:-.02em}.lgl .drp{width:25px;height:18px}}
