@@ -1864,4 +1864,7 @@ LG.t=["Negozio",
 "Guarda le altre isole",
 "Tocca il pulsante in basso a destra o avvicina due dita",
 "<b>Le altre isole<\/b>: in classificata, il pulsante in basso a destra del campo (o due dita che si avvicinano) mostra i combattimenti degli altri giocatori. Tocca un’isola per vederla da vicino. La tua torre continua a combattere.",
-"Riduci l’elenco"];LG.dom();
+"Riduci l’elenco",
+"Spento",
+"Effetti sonori",
+"Musica"];LG.dom();

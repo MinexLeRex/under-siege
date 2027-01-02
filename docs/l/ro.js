@@ -1864,4 +1864,7 @@ LG.t=["Magazin",
 "Privește celelalte insule",
 "Atinge butonul din dreapta jos sau apropie două degete",
 "<b>Celelalte insule<\/b>: în clasament, butonul din dreapta jos a terenului (sau două degete apropiate) arată luptele celorlalți jucători. Atinge o insulă ca să o vezi de aproape. Turnul tău continuă să lupte.",
-"Restrânge lista"];LG.dom();
+"Restrânge lista",
+"Oprit",
+"Efecte sonore",
+"Muzică"];LG.dom();

@@ -1864,4 +1864,7 @@ LG.t=["Sklep",
 "Zobacz inne wyspy",
 "Dotknij przycisku w prawym dolnym rogu lub zsuń dwa palce",
 "<b>Inne wyspy<\/b>: w grze rankingowej przycisk w prawym dolnym rogu pola (lub zsunięcie dwóch palców) pokazuje walki innych graczy. Dotknij wyspy, aby zobaczyć ją z bliska. Twoja wieża walczy dalej.",
-"Zwiń listę"];LG.dom();
+"Zwiń listę",
+"Wył.",
+"Efekty dźwiękowe",
+"Muzyka"];LG.dom();

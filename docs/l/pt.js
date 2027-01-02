@@ -1864,4 +1864,7 @@ LG.t=["Loja",
 "Veja as outras ilhas",
 "Toque no botão embaixo à direita ou junte dois dedos",
 "<b>As outras ilhas<\/b>: na ranqueada, o botão embaixo à direita do campo (ou juntar dois dedos) mostra os combates dos outros jogadores. Toque em uma ilha para vê-la de perto. Sua torre continua lutando.",
-"Reduzir a lista"];LG.dom();
+"Reduzir a lista",
+"Desligado",
+"Efeitos sonoros",
+"Música"];LG.dom();

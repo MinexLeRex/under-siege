@@ -1864,4 +1864,7 @@ LG.t=["Butik",
 "Titta på de andra öarna",
 "Tryck på knappen nere till höger eller nyp ihop två fingrar",
 "<b>De andra öarna<\/b>: i rankat visar knappen nere till höger på planen (eller två fingrar som nyps ihop) de andra spelarnas strider. Tryck på en ö för att se den på nära håll. Ditt torn fortsätter att slåss.",
-"Minska listan"];LG.dom();
+"Minska listan",
+"Av",
+"Ljudeffekter",
+"Musik"];LG.dom();
