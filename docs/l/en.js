@@ -1856,4 +1856,12 @@ LG.t=["Shop",
 "The boss",
 "Aim first at",
 "<b>Relics<\/b>: in solo, beat the mini bosses on waves 10, 20 and 30 to choose a power. They call reinforcements or raise their armor as their health drops. <b>Builds<\/b>: choose 10 cards and they’ll glow in the shop.",
-"<b>Aim first at<\/b>: the crosshair at the bottom of the field sets who your tower targets first: random, the nearest, the weakest or the boss. Area, bouncing and volley weapons only follow the boss choice."];LG.dom();
+"<b>Aim first at<\/b>: the crosshair at the bottom of the field sets who your tower targets first: random, the nearest, the weakest or the boss. Area, bouncing and volley weapons only follow the boss choice.",
+"Fell on wave {0}",
+"Left",
+"Back to my island",
+"See the other islands",
+"Look at the other islands",
+"Tap the button at the bottom right, or pinch with two fingers",
+"<b>The other islands<\/b>: in ranked, the button at the bottom right of the field (or a two-finger pinch) shows the other players’ battles. Tap an island to see it up close. Your tower keeps fighting.",
+"Shrink the list"];LG.dom();

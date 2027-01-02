@@ -1856,4 +1856,12 @@ LG.t=["Shop",
 "Der Boss",
 "Zuerst zielen auf",
 "<b>Relikte<\/b>: Besiege im Solo die Minibosse der Wellen 10, 20 und 30 und wähle eine Kraft. Sie rufen Verstärkung oder heben ihre Rüstung, wenn ihr Leben sinkt. <b>Builds<\/b>: Wähle 10 Karten, sie leuchten dann im Shop.",
-"<b>Zuerst zielen auf<\/b>: Das Fadenkreuz unten im Feld legt fest, wen dein Turm zuerst angreift: Zufall, den Nächsten, den Schwächsten oder den Boss. Flächen-, Abprall- und Salvenwaffen folgen nur der Boss-Wahl."];LG.dom();
+"<b>Zuerst zielen auf<\/b>: Das Fadenkreuz unten im Feld legt fest, wen dein Turm zuerst angreift: Zufall, den Nächsten, den Schwächsten oder den Boss. Flächen-, Abprall- und Salvenwaffen folgen nur der Boss-Wahl.",
+"Gefallen in Welle {0}",
+"Weg",
+"Zurück zu meiner Insel",
+"Die anderen Inseln ansehen",
+"Sieh dir die anderen Inseln an",
+"Tippe unten rechts auf die Taste oder zieh zwei Finger zusammen",
+"<b>Die anderen Inseln<\/b>: In Ranglistenspielen zeigt die Taste unten rechts im Feld (oder zwei zusammengezogene Finger) die Kämpfe der anderen Spieler. Tippe auf eine Insel, um sie aus der Nähe zu sehen. Dein Turm kämpft weiter.",
+"Liste verkleinern"];LG.dom();

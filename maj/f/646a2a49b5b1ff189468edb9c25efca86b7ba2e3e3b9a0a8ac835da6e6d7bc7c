@@ -1856,4 +1856,12 @@ LG.t=["Winkel",
 "De baas",
 "Eerst mikken op",
 "<b>Relikwieën<\/b>: versla in solo de minibazen van golf 10, 20 en 30 om een kracht te kiezen. Ze roepen versterking op of heffen hun pantser als hun leven daalt. <b>Builds<\/b>: kies 10 kaarten, ze lichten op in de winkel.",
-"<b>Eerst mikken op<\/b>: het vizier onder in het veld bepaalt wie je toren eerst aanvalt: willekeurig, de dichtstbijzijnde, de zwakste of de baas. Gebieds-, stuiter- en salvowapens volgen alleen de keuze voor de baas."];LG.dom();
+"<b>Eerst mikken op<\/b>: het vizier onder in het veld bepaalt wie je toren eerst aanvalt: willekeurig, de dichtstbijzijnde, de zwakste of de baas. Gebieds-, stuiter- en salvowapens volgen alleen de keuze voor de baas.",
+"Gevallen in golf {0}",
+"Weg",
+"Terug naar mijn eiland",
+"Bekijk de andere eilanden",
+"Bekijk de andere eilanden",
+"Tik op de knop rechtsonder of knijp met twee vingers",
+"<b>De andere eilanden<\/b>: in ranglijstpotjes toont de knop rechtsonder in het veld (of knijpen met twee vingers) de gevechten van de andere spelers. Tik op een eiland om het van dichtbij te zien. Je toren vecht gewoon door.",
+"Lijst verkleinen"];LG.dom();

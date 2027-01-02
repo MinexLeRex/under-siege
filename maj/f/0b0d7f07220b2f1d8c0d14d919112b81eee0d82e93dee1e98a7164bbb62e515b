@@ -185,7 +185,9 @@ function hit(S,e,w,dmg,crit){
  }
  if(w.n!=='Parasite')hurt(S,e,d,w.n,COL[w.t],crit);
 }
-function poison(S,e,v){e.poisD=(e.pois>0?e.poisD:0)+v;e.pois=2}
+// Le poison s'additionne à chaque coup, sans fin : contre le boss de guilde, qui tient toute l'attaque, il est réduit à GB_POIS
+function poison(S,e,v){if(e.gb)v*=GB_POIS;e.poisD=(e.pois>0?e.poisD:0)+v;e.pois=2}
+const GB_POIS=.04;
 function frost(S,e,n){
  if(e.frz>0)return;e.fr=Math.min(50,e.fr+n*(1+S.cold));e.frT=5;
  if(e.fr>=50&&!e.boss&&!e.mini){e.frz=3*S.em.cc;e.froz=1;e.fr=0}

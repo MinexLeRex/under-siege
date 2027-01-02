@@ -1856,4 +1856,12 @@ LG.t=["Bolt",
 "Főellenség",
 "Elsőként célozd",
 "<b>Ereklyék<\/b>: szólóban győzd le a 10., 20. és 30. hullám mini főellenségeit, és válassz egy erőt. Amikor fogy az életük, erősítést hívnak vagy megemelik a páncéljukat. <b>Buildek<\/b>: válassz 10 kártyát, ezek ragyogni fognak a boltban.",
-"<b>Elsőként célozd<\/b>: a pálya alján lévő célkereszt dönti el, kit támad először a tornyod: véletlenszerűen, a legközelebbit, a leggyengébbet vagy a főellenséget. A területre ható, pattanó és sorozatlövő fegyverek csak a főellenség választását követik."];LG.dom();
+"<b>Elsőként célozd<\/b>: a pálya alján lévő célkereszt dönti el, kit támad először a tornyod: véletlenszerűen, a legközelebbit, a leggyengébbet vagy a főellenséget. A területre ható, pattanó és sorozatlövő fegyverek csak a főellenség választását követik.",
+"Elesett: {0}. hullám",
+"Kilépett",
+"Vissza a szigetemre",
+"A többi sziget megtekintése",
+"Nézd meg a többi szigetet",
+"Koppints a jobb alsó gombra, vagy húzz össze két ujjat",
+"<b>A többi sziget<\/b>: rangsorolt játékban a pálya jobb alsó gombja (vagy két ujj összehúzása) megmutatja a többi játékos harcát. Koppints egy szigetre, hogy közelről lásd. A tornyod közben tovább harcol.",
+"Lista kicsinyítése"];LG.dom();

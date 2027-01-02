@@ -1856,4 +1856,12 @@ LG.t=["Sklep",
 "Boss",
 "Celuj najpierw",
 "<b>Relikty<\/b>: w solo pokonaj minibossów z fal 10, 20 i 30, aby wybrać moc. Gdy ich życie spada, wzywają posiłki lub wznoszą pancerz. <b>Buildy<\/b>: wybierz 10 kart, będą świecić w sklepie.",
-"<b>Celuj najpierw<\/b>: celownik na dole pola wybiera, kogo wieża atakuje najpierw: losowo, najbliższego, najsłabszego lub bossa. Bronie obszarowe, odbijające się i strzelające salwą uwzględniają tylko wybór bossa."];LG.dom();
+"<b>Celuj najpierw<\/b>: celownik na dole pola wybiera, kogo wieża atakuje najpierw: losowo, najbliższego, najsłabszego lub bossa. Bronie obszarowe, odbijające się i strzelające salwą uwzględniają tylko wybór bossa.",
+"Padła w fali {0}",
+"Wyszedł",
+"Wróć na moją wyspę",
+"Zobacz inne wyspy",
+"Zobacz inne wyspy",
+"Dotknij przycisku w prawym dolnym rogu lub zsuń dwa palce",
+"<b>Inne wyspy<\/b>: w grze rankingowej przycisk w prawym dolnym rogu pola (lub zsunięcie dwóch palców) pokazuje walki innych graczy. Dotknij wyspy, aby zobaczyć ją z bliska. Twoja wieża walczy dalej.",
+"Zwiń listę"];LG.dom();
