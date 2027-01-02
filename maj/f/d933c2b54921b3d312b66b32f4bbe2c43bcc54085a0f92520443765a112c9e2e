@@ -1864,4 +1864,7 @@ LG.t=["Shop",
 "Look at the other islands",
 "Tap the button at the bottom right, or pinch with two fingers",
 "<b>The other islands<\/b>: in ranked, the button at the bottom right of the field (or a two-finger pinch) shows the other players’ battles. Tap an island to see it up close. Your tower keeps fighting.",
-"Shrink the list"];LG.dom();
+"Shrink the list",
+"Off",
+"Sound effects",
+"Music"];LG.dom();

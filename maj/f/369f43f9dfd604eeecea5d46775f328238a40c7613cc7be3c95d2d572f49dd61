@@ -1864,4 +1864,7 @@ LG.t=["Bolt",
 "Nézd meg a többi szigetet",
 "Koppints a jobb alsó gombra, vagy húzz össze két ujjat",
 "<b>A többi sziget<\/b>: rangsorolt játékban a pálya jobb alsó gombja (vagy két ujj összehúzása) megmutatja a többi játékos harcát. Koppints egy szigetre, hogy közelről lásd. A tornyod közben tovább harcol.",
-"Lista kicsinyítése"];LG.dom();
+"Lista kicsinyítése",
+"Ki",
+"Hangeffektek",
+"Zene"];LG.dom();

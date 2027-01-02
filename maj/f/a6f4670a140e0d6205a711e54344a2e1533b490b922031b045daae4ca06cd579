@@ -1864,4 +1864,7 @@ LG.t=["Boutique",
 "Regarde les autres îles",
 "Touche le bouton en bas à droite, ou rapproche deux doigts",
 "<b>Les autres îles<\/b> : en classée, le bouton en bas à droite du terrain (ou deux doigts qui se rapprochent) montre les combats des autres joueurs. Touche une île pour la voir de près. Ta tour continue de se battre.",
-"Réduire la liste"];LG.dom();
+"Réduire la liste",
+"Coupé",
+"Effets sonores",
+"Musique"];LG.dom();

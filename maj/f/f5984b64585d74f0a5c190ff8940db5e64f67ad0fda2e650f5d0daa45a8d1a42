@@ -1864,4 +1864,7 @@ LG.t=["Tienda",
 "Mira las otras islas",
 "Toca el botón de abajo a la derecha o junta dos dedos",
 "<b>Las otras islas<\/b>: en clasificatoria, el botón de abajo a la derecha del campo (o juntar dos dedos) muestra los combates de los demás jugadores. Toca una isla para verla de cerca. Tu torre sigue luchando.",
-"Reducir la lista"];LG.dom();
+"Reducir la lista",
+"Apagado",
+"Efectos de sonido",
+"Música"];LG.dom();
