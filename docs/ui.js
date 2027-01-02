@@ -112,6 +112,14 @@ function ruine(x,tb,th,t){const K=Math.min(1,t/1.1),f=Math.max(.3,Math.min(1,K*3
  eff(4,x,tb-th*.16,th*(.6+Math.min(1,t/1.3)),Math.min(1,K*4)*Math.min(1,2.2-t/1.1));g.globalAlpha=1}
 let US=25;const tr=tirsDe(g,{X,Y,KY,us:()=>US,sc:()=>sc,T:()=>S.clock,glow,zig:(a,b,c,d,e,f,h)=>ray(a,b,c,d,e,f,h)});
 function rougeVie(T){if(S.time>=0&&S.hp<maxHp(S)*.35&&!S.down&&S.over!==2){const k=1-Math.max(0,S.hp)/maxHp(S)/.35,v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.36,W/2,H/2,Math.max(W,H)*.66);v.addColorStop(0,'rgba(200,20,20,0)');v.addColorStop(1,`rgba(210,20,24,${(.25+.5*k)*(CALME?.9:.82+.18*Math.sin(T*6))})`);g.fillStyle=v;g.fillRect(-9,-9,W+18,H+18)}}
+// Portée de l'arme choisie dans la boutique, avant l'achat : un cercle qui clignote, de la couleur de son type de dégâts
+function portee(){
+ const c=tab==='shop'&&!S.over&&!S.down&&S.shop[sel];if(!c||c.done||c.pend||c.w===undefined)return;
+ const w=WEAPONS[c.w],k=w.t==='S'?'#ff9536':COL[w.t],o=CALME?.9:.5+.5*Math.sin(performance.now()/160),x=X(S.ox||0),r=w.g*sc;
+ g.save();g.fillStyle=k;g.globalAlpha=.07+.11*o;disc(x,cy,r);g.fill();
+ g.globalAlpha=.2+.45*o;g.strokeStyle='#140a20';g.lineWidth=6;g.stroke();
+ g.globalAlpha=.25+.75*o;g.strokeStyle=k;g.lineWidth=3;g.stroke();
+ g.globalAlpha=.3*o;g.lineWidth=11;g.stroke();g.restore()}
 let mini=0,moiS=null; // mini : on dessine une île de la vue de loin ; autre : celle d'un autre joueur
 function draw(){
  if(demo||!mini&&loin())return;
@@ -126,7 +134,7 @@ function draw(){
    if(f.k!=='ring')for(let i=0;i<22;i++){const an=i*2.4+f.r,d=((i*37)%100)/100*f.r,px=X(f.x+Math.cos(an)*d),py=Y(f.y+Math.sin(an)*d);if(f.k==='snow'){g.fillStyle='#eefaff';g.beginPath();g.arc(px,py-26*((1-k+i*.13)%1),2.2,0,7);g.fill()}else if(i<5)ray(px,py-60,px,py,'#8fc4ff',3,14)}}
   else if(f.k==='wave'){if(tr.onde(f,k,a))continue;const R=r*(.3+.7*k);g.globalCompositeOperation='lighter';g.strokeStyle=f.c;for(const [m,w,o] of[[1,16,.35],[1,6,.9],[.82,4,.5]]){g.globalAlpha=a*o;g.lineWidth=w*a+1;disc(x,y,R*m,f.a-.3,f.a+.3);g.stroke()}g.globalCompositeOperation='source-over'}
  }
- g.globalAlpha=1;
+ g.globalAlpha=1;if(!mini)portee();
  for(const Q of qs)for(const p of Q.P)if(p.k==='mine'){extra(g,3,X(p.x),Y(p.y)+9,26);if(Math.sin(T*9)>0)glow(X(p.x),Y(p.y)-9,8,'#ff5a4a')}
  const L=S.E.slice().sort((a,b)=>a.y-b.y),cv0=autre?0:cibVue();let tw=0;
  // épines achetées : couronne de piques au pied et sur les flancs, plus longues avec les dégâts
@@ -228,7 +236,7 @@ $('bIles').onclick=()=>{ZO.but||ZO.sur?zoMoi():zoLoin()};
 const MODE={single:()=> ` ${$T(28)}`,splash:w=> ` ${$T(29,[w.s])}`,bounce:w=> $T(30,[w.k]),barrage:w=> $T(31,[w.k]),wave:()=> ` ${$T(32)}`,area:()=> ` ${$T(33)}`};
 const SPEC={'Hache fraternelle': $T(34),'Flèches jumelles': $T(35),'Arc de liaison': $T(36),'Canon à deux mèches': $T(37),'Pacte du chaos': $T(38),'Flamecaster': $T(39),'Healthstone': $T(40),'Soulstealer': $T(41),'Blood Bomb': $T(42),'Poison Cloud': $T(43),'Cluster Rockets': $T(44),'Immolation': $T(45),'Poison Spear': $T(46),'Meatapult': $T(47),'Crippler': $T(48),'Ale Launcher': $T(49),'Spell Glaive': $T(50),'Death Generator': $T(51),'Manastone': $T(52),'Firebreather': $T(53),'Icebreather': $T(53),"Necromancer's Tome": $T(54),'Bouncing Shield': $T(55),'Phoenix Claw': $T(56),'Blight Aura': $T(57),'Inferno Stone': $T(58),'Impaler': $T(59),'Knives': $T(60),'Goblin Land Mines': $T(61),'Wind Spear': $T(62),'Ice Generator': $T(63),'Spinning Glaive': $T(64),'Storm Generator': $T(65),'Parasite': $T(66),'Ice Beam': $T(67)};
 const wDesc=w=>{const f=[],sec=x=>LG.dec(Math.round(x*100)/100);if(w.stun)f.push( $T(68,[sec(w.stun)]));if(w.frost)f.push( $T(69));if(w.fire)f.push($M( $T(1720)));if(w.poison)f.push($M( $T(70)));if(w.heal)f.push( $T(71,[w.heal]));if(w.vuln)f.push( $T(72,[{Fire: $T(73),Poison: $T(74)}[w.vuln[0]]||TD[w.vuln[0]]]));if(SPEC[w.n])f.push(SPEC[w.n]);
- return  $T(75,[fmt(w.d),TD[w.t],MODE[w.m](w),w.c?w.c===1? $T(76): $T(77,[sec(w.c)]):'',w.g,f.map(x=>' '+x[0].toUpperCase()+x.slice(1)+'.').join('')])};
+ return  $T(75,[fmt(w.d),TD[w.t],MODE[w.m](w),w.c?w.c===1? $T(76): $T(77,[sec(w.c)]):'',f.map(x=>' '+x[0].toUpperCase()+x.slice(1)+'.').join('')])};
 // Cartes sans prix en or : on affiche ce qu'elles coûtent vraiment
 const MALUS={"Philosopher's Stone": $T(78),'Cursed Treasure': $T(79)},prix=c=>price(c)?fmt(price(c)):`<b class="neg">${MALUS[c.u]|| $T(80)}</b>`;
 const bon=c=>{const k=c.done||S.time===undefined?0:copies(S,c);return k? ` <b class="gold2">${$T(81,[k,k,k>1?'s':'',k>1?'s':''])}</b>`:''};
