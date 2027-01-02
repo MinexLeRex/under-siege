@@ -27,7 +27,12 @@ let muet=0;function snd(k){if(muet)return;
  if(k==='win')[523,659,784,1046].forEach((f,i)=>n(f,f,.35,'triangle',.13,i*.15))}catch{}
 }
 // ---- terrain ----
+// La vitesse est en bas, sous le pouce ; en haut s'il manque de la place, et en coop où elle ne se change pas.
+// Boutique plus grande (classe gd) quand il reste assez de mer pour ne pas réduire l'île, barre de bouclier comprise
+function place(){const b=$('bSpeed'),f=$('field'),G=$('game').classList;if((S?.co||f.clientWidth<=340)){if(b.parentNode!==$('bStop').parentNode)$('bStop').before(b)}else if(b.parentNode!==$('acts'))$('bCib').before(b);
+ G.remove('gd');if(demo||innerWidth>=innerHeight)return;const top=$('hud').offsetHeight+($('mpb').hidden?24:0);if(f.clientHeight-36-top-32>=.822*2560*f.clientWidth/2/(SPAWN*1.07))G.add('gd')}
 function resize(){
+ place();
  const r=$('field').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
  const top=$('hud').offsetHeight||0;cx=W/2;// tout le cercle d'arrivée des monstres (SPAWN) reste visible sous la barre du haut, avec la place de leur silhouette
  const hh=SPAWN*KY*1.03,room=H-top-30;sc=Math.min(W/2/(SPAWN*1.07),room/2/hh);cy=top+26+(room-hh*sc*2)/2+hh*sc;
@@ -224,7 +229,7 @@ function renderShop(){
 }
 function renderDet(){
  const c=S.shop[sel];if(!c){$('det').innerHTML=`<p>${stop? $T(1721):S.gems? $T(83,[S.gems,S.gems,S.gems]):S.dup? $T(84,[S.dup]):S.time<0?S.rrLeft? $T(85): $T(86): $T(87)}</p>`;return}
- const f=info(c);$('det').innerHTML=`<p><b class="${RC[f.r]}">${f.n}</b>${poss(c)? `<b class="gold2 po">${$T(88,[poss(c)])}</b> `:''}${f.d}${bon(c)}</p>${c.done||stop?'': `<button id="bBuy">${$T(89,[prix(c)])}</button>`}`;const D=$('det'),P=D.firstChild;for(let z=14;z>11&&P.offsetHeight>D.clientHeight+4;z--)P.style.fontSize=z+'px';tick()
+ const f=info(c);$('det').innerHTML=`<p><b class="${RC[f.r]}">${f.n}</b>${poss(c)? `<b class="gold2 po">${$T(88,[poss(c)])}</b> `:''}${f.d}${bon(c)}</p>${c.done||stop?'': `<button id="bBuy">${$T(89,[prix(c)])}</button>`}`;const D=$('det'),P=D.firstChild;for(let z=$('game').classList.contains('gd')?16:14;z>11&&P.offsetHeight>D.clientHeight+4;z--)P.style.fontSize=z+'px';tick()
 }
 function doBuy(i){
  if(demo||S.over)return;if(stop)return enPause();if(S.co)return coBuy(i);const c=S.shop[i],k=c&&!c.done?copies(S,c):0,G=S.gems,D=S.dup;const h0=S.hate;if(ordre('b',i)){S.ach=(S.ach||0)+1;if(S.hate&&!h0)banner( $T(90), $T(91,[Math.ceil(-S.time)]),2.5);if(k)banner( $T(92,[k]), $T(93,[[G>S.gems&&nm('Multiplication Gems'),D>S.dup&&nm('Duplicator')].filter(Boolean).join(' et '),info(c).n,k,k>1?'s':'']),4);else if(c.u==='Multiplication Gems')banner( $T(94,[S.gems]), $T(95),3);else if(c.u==='Duplicator')banner( $T(94,[S.dup]), $T(96),3);snd('buy');sel=-1;renderShop();if(S.market)market()}else snd('no')
@@ -292,7 +297,11 @@ let stop=0;const stopOk=()=>!demo&&!S.co&&(S.kind==='meta'||!!S.cas&&!S.rap&&S.k
 function arret(v){stop=v&&stopOk()?1:0;const b=$('bStop');b.hidden=!stopOk();b.innerHTML=icon(stop?'jouer':'pause');b.setAttribute('aria-label',stop? $T(136): $T(20));b.classList.toggle('on',!!stop);$('enp').hidden=!stop;$('game').classList.toggle('arr',!!stop)}
 function enPause(){snd('no');banner( $T(1726), $T(1727),2)}
 $('bStop').onclick=()=>{if(S.over)return;snd('tap');arret(!stop);renderDet();tick();if(stop)save()};
-function modal(h,c=''){$('modal').className='over '+c;$('mbox').innerHTML=h;$('mbox')._h=0;$('modal').hidden=false;$('mbox').scrollTop=0;paused=1}
+function modal(h,c=''){$('modal').className='over '+c;$('mbox').innerHTML=h;$('mbox')._h=0;$('modal').hidden=false;$('mbox').scrollTop=0;paused=1;croix()}
+// Une croix toujours visible en haut des fenêtres qui finissent par « Fermer »
+const fermer=()=>$('mbox').querySelector(':scope>.big.alt[data-a=close]:last-child');
+function croix(){const x=$('mx');x.hidden=!fermer();if(x.hidden)return;const r=$('mbox').getBoundingClientRect();x.style.left=Math.min(innerWidth-48,r.right-34)+'px';x.style.top=Math.max(2,r.top-10)+'px'}
+$('mx').onclick=()=>fermer()?.click();new ResizeObserver(croix).observe($('mbox'));
 function closeM(){$('modal').hidden=true;mode='';if(!demo)paused=0}
 function pause(){
  if(demo||S.over||mode)return;save();mode='pause';

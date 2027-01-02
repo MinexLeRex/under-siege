@@ -482,3 +482,17 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 /* Liste des autres joueurs : flèche pour la réduire à une ligne */
 #race>button{position:absolute;left:calc(100% - 1px);top:-1px;width:36px;height:36px;padding:0;min-height:0;display:grid;place-items:center;font-size:17px;line-height:1;color:var(--gold);background:rgba(24,17,46,.72);border:1px solid rgba(201,162,74,.5);border-radius:0 6px 6px 0}
 #race.pt{padding:0}#race.pt>div{display:flex;align-items:center;gap:8px;min-height:30px;padding:0 9px;white-space:nowrap}#race.pt u{text-decoration:none;color:var(--gold);font-size:16px}
+/* ---- ergonomie sur téléphone ---- */
+/* Boutique plus grande quand il y a la place */
+.gd .card,.gd .card.r1,.gd .card.r2,.gd .card.r3{height:118px}.gd .card .ic.f{width:46px;height:46px}.gd .card .nm{font-size:15px}.gd .card .pr{font-size:17px}.gd .card .pr .neg{font-size:15px}.gd #det{height:92px;font-size:17px}.gd #det b{font-size:19px}.gd #det b.po{font-size:inherit}.gd #det button{font-size:19px;min-width:104px;height:70px}
+/* Les trois onglets ont la même hauteur : l'île ne bouge plus */
+@media(max-aspect-ratio:1/1){.list{height:300px}.gd .list{height:336px}}@media(max-aspect-ratio:1/1) and (max-height:700px){.list{height:242px}}
+/* Vitesse en bas, boutons du haut plus larges */
+#acts #bSpeed{width:54px;padding:0;font-size:20px}@media(min-width:341px){#hud .sq{width:46px}}#bChest{white-space:nowrap}@media(max-width:374px){#acts{gap:4px}#acts button{padding:0 7px}#acts #bSpeed{width:46px;padding:0}}
+/* Viser : deux colonnes, jamais hors de l'écran */
+#cibm{width:min(340px,calc(100% - 16px));grid-template-columns:1fr 1fr}#cibm b{grid-column:1/-1}#cibm button{min-height:44px;line-height:1.1}
+#mx{position:fixed;width:46px;height:46px;padding:0;border-radius:50%;font:800 26px/1 Aleg,sans-serif}
+/* Gemmes et énergie sous le pseudo */
+@media(min-height:501px){#haut{flex-wrap:wrap;justify-content:flex-end}#haut .pj{flex:1 0 100%}#haut .gm{flex-direction:row;gap:8px;min-height:0;background:none;border:0;box-shadow:none}#haut .gm button{min-height:44px;min-width:92px;padding:0 6px;font-size:18px;background:rgba(24,17,46,.88);border:2px solid #c9a24a;border-radius:10px}#haut .gm .ic,#haut .gm .bk{width:26px;height:26px}#haut .gm button:after{content:"+";margin-left:auto;width:24px;border-radius:5px;background:linear-gradient(#ffd76a,#c98418);color:#221404;font:800 20px/24px Aleg,sans-serif;text-align:center}}
+/* Mots longs */
+:root:lang(ru) .am .big{--s:22px;gap:2px;font-size:14px;letter-spacing:-.03em}@media(max-width:340px){:root:lang(ru) .am .big{--s:18px;font-size:13px}#panel nav{gap:1px}#panel nav button{padding-left:5px;padding-right:5px}:root:lang(uk) #panel nav button,:root:lang(vi) #panel nav button{font-size:14px;letter-spacing:-.02em}}
