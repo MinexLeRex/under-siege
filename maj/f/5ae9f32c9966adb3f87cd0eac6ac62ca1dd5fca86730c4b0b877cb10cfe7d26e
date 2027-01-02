@@ -83,13 +83,13 @@ META.draw=(dt,skin)=>{
  plat=plat||platMake();const q=zin?lis((zin.p-.66)/.25):1,R=Math.max(.01,178*s*q);g.drawImage(plat,X(0)-R,Y(8)-R,2*R,2*R);
  if(own.size&&!zin){const h=130*s;g.globalAlpha=.5;g.drawImage(halo('#ffb52e'),X(0)-h,Y(0)-h,h*2,h*2);g.globalAlpha=1}
  if(skin>14)towerAnim(g,skin,X(0),Y(50),Math.max(.01,162*s*q),T);else drawTower(g,skin,X(0),Y(50),Math.max(.01,162*s*q));
- if(!own.has('cœur')&&!zin){const r=(106+6*Math.sin(T*4))*s;g.lineWidth=5*s;g.strokeStyle=path.length?'#fff':'#ffd76a';g.beginPath();g.arc(X(0),Y(0),r,0,TAU);g.stroke()}
+ if(!own.has('cœur')&&!zin){const r=(106+6*Math.sin(T*4))*s;g.lineWidth=5*s;g.strokeStyle='#ffd76a';g.shadowColor='#ffb53a';g.shadowBlur=14*s;g.beginPath();g.arc(X(0),Y(0),r,0,TAU);g.stroke();g.shadowBlur=0}
  for(const i in MT)node(MT[i]);flush();
  if(warn){g.fillStyle='rgba(6,7,18,.62)';g.fillRect(0,0,W,H);const k=.5+.5*Math.sin(T*4);for(const i of hot){const n=MT[i],q=(i==='cœur'?130:n.big?96:68)*(1+.12*k)*s;g.globalAlpha=.65+.35*k;g.drawImage(halo('#ffd23e'),X(n.x)-q,Y(n.y)-q,2*q,2*q);g.globalAlpha=1;if(i==='cœur')drawTower(g,skin>14?0:skin,X(0),Y(50),162*s);else node(n)}if(selN&&!hot.has(selN))node(MT[selN]);flush()}
  drawFog(zin?lis((zin.p-.72)/.25):1);if(zin)repere();};
 function bounds(){see();const L=far.all||300,mn=Math.min(W,H)/1400;cam.s=Math.max(mn,Math.min(3,cam.s));cam.x=Math.max(-L,Math.min(L,cam.x));cam.y=Math.max(-L,Math.min(L,cam.y))}
 META.resize=()=>{if(!META.on)return;const r=cv.parentNode.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;OY=0;cv.style.cssText='';if(zin){H=$('meta').clientHeight;OY=r.top+r.height/2-H/2;cv.style.cssText=`top:${-r.top}px;height:${H}px`}cv.width=W*d;cv.height=H*d;bounds()};
-const sh=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l6 8-6 14L6 9z" fill="#7fe3ff"/><path d="M12 1l6 8h-6z" fill="#d8f8ff"/><path d="M6 9h6v14z" fill="#3a9fd8"/></svg>`;META.sh=sh;
+const sh='<i class="ecm"></i>';META.sh=sh;
 // Éclats oubliés avant une partie : tout ce qui est achetable s'allume sur la carte, le reste s'assombrit
 let warn=0,hot=new Set;
 const can=()=>new Set(Object.keys(MT).filter(i=>!own.has(i)&&m.k.length>=META.lim()?false:own.has(i)?lvOf(i,m.lv)<maxLv(i)&&lvCost(i,lvOf(i,m.lv)+1)<=left():(i==='cœur'||MT[i].bas.some(j=>ouvre(j,aMoi,m.lv)))&&permis(i,aMoi,m.lv)&&MT[i].cost<=left()));
