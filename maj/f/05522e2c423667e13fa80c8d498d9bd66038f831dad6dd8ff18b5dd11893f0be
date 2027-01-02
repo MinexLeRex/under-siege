@@ -472,4 +472,5 @@ us-bla{display:inline-block;flex:none;width:var(--s);height:calc(var(--s)*1.111)
 @media(max-width:340px){#bulle{max-width:190px;font-size:14px}}
 
 .car b,.car h3,.car small{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}:root:lang(fr) .car b,:root:lang(fr) .car h3,:root:lang(fr) .car small{-webkit-hyphens:manual;hyphens:manual}
-.pr .neg{white-space:nowrap}@media(max-width:350px){.card .pr .neg{font-size:12px;letter-spacing:-.02em}}
+.pr .neg{white-space:nowrap}.card .pr .neg{font-size:14px}@media(max-width:350px){.card .pr .neg{font-size:12px;letter-spacing:-.02em}}
+#panel nav button{white-space:nowrap}:root:lang(ru) #panel nav button,:root:lang(ja) #panel nav button{font-size:13px;padding-left:5px;padding-right:5px;letter-spacing:-.02em}:root:lang(ja) #panel nav,:root:lang(ru) #panel nav{gap:3px}

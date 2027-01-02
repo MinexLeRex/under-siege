@@ -29,11 +29,13 @@ const M8=480,SKINS=[
 // Skins premium (apparence seule) : cases 15 et suivantes de tours.webp ; prix affichés à titre d'exemple
 const PREMIUM=[{id:'dragon',n: $T(1681),g:500},{id:'glace',n: $T(1682),g:300},{id:'sakura',n: $T(1683),g:300},{id:'volcan',n: $T(1684),g:300},{id:'celeste',n: $T(1685),g:400},{id:'hante',n: $T(1686),g:200},{id:'moissons',n: $T(1687),niv:30},{id:'horloger',n: $T(1688),niv:60},{id:'roi',n: $T(1689),niv:90},{id:'neiges',n: $T(1791),sz:1},{id:'rubis',n: $T(1792),sz:2},{id:'printemps',n: $T(1793),sz:3},{id:'orage',n: $T(1794),sz:4},{id:'roses',n: $T(1795),sz:5},{id:'lucioles',n: $T(1796),sz:6}],PREM_G=6; // les 6 premières se paient en gemmes, les autres se gagnent dans le pass ; sz : réservée au 1er du classement de cette saison
 // Planches
-const IMG={},TINT={white:{},ice:{},pois:{}},ICO={};
+const IMG={},TINT={white:{},ice:{},pois:{},bord:{}},ICO={};
 function loadArt(){
  // icones.webp : 5 lignes d'armes (N,P,M,S,C dans l'ordre de weapons.js) puis les améliorations dans l'ordre de upgrades.js
  return Promise.all(['ile','anim','divers','boss','tours','icones','monde','region','cadre','village','brume','cadres','place','tirs','effets','boutik','blform','blemb'].map(n=>new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src='img/'+n+'.webp';IMG[n]=i}))).then(()=>{
-  for(const [k,c] of[['white','#fff'],['ice','#7fdcff'],['pois','#6fe02a']])for(const n of['anim','divers','boss']){const t=document.createElement('canvas');t.width=IMG[n].width>>1;t.height=IMG[n].height>>1;const q=t.getContext('2d');q.drawImage(IMG[n],0,0,t.width,t.height);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,t.width,t.height);TINT[k][n]=t}})
+  for(const [k,c] of[['white','#fff'],['ice','#7fdcff'],['pois','#6fe02a']])for(const n of['anim','divers','boss']){const t=document.createElement('canvas');t.width=IMG[n].width>>1;t.height=IMG[n].height>>1;const q=t.getContext('2d');q.drawImage(IMG[n],0,0,t.width,t.height);q.globalCompositeOperation='source-in';q.fillStyle=c;q.fillRect(0,0,t.width,t.height);TINT[k][n]=t}
+  // contour clair des monstres : la silhouette crème, décalée tout autour, préparée une seule fois
+  for(const n of['anim','divers','boss']){const a=TINT.white[n],t=document.createElement('canvas'),d=a.width/(n==='anim'?8:4)*.022;t.width=a.width;t.height=a.height;const q=t.getContext('2d');for(let i=0;i<8;i++)q.drawImage(a,Math.cos(i*.7854)*d,Math.sin(i*.7854)*d);q.globalCompositeOperation='source-in';q.fillStyle='#fff3da';q.fillRect(0,0,t.width,t.height);TINT.bord[n]=t}})
 }
 {const n={};for(const w of WEAPONS){if(w.co)continue;const r=T5.indexOf(w.t);n[r]=n[r]||0;ICO[w.n]=[r,n[r]++]}Object.keys(UP).forEach((u,i)=>ICO[u]=[5+Math.floor(i/20),i%20]);
  Object.assign(ICO,{_purge:[0,18],_coffre:[0,19],_or:[1,18],_coupe:[1,19],_roll:[2,18],_aide:[2,19]});for(const k in DUOIC)ICO[k]=ICO[DUOIC[k]]}
